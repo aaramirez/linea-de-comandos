@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Archivos y carpetas · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="archivos-y-carpetas">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 14</span><h1>Crear, copiar, mover y borrar</h1><p class="lede">Hasta ahora solo miraste: ya sabes dónde estás y cómo moverte. Este capítulo te enseña a cambiar cosas: crear carpetas y archivos, copiarlos, moverlos, renombrarlos y borrarlos, y hacerlo con un solo comando para muchos archivos a la vez gracias a los comodines. También te cuenta lo que nadie te avisa: en la terminal no hay papelera, y por eso se aprende un hábito (mirar antes de actuar) y una herramienta (`-WhatIf`, que dice qué pasaría sin hacerlo). Al final verás que el nombre de un archivo no siempre dice lo que hay dentro.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Crear carpetas y archivos: <code>mkdir</code>, <code>touch</code> y <code>New-Item</code></h2><div class="prose"><p>Con el ratón, crear una carpeta es clic derecho, «Nueva carpeta» y escribir el nombre. En la terminal es una línea. La ventaja aparece cuando hay que crear diez, o cuando la misma tarea se repite cada mes: una línea se repite, un clic no.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el archivador de una oficina. Las <b>carpetas</b> son los folders con su etiqueta; los <b>archivos</b> son las hojas que van dentro. Copiar es sacar una fotocopia y dejar el original en su sitio. Mover es llevar la hoja a otro folder. Renombrar es cambiarle la etiqueta. Y borrar, en la terminal, es pasar la hoja por la <b>trituradora</b>: no existe el bote de papelera donde rescatarla después. Todo el capítulo es aprender a usar el archivador con confianza y la trituradora con cuidado.</p></div><div class="prose"><p>Todo lo de este capítulo ocurre dentro de tu carpeta de práctica <code>oficina</code>. Los bloques de esta sección usan archivos y carpetas <b>desechables</b> con nombres propios (<code>borrador</code>, <code>nota.txt</code>, <code>taller</code>…) y los borran al final del mismo bloque, así que puedes teclearlos enteros sin tocar tus archivos reales. Empieza por situarte en <code>oficina</code> (lo aprendiste en el capítulo de <a href="02-moverse-por-las-carpetas.html">moverse por las carpetas</a>). Después, para crear una carpeta y un archivo vacío, ver que están ahí y quitarlos:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>New-Item -ItemType Directory borrador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item -ItemType File nota.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item borrador, nota.txt</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir borrador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>touch nota.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rmdir borrador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm nota.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Las dos últimas líneas borran lo que acabas de crear, para dejar <code>oficina</code> como estaba; <code>Remove-Item</code>, <code>rmdir</code> y <code>rm</code> se explican más abajo, en la sección de borrar. Palabra por palabra:</p><ul><li><b><code>mkdir</code></b> viene de <i>make directory</i> («hacer directorio»; «directorio» es el nombre técnico de la <b>carpeta</b>, <i>directory</i> en inglés). <code>borrador</code> es el argumento: el nombre de la carpeta nueva.</li><li><b><code>touch</code></b> significa «tocar». Su trabajo real es <b>actualizar la fecha de modificación</b> de un archivo, como si lo rozaras. Si el archivo no existe, lo crea vacío. Por eso se usa para crear archivos rápidos.</li><li><b><code>New-Item</code></b> («nuevo elemento») es el cmdlet (así se llaman los comandos de PowerShell) que crea de todo. <code>-ItemType</code> («tipo de elemento») le dice qué: <code>Directory</code> para una carpeta, <code>File</code> para un archivo. PowerShell también acepta <code>mkdir borrador</code>, que es una forma corta que ya trae.</li></ul><p>Dos detalles que ahorran errores. Primero, si el archivo <b>ya existe</b>, <code>touch</code> solo cambia su fecha y no lo toca de ningún otro modo, pero <code>New-Item -ItemType File</code> responde con un error («el archivo ya existe»), que es lo más prudente. Segundo, para crear varias carpetas anidadas de una vez, en macOS y Linux se agrega <code>-p</code> (<i>parents</i>, «padres»):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>New-Item -ItemType Directory borrador/2026/diciembre</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Recurse borrador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item borrador -Recurse</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p borrador/2026/diciembre</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -R borrador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm -r borrador</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Otra vez, las dos últimas líneas limpian lo creado (<code>ls -R</code> y <code>Get-ChildItem -Recurse</code> listan también el contenido de las subcarpetas).</p><p>PowerShell crea los intermedios sin que se lo pidas; <code>mkdir</code> de macOS y Linux se queja si <code>borrador/2026</code> no existe, salvo que uses <code>-p</code>. Y un consejo de nombres: evita los espacios. «Acta reunión 3-nov.txt» obliga a poner comillas en cada comando; <code>acta-reunion-3-nov.txt</code> no. Los guiones (<code>-</code>) y los guiones bajos (<code>_</code>) hacen el trabajo del espacio.</p></div></section>
+<section><h2>Copiar, mover y renombrar: <code>cp</code>, <code>mv</code>, <code>Copy-Item</code> y <code>Move-Item</code></h2><div class="prose"><p>Tres operaciones, tres comandos. Todas tienen la misma forma: <b>de dónde</b> y <b>a dónde</b>. Para probarlas sin riesgo, el bloque crea una carpeta desechable, <code>taller</code>, trabaja solo dentro de ella y la borra al final: tus archivos de <code>oficina</code> no se tocan.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>New-Item -ItemType Directory taller</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location taller</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item -ItemType File prueba.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item -ItemType Directory copias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Copy-Item prueba.txt copias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Rename-Item prueba.txt prueba-vieja.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Move-Item prueba-vieja.txt copias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Copy-Item copias duplicado -Recurse</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Recurse</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location ..</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item taller -Recurse</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir taller</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd taller</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>touch prueba.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir copias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cp prueba.txt copias/</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mv prueba.txt prueba-vieja.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mv prueba-vieja.txt copias/</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cp -r copias duplicado</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -R</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm -r taller</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Qué pasa, en orden: se copia <code>prueba.txt</code> a <code>copias</code> (ahora hay dos); el original se <b>renombra</b> a <code>prueba-vieja.txt</code>; ese archivo se <b>mueve</b> a <code>copias</code>, donde queda junto a la copia; y se copia la carpeta <code>copias</code> entera con el nombre <code>duplicado</code>. El listado final muestra el resultado; las tres últimas líneas borran el taller.</p></div><figure class="fig fig-comparacion" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:780px" role="img" aria-label="Qué le pasa a los archivos al copiar, mover y renombrar, con la carpeta taller y la carpeta copias. Copiar con cp prueba.txt copias/: el original sigue en taller y aparece una copia nueva en copias. Mover con mv prueba.txt copias/: prueba.txt sale de taller y queda solo en copias. Renombrar con mv prueba.txt prueba-vieja.txt: el archivo sigue en taller pero con otro nombre. Mover y renombrar son el mismo comando, mv: depende de si el destino es una carpeta o un nombre nuevo." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f31-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f31-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f31-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f31-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f31-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">TRES OPERACIONES, ANTES Y DESPUÉS</text>
+<rect x="20" y="34" width="260" height="420" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="32" y="56" class="t t-b" text-anchor="start">COPIAR</text>
+<text x="32" y="78" class="t t-s t-mono t-b" text-anchor="start">cp prueba.txt copias/</text>
+<text x="32" y="94" class="t t-s t-mono t-m" text-anchor="start" style="font-size:10px">Copy-Item prueba.txt copias</text>
+<text x="32" y="120" class="t t-xs t-b t-m" text-anchor="start">ANTES</text>
+<rect x="30" y="128" width="240" height="48" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="40" y="147" class="t t-s t-b t-mono" text-anchor="start">taller/</text>
+<text x="46" y="170" class="t t-s t-mono" text-anchor="start">prueba.txt</text>
+<rect x="30" y="182" width="240" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="40" y="201" class="t t-s t-b t-mono" text-anchor="start">copias/</text>
+<text x="46" y="224" class="t t-s t-mono" text-anchor="start">viejo.txt</text>
+<line x1="150" y1="238" x2="150" y2="262" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f31-muted)"/>
+<text x="160" y="255" class="t t-s t-m" text-anchor="start">se ejecuta</text>
+<text x="32" y="274" class="t t-xs t-b t-m" text-anchor="start">DESPUÉS</text>
+<rect x="30" y="282" width="240" height="48" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="40" y="301" class="t t-s t-b t-mono" text-anchor="start">taller/</text>
+<text x="46" y="324" class="t t-s t-mono" text-anchor="start">prueba.txt</text>
+<rect x="30" y="336" width="240" height="68" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="40" y="355" class="t t-s t-b t-mono" text-anchor="start">copias/</text>
+<text x="46" y="378" class="t t-s t-mono" text-anchor="start">viejo.txt</text>
+<rect x="38" y="384" width="224" height="19" rx="4" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="46" y="398" class="t t-s t-mono" text-anchor="start">prueba.txt</text>
+<text x="32" y="440" class="t t-s t-b" text-anchor="start">El original se queda; hay dos.</text>
+<rect x="320" y="34" width="260" height="420" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="332" y="56" class="t t-b" text-anchor="start">MOVER</text>
+<text x="332" y="78" class="t t-s t-mono t-b" text-anchor="start">mv prueba.txt copias/</text>
+<text x="332" y="94" class="t t-s t-mono t-m" text-anchor="start" style="font-size:10px">Move-Item prueba.txt copias</text>
+<text x="332" y="120" class="t t-xs t-b t-m" text-anchor="start">ANTES</text>
+<rect x="330" y="128" width="240" height="48" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="340" y="147" class="t t-s t-b t-mono" text-anchor="start">taller/</text>
+<text x="346" y="170" class="t t-s t-mono" text-anchor="start">prueba.txt</text>
+<rect x="330" y="182" width="240" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="340" y="201" class="t t-s t-b t-mono" text-anchor="start">copias/</text>
+<text x="346" y="224" class="t t-s t-mono" text-anchor="start">viejo.txt</text>
+<line x1="450" y1="238" x2="450" y2="262" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f31-muted)"/>
+<text x="460" y="255" class="t t-s t-m" text-anchor="start">se ejecuta</text>
+<text x="332" y="274" class="t t-xs t-b t-m" text-anchor="start">DESPUÉS</text>
+<rect x="330" y="282" width="240" height="48" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="340" y="301" class="t t-s t-b t-mono" text-anchor="start">taller/</text>
+<rect x="338" y="310" width="224" height="19" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 4;"/>
+<text x="346" y="324" class="t t-s t-mono t-m" text-anchor="start">prueba.txt</text>
+<rect x="330" y="336" width="240" height="68" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="340" y="355" class="t t-s t-b t-mono" text-anchor="start">copias/</text>
+<text x="346" y="378" class="t t-s t-mono" text-anchor="start">viejo.txt</text>
+<rect x="338" y="384" width="224" height="19" rx="4" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="346" y="398" class="t t-s t-mono" text-anchor="start">prueba.txt</text>
+<text x="332" y="440" class="t t-s t-b" text-anchor="start">Cambia de carpeta; sigue habiendo uno.</text>
+<rect x="620" y="34" width="260" height="420" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="632" y="56" class="t t-b" text-anchor="start">RENOMBRAR</text>
+<text x="632" y="78" class="t t-s t-mono t-b" text-anchor="start">mv prueba.txt prueba-vieja.txt</text>
+<text x="632" y="94" class="t t-s t-mono t-m" text-anchor="start" style="font-size:10px">Rename-Item prueba.txt prueba-vieja.txt</text>
+<text x="632" y="120" class="t t-xs t-b t-m" text-anchor="start">ANTES</text>
+<rect x="630" y="128" width="240" height="48" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="640" y="147" class="t t-s t-b t-mono" text-anchor="start">taller/</text>
+<text x="646" y="170" class="t t-s t-mono" text-anchor="start">prueba.txt</text>
+<rect x="630" y="182" width="240" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="640" y="201" class="t t-s t-b t-mono" text-anchor="start">copias/</text>
+<text x="646" y="224" class="t t-s t-mono" text-anchor="start">viejo.txt</text>
+<line x1="750" y1="238" x2="750" y2="262" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f31-muted)"/>
+<text x="760" y="255" class="t t-s t-m" text-anchor="start">se ejecuta</text>
+<text x="632" y="274" class="t t-xs t-b t-m" text-anchor="start">DESPUÉS</text>
+<rect x="630" y="282" width="240" height="48" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="640" y="301" class="t t-s t-b t-mono" text-anchor="start">taller/</text>
+<rect x="638" y="310" width="224" height="19" rx="4" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="646" y="324" class="t t-s t-mono" text-anchor="start">prueba-vieja.txt</text>
+<rect x="630" y="336" width="240" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="640" y="355" class="t t-s t-b t-mono" text-anchor="start">copias/</text>
+<text x="646" y="378" class="t t-s t-mono" text-anchor="start">viejo.txt</text>
+<text x="632" y="440" class="t t-s t-b" text-anchor="start">Misma carpeta; otro nombre.</text>
+</svg></div><figcaption><b>Qué le pasa al archivo en cada operación.</b> Copiar deja el original y crea otro igual en el destino: hay dos. Mover cambia el archivo de carpeta: sigue habiendo uno, ahora en el destino. Renombrar es mover dentro de la misma carpeta: cambia el nombre y nada más. Abajo de cada columna, el comando de Bash y el de PowerShell.</figcaption></figure><div class="prose"><p>Lo que hay que saber de cada una:</p><ul><li><b><code>cp</code></b> (<i>copy</i>, copiar) y <b><code>Copy-Item</code></b> dejan el original donde estaba. Para copiar una <b>carpeta con todo lo que tiene dentro</b> hace falta decirlo, como en la penúltima copia del bloque: <code>cp -r copias duplicado</code> en macOS y Linux, <code>Copy-Item copias duplicado -Recurse</code> en PowerShell. <b><code>-r</code></b> y <b><code>-Recurse</code></b> significan <b>recursivo</b> (<i>recursive</i>): «entra en cada subcarpeta».</li><li><b><code>mv</code></b> (<i>move</i>, mover) y <b><code>Move-Item</code></b> cambian el archivo de lugar. No dejan copia.</li><li><b>Renombrar es lo mismo que mover.</b> <code>mv prueba.txt prueba-vieja.txt</code> mueve el archivo a un destino con otro nombre en la misma carpeta. Cómo decide <code>mv</code> si el destino es una carpeta o un nombre nuevo: si el destino <b>es una carpeta que ya existe</b>, el archivo va <b>dentro</b> de ella; si no, el destino es el nombre nuevo. PowerShell separa los dos casos: <code>Move-Item</code> mueve y <code>Rename-Item</code> cambia el nombre.</li></ul><p>Y una advertencia que sorprende: <b>en la terminal, copiar o mover sobre un archivo que ya existe lo reemplaza sin avisar.</b> Si <code>copias/prueba.txt</code> ya existía, <code>cp prueba.txt copias/</code> lo pisa y la versión anterior se pierde. <code>Copy-Item</code> también reemplaza en silencio. <code>Move-Item</code> es más cauteloso: si el destino existe, responde con un error y no hace nada, salvo que agregues <code>-Force</code> («forzar»). Para protegerte en macOS y Linux existen dos opciones: <code>cp -i</code> y <code>mv -i</code> (<i>interactive</i>) preguntan antes de pisar algo, y <code>cp -n</code> y <code>mv -n</code> (<i>no clobber</i>, «no pisar») simplemente no pisan.</p></div></section>
+<section><h2>Comodines: <code>*</code>, <code>?</code> y <code>[ ]</code>, y quién los expande en cada shell</h2><div class="prose"><p>Mover un archivo es cómodo. Mover los <b>tres</b> archivos de ventas (son CSV, <i>comma-separated values</i>, «valores separados por comas»: tablas escritas como texto), uno por uno, ya no tanto. Para eso están los <b>comodines</b> (<i>wildcards</i>): símbolos que reemplazan letras en un nombre y permiten referirse a muchos archivos con una sola palabra. Es como pedir en el archivador «todas las carpetas cuya etiqueta termine en <code>.csv</code>» en vez de leer los nombres uno a uno.</p><div class="tbl"><table><thead><tr><th>Comodín</th><th>Qué reemplaza</th><th>Ejemplo en <code>oficina/</code></th><th>Qué coincide</th></tr></thead><tbody><tr><td><code>*</code></td><td>cualquier cantidad de caracteres, incluso ninguno</td><td><code>ventas-*.csv</code></td><td>los tres archivos CSV de ventas</td></tr><tr><td><code>?</code></td><td>exactamente un carácter</td><td><code>ventas-2026-1?.csv</code></td><td>octubre y noviembre (no septiembre)</td></tr><tr><td><code>[abc]</code></td><td>uno solo, de los que están en la lista</td><td><code>[ap]*</code></td><td>lo que empieza con <code>a</code> o con <code>p</code></td></tr><tr><td><code>[l-p]</code></td><td>uno solo, dentro del rango (aquí, de la <code>l</code> a la <code>p</code>)</td><td><code>[l-p]*</code></td><td>lo que empieza con <code>l</code>, <code>m</code>, <code>n</code>, <code>o</code> o <code>p</code></td></tr></tbody></table></div><p>El capítulo anterior te dejó la idea de que cada shell tiene sus reglas. Aquí aparece una de las diferencias más importantes del curso: <b>quién interpreta el comodín.</b></p></div><figure class="fig fig-flujo" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:780px" role="img" aria-label="Quién expande el comodín en Bash y en PowerShell. En Bash, la línea ls *.csv pasa primero por el shell, que reemplaza *.csv por los nombres que coinciden (ventas-2026-09.csv ventas-2026-10.csv ventas-2026-11.csv) y recién entonces ejecuta ls con tres argumentos. Si nada coincide, deja *.csv tal cual y el comando falla con No such file or directory. En PowerShell, Get-ChildItem *.csv recibe el patrón *.csv sin cambios y es el propio cmdlet quien busca los nombres que coinciden; si nada coincide, no muestra nada. Bash distingue mayúsculas en el patrón y PowerShell en Windows no." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f32-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f32-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f32-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f32-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f32-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">BASH: EL SHELL EXPANDE ANTES DE EJECUTAR</text>
+<text x="880" y="20" class="t t-xs t-b t-m" text-anchor="end">POWERSHELL: EL COMANDO EXPANDE</text>
+<rect x="20" y="34" width="425" height="400" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="455" y="34" width="425" height="400" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="40" y="54" width="385" height="44" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="232" y="82" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">ls *.csv</text>
+<text x="232" y="114" class="t t-s t-m" text-anchor="middle">lo que escribes</text>
+<line x1="232" y1="120" x2="232" y2="150" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f32-acc)"/>
+<rect x="40" y="154" width="385" height="60" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="232" y="178" class="t t-s t-b" text-anchor="middle">1. El shell lee la línea y reemplaza el patrón</text>
+<text x="232" y="197" class="t t-s" text-anchor="middle">por los nombres que coinciden en la carpeta</text>
+<line x1="232" y1="214" x2="232" y2="244" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f32-acc)"/>
+<rect x="40" y="248" width="385" height="74" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="232" y="267" class="t t-s t-mono" text-anchor="middle">ls ventas-2026-09.csv ventas-2026-10.csv</text>
+<text x="232" y="282" class="t t-s t-mono" text-anchor="middle">ventas-2026-11.csv</text>
+<text x="232" y="304" class="t t-s t-b" text-anchor="middle">ls recibe tres argumentos y no sabe del comodín</text>
+<line x1="232" y1="322" x2="232" y2="350" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f32-acc)"/>
+<rect x="40" y="354" width="385" height="66" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="232" y="376" class="t t-s t-b" text-anchor="middle">Si nada coincide, el shell deja *.nada tal cual</text>
+<text x="232" y="395" class="t t-s" text-anchor="middle">y ls responde: No such file or directory</text>
+<text x="232" y="411" class="t t-s t-m" text-anchor="middle">Mayúsculas: *.txt NO encuentra acta.TXT</text>
+<rect x="475" y="54" width="385" height="44" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="667" y="82" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">Get-ChildItem *.csv</text>
+<text x="667" y="114" class="t t-s t-m" text-anchor="middle">lo que escribes</text>
+<line x1="667" y1="120" x2="667" y2="150" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f32-good)"/>
+<rect x="475" y="154" width="385" height="60" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="667" y="178" class="t t-s t-b" text-anchor="middle">1. El shell NO toca el patrón:</text>
+<text x="667" y="197" class="t t-s" text-anchor="middle">se lo entrega al cmdlet tal como lo escribiste</text>
+<line x1="667" y1="214" x2="667" y2="244" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f32-good)"/>
+<rect x="475" y="248" width="385" height="74" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="667" y="272" class="t t-s t-mono" text-anchor="middle">Get-ChildItem recibe un argumento:  *.csv</text>
+<text x="667" y="292" class="t t-s t-b" text-anchor="middle">2. El cmdlet busca en la carpeta</text>
+<text x="667" y="310" class="t t-s t-m" text-anchor="middle">y entrega los tres archivos como objetos</text>
+<line x1="667" y1="322" x2="667" y2="350" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f32-good)"/>
+<rect x="475" y="354" width="385" height="66" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="667" y="376" class="t t-s t-b" text-anchor="middle">Si nada coincide, no muestra nada (sin error)</text>
+<text x="667" y="395" class="t t-s" text-anchor="middle">y Remove-Item *.nada tampoco borra ni falla</text>
+<text x="667" y="411" class="t t-s t-m" text-anchor="middle">Mayúsculas: en Windows *.txt SÍ encuentra acta.TXT</text>
+<text x="450" y="458" class="t t-s t-m" text-anchor="middle">Lo que cambia en la práctica: con Bash, comillas como '*.csv' impiden la expansión; con PowerShell, el patrón siempre llega entero.</text>
+</svg></div><figcaption><b>Quién expande el comodín.</b> En Bash (izquierda), el shell lee la línea, reemplaza <code>*.csv</code> por los nombres que coinciden y <b>después</b> ejecuta el comando, que solo ve la lista de nombres. En PowerShell (derecha), el patrón llega <b>entero</b> al cmdlet y es el cmdlet quien busca los nombres. En la práctica: con Bash, unas comillas (<code>'*.csv'</code>) apagan el comodín; con PowerShell, el patrón siempre llega completo.</figcaption></figure><div class="prose"><p>Esto se llama <b>expansión de nombres</b> (<i>globbing</i>, de <i>global</i>) y tiene consecuencias que conviene conocer:</p><ul><li><b>Bash distingue mayúsculas</b> en los patrones. <code>ls *.txt</code> muestra <code>notas.txt</code> pero no <code>acta reunion 10-nov.TXT</code>. <b>PowerShell en Windows no las distingue:</b> el mismo <code>*.txt</code> incluye ambos. Es la causa de más de una sorpresa cuando un <b>script</b> (un archivo con una lista de comandos que se ejecutan de corrido) funciona en un sistema y en otro no. En macOS, el sistema de archivos suele ignorar las mayúsculas, pero el patrón de Bash sigue distinguiéndolas.</li><li><b>Si nada coincide</b>, Bash deja el patrón <b>tal cual</b>: <code>ls *.nada</code> termina intentando mostrar un archivo llamado literalmente <code>*.nada</code> y responde «No such file or directory». <b>zsh</b>, el shell que trae macOS, es más estricto: ni siquiera ejecuta el comando y responde <code>zsh: no matches found: *.nada</code>. En los dos casos hay un mensaje de error. PowerShell, en cambio, no muestra nada y no se queja.</li><li><b><code>*</code> no incluye los archivos ocultos</b> de macOS y Linux (los que empiezan con punto, como <code>.preferencias</code>): para esos hay que pedirlos, con <code>.p*</code> por ejemplo.</li><li><b><code>*</code> no entra a las subcarpetas.</b> <code>ls *.csv</code> en <code>oficina/</code> no ve <code>respaldo/ventas-2026-08.csv</code>. Es un seguro natural: un comodín simple actúa solo sobre la carpeta donde estás.</li><li><b>Un nombre con espacios es un solo nombre.</b> Cuando Bash expande <code>*.txt</code>, <code>Acta reunión 3-nov.txt</code> llega a <code>ls</code> como <b>un</b> argumento, no como tres. El problema de las comillas aparece solo cuando <b>tú</b> escribes el nombre a mano.</li></ul><p>El laboratorio te deja probarlo: escribes un patrón, eliges el shell y ves, antes de ejecutar nada, qué archivos de <code>oficina/</code> quedan marcados y qué recibiría el comando.</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Comodines en vivo: escribe un patrón y mira qué archivos de <code>oficina/</code> quedan marcados antes de ejecutar</h3></div><p class="hint">Escribe un patrón (o toca uno de los ejemplos), elige Bash o PowerShell y mira qué archivos de la carpeta quedan marcados y qué recibiría el comando. Prueba <code>*.txt</code> en los dos shells, <code>[ap]*</code>, <code>*.nada</code> y el mismo patrón entre comillas.</p><style>
+[id="03-lab-1"] .c3l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="03-lab-1"] .c3l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="03-lab-1"] .c3l1-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="03-lab-1"] .c3l1-pat{font:600 1rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:min(100%,260px);box-sizing:border-box}
+[id="03-lab-1"] .c3l1-pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+[id="03-lab-1"] .c3l1-pre button{font-family:var(--f-mono)}
+[id="03-lab-1"] .c3l1-grid{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+[id="03-lab-1"] .c3l1-it{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:6px;border:1.5px solid var(--line);background:var(--paper);font:500 .85rem var(--f-mono);color:var(--muted);overflow-wrap:anywhere;min-width:0}
+[id="03-lab-1"] .c3l1-it .c3l1-ic{flex:none;width:1.1em;text-align:center;font:700 .8rem var(--f-mono)}
+[id="03-lab-1"] .c3l1-it.carp{border-color:var(--accent)}
+[id="03-lab-1"] .c3l1-it.oculto{border-style:dashed}
+[id="03-lab-1"] .c3l1-it.si{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:700}
+[id="03-lab-1"] .c3l1-it.si .c3l1-ic{color:var(--accent)}
+[id="03-lab-1"] .c3l1-cmd{background:#0e1422;color:#e5eaf6;border-radius:8px;padding:8px 10px;font:600 .9rem var(--f-mono);overflow-x:auto;white-space:nowrap}
+[id="03-lab-1"] .c3l1-cmd .p{color:#9ba6c3}
+[id="03-lab-1"] .c3l1-cmd .c{color:#8aa4ff}
+[id="03-lab-1"] .c3l1-sub{font:500 .84rem var(--f-display);color:var(--muted);margin:10px 0 6px}
+[id="03-lab-1"] .c3l1-args{margin:0;padding:0;list-style:none;display:grid;gap:4px;counter-reset:a}
+[id="03-lab-1"] .c3l1-args li{counter-increment:a;font:500 .84rem var(--f-mono);padding:4px 8px;border-radius:6px;background:var(--paper);border-left:4px solid var(--accent);overflow-wrap:anywhere}
+[id="03-lab-1"] .c3l1-args li::before{content:counter(a) ". ";color:var(--muted)}
+[id="03-lab-1"] .c3l1-args li.mal{border-left-color:var(--warm)}
+[id="03-lab-1"] .c3l1-args li small{color:var(--muted);font-family:var(--f-display)}
+[id="03-lab-1"] .c3l1-nota{font:500 .82rem var(--f-display);color:var(--muted);margin:8px 0 0}
+</style>
+<div class="opciones">
+  <label>Shell
+    <select id="c3l1-sh"><option value="bash" selected>Bash (macOS y Linux)</option><option value="powershell">PowerShell (Windows)</option></select>
+  </label>
+  <label>Patrón
+    <input type="text" id="c3l1-pat" class="c3l1-pat" value="*.csv" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Patrón con comodines">
+  </label>
+</div>
+<div class="c3l1-pre" id="c3l1-pre" role="group" aria-label="Patrones de ejemplo"></div>
+<div class="c3l1-fila">
+  <div class="c3l1-caja">
+    <span class="c3l1-rot">La carpeta oficina/ (su primer nivel)</span>
+    <ul class="c3l1-grid" id="c3l1-grid" aria-label="Archivos y carpetas de oficina"></ul>
+  </div>
+  <div class="c3l1-caja">
+    <span class="c3l1-rot">Lo que recibe el comando</span>
+    <div class="c3l1-cmd" id="c3l1-cmd"></div>
+    <p class="c3l1-sub" id="c3l1-sub"></p>
+    <ol class="c3l1-args" id="c3l1-args"></ol>
+    <p class="c3l1-nota" id="c3l1-nota"></p>
+  </div>
+</div>
+<div class="readout texto" id="c3l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Todo es simulado y solo mira los nombres: ningún comando se ejecuta. Los archivos y carpetas coinciden con la carpeta <code>oficina</code> que descargaste. Prueba <code>*.txt</code> en los dos shells y compara con <code>*.TXT</code>; prueba <code>.*</code> (los ocultos) y <code>*.nada</code> (nada coincide). Si encierras el patrón entre comillas, Bash deja de expandirlo; PowerShell no.</p></div><div class="prose"><p>Ahora una práctica con lo que acabas de aprender. Es también el cambio que los capítulos siguientes dan por hecho: a partir de aquí, los CSV de ventas viven en <code>oficina/ventas/</code>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Dentro de <code>oficina/</code>, crea la carpeta <code>ventas</code> y mueve allí todos los CSV con un comodín</h3></div><p>Trabajas dentro de tu carpeta <code>oficina</code>. Antes de mover, el comando mira (y ensaya) con el mismo patrón que usará para actuar.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>New-Item -ItemType Directory ventas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem *.csv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Move-Item *.csv ventas -WhatIf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Move-Item *.csv ventas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem ventas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem respaldo</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir ventas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls *.csv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo mv *.csv ventas/</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mv *.csv ventas/</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls ventas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls respaldo</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si repites <code>ls *.csv</code> (o <code>Get-ChildItem *.csv</code>) al final, verás que la raíz de <code>oficina</code> ya no tiene CSV.</p><p><b>Qué observar:</b> que los tres archivos que listó el patrón (<code>ventas-2026-09.csv</code>, <code>ventas-2026-10.csv</code> y <code>ventas-2026-11.csv</code>) son exactamente los que se movieron, ni uno más ni uno menos. <code>respaldo/ventas-2026-08.csv</code> <b>no</b> se movió: el comodín no entra en subcarpetas. En macOS y Linux, el <code>echo mv …</code> mostró los nombres que el shell le entregaría a <code>mv</code>: la expansión hecha visible. Y el último <code>ls *.csv</code>, en Bash, responde con un error, porque ya no hay nada que coincida y Bash deja el patrón tal cual (en zsh, el error es <code>no matches found</code>).</p></div></section>
+<section><h2>Borrar sin papelera: <code>rm</code>, <code>Remove-Item</code> y la regla de mirar antes de borrar</h2><div class="prose"><p>Cuando borras un archivo con el ratón, el sistema no lo borra: lo mueve a la <b>Papelera</b> (<i>Recycle Bin</i> en Windows, <i>Trash</i> en macOS y Linux), un lugar de espera desde donde puedes restaurarlo. La terminal no trabaja así.</p></div><figure class="fig fig-flujo" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:780px" role="img" aria-label="Borrar con y sin papelera. Arriba, el camino del explorador de archivos: Suprimir envía el archivo a la Papelera, desde ahí se puede restaurar o vaciar. Abajo, el camino de la terminal: rm en macOS y Linux, Remove-Item o del en PowerShell quitan el archivo directamente, sin pasar por la Papelera, y no hay botón para restaurarlo. La única red es una copia de seguridad hecha antes." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f33-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f33-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f33-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f33-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f33-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">DOS CAMINOS PARA «BORRAR»</text>
+<rect x="20" y="40" width="860" height="130" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="36" y="64" class="t t-b" text-anchor="start">Con el ratón</text>
+<rect x="40" y="80" width="190" height="70" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="135" y="108" class="t t-s" text-anchor="middle">Suprimir sobre</text>
+<text x="135" y="126" class="t t-s t-mono t-b" text-anchor="middle">foto vitrina.jpg</text>
+<line x1="230" y1="115" x2="300" y2="115" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f33-good)"/>
+<rect x="305" y="80" width="190" height="70" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="400" y="108" class="t t-b" text-anchor="middle">Papelera</text>
+<text x="400" y="128" class="t t-s" text-anchor="middle">el archivo espera aquí</text>
+<line x1="495" y1="115" x2="565" y2="115" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f33-good)"/>
+<rect x="570" y="80" width="130" height="70" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="635" y="108" class="t t-s t-b" text-anchor="middle">Restaurar</text>
+<text x="635" y="126" class="t t-s t-m" text-anchor="middle">vuelve a su lugar</text>
+<rect x="715" y="80" width="145" height="70" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 4;"/>
+<text x="787" y="108" class="t t-s t-b" text-anchor="middle">Vaciar Papelera</text>
+<text x="787" y="126" class="t t-s t-m" text-anchor="middle">ahí sí se pierde</text>
+<rect x="20" y="186" width="860" height="150" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="36" y="210" class="t t-b" text-anchor="start">Con la terminal</text>
+<rect x="40" y="226" width="190" height="90" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="135" y="252" class="t t-s t-mono t-b" text-anchor="middle">rm foto*</text>
+<text x="135" y="272" class="t t-s t-mono t-b" text-anchor="middle">Remove-Item foto*</text>
+<text x="135" y="296" class="t t-s t-m" text-anchor="middle">sin pasar por la Papelera</text>
+<line x1="230" y1="271" x2="560" y2="271" style="stroke:var(--warm);stroke-width:2.4" marker-end="url(#f33-warm)"/>
+<rect x="565" y="226" width="295" height="90" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="712" y="252" class="t t-b" text-anchor="middle">Desaparece</text>
+<text x="712" y="274" class="t t-s" text-anchor="middle">no hay botón de «restaurar»</text>
+<text x="712" y="294" class="t t-s" text-anchor="middle">solo ayuda una copia de seguridad</text>
+<text x="450" y="354" class="t t-s t-m" text-anchor="middle">Por eso en la terminal se mira antes de actuar: es el tema de las dos secciones que siguen.</text>
+</svg></div><figcaption><b>Dos caminos para «borrar».</b> Con el ratón, Suprimir manda el archivo a la Papelera: se puede restaurar y solo se pierde al vaciarla. Con <code>rm</code> (macOS y Linux) o <code>Remove-Item</code> (PowerShell), el archivo se quita directamente, sin pasar por la Papelera, y no hay botón para volver atrás.</figcaption></figure><div class="prose"><p>Para probarlo sin riesgo, el bloque crea sus propios archivos desechables y los quita con cada comando:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>New-Item -ItemType File prueba.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item -ItemType Directory borrador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item -ItemType File borrador\dentro.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item -ItemType Directory vacia</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item prueba.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item borrador -Recurse</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item vacia</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>touch prueba.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir borrador vacia</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>touch borrador/dentro.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm prueba.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm -r borrador</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rmdir vacia</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b><code>rm</code></b> viene de <i>remove</i> («quitar»). <b><code>Remove-Item</code></b> («quitar elemento») es su primo de PowerShell, y en Windows también responden <code>rm</code> y <code>del</code> (son alias, nombres alternativos del mismo cmdlet).</li><li>Para borrar una <b>carpeta con contenido</b>, <code>rm</code> necesita <code>-r</code> (recursivo) y <code>Remove-Item</code> necesita <code>-Recurse</code>; sin eso, el primero se niega («Is a directory») y el segundo te pide confirmación. <b><code>rmdir</code></b> (<i>remove directory</i>) borra solo carpetas <b>vacías</b>, y por eso es más seguro: en el bloque anterior, <code>vacia</code> no tiene nada dentro.</li><li><code>rm -f</code> (<i>force</i>, forzar) además calla los errores y no pregunta. Se ve en tutoriales con <code>-rf</code>; es la combinación que más daño ha hecho. No la uses mientras aprendes.</li></ul><p>¿Por qué no se puede deshacer? Porque borrar un archivo es <b>quitar su nombre de la lista de la carpeta</b> y marcar su espacio como libre; el sistema no mueve nada a ningún lado. Hay programas de recuperación que a veces rescatan algo, pero no es una garantía y no es un comando de la terminal. (Cómo se organizan nombres y contenido por dentro está en <a href="https://aaramirez.github.io/sistemas-operativos/11-sistemas-de-archivos.html" target="_blank" rel="noopener">Sistemas operativos</a>.) Hay formas de mandar a la papelera desde la terminal, como <code>gio trash archivo</code> en muchos Linux, pero no son lo normal.</p><p>La regla que lo resuelve es de una sola línea: <b>mira antes de borrar.</b> Antes de un <code>rm</code>, ejecuta <code>ls</code> <b>con el mismo patrón</b> y lee la lista; si coincide con lo que querías, cambia <code>ls</code> por <code>rm</code>. Antes de un borrado grande, haz una copia en <code>respaldo/</code>.</p><p>Una trampa clásica merece nombre propio. Quieres borrar los archivos temporales con <code>rm *.tmp</code> y, por un espacio de más, escribes <code>rm * .tmp</code> (no lo ejecutes). Bash lee <b>dos</b> argumentos: <code>*</code>, que es «todo lo que haya en esta carpeta», y <code>.tmp</code>, que es un archivo que ni siquiera existe. Resultado: borra <b>todos los archivos de la carpeta</b> (las subcarpetas no, porque <code>rm</code> sin <code>-r</code> se niega a borrarlas) y después se queja de que no halló <code>.tmp</code>. Un solo espacio cambió el significado de la línea. Mirar antes con <code>ls</code> lo habría mostrado.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la diferencia entre <b>medir dos veces y cortar una</b>. El comando <code>ls *.tmp</code> es la medida: no corta nada, solo te muestra cuánto vas a cortar. Si la medida no coincide con lo que tienes en la cabeza, no cortes.</p></div></section>
+<section><h2>Ensayar antes de actuar: <code>-WhatIf</code>, <code>-Confirm</code> y <code>ls</code> con el mismo patrón</h2><div class="prose"><p>Un <b>ensayo</b> (<i>dry run</i>, «corrida en seco») es ejecutar una orden de mentira: se ve lo que pasaría, pero no cambia nada. PowerShell trae la regla de mirar antes de actuar como parte del lenguaje. Los cmdlets que cambian cosas (<code>Remove-Item</code>, <code>Move-Item</code>, <code>Copy-Item</code>, <code>New-Item</code>, <code>Rename-Item</code>…) aceptan dos opciones de seguridad:</p><ul><li><b><code>-WhatIf</code></b> («¿qué pasaría si?»): <b>describe</b> lo que haría, una línea por cada archivo, y <b>no cambia nada</b>.</li><li><b><code>-Confirm</code></b> («confirmar»): <b>pregunta</b> antes de cada acción. Respondes <code>Y</code> (sí), <code>N</code> (no), <code>A</code> (sí a todos), <code>L</code> (no a todos) o <code>S</code> (suspender: abre un <b>subshell</b>, una sesión anidada, un shell dentro del shell, para que revises; con <code>exit</code> vuelves).</li></ul><p>Para probarlos sin riesgo, el bloque crea una carpeta desechable, <code>ensayo</code>, con dos archivos tuyos, y la borra al final. <b>Cuando <code>-Confirm</code> pregunte, responde <code>N</code></b> (o <code>A</code> para borrar los dos, que son desechables). Ojo con pulsar solo Enter: la respuesta por omisión es <code>Y</code>, o sea, borrar.</p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows</p><div class="cmd-l"><code>New-Item -ItemType Directory ensayo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location ensayo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item -ItemType File a.txt, b.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item *.txt -WhatIf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item *.txt -Confirm</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location ..</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item ensayo -Recurse</code><button type="button" class="copiar">Copiar</button></div></div></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">What if: Performing the operation "Remove File" on target "C:\Users\usuario\oficina\ensayo\a.txt".</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Verás un renglón así por cada archivo que el patrón alcance (en tu Windows aparecerá en tu idioma: «Realizando la operación…»). La lista que imprime <code>-WhatIf</code> es <b>exactamente</b> la que se borraría: te fijas, y si es correcta, repites el mismo comando sin <code>-WhatIf</code>.</p><p>Bash no tiene <code>-WhatIf</code>, pero tienes cuatro herramientas equivalentes:</p><ul><li><b><code>ls patrón</code></b> lista lo que coincide (la medida).</li><li><b><code>echo rm patrón</code></b> imprime la línea que el shell armaría, con los nombres ya expandidos, <b>sin ejecutar <code>rm</code></b>: es un ensayo casi perfecto.</li><li><b><code>rm -i</code></b> (<i>interactive</i>) pregunta uno por uno. Útil con pocos archivos y cansador con muchos.</li><li><b><code>rm -v</code></b> y <b><code>mv -v</code></b> (<i>verbose</i>, «hablador») cuentan lo que hacen: <code>removed 'prueba.txt'</code> (en Linux; en macOS imprimen solo el nombre, <code>prueba.txt</code>). No ensayan, pero dejan constancia.</li></ul></div><figure class="fig fig-flujo" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:780px" role="img" aria-label="El ciclo seguro para cambiar archivos en lote, en cuatro pasos. Uno: mirar, con ls y el mismo patrón que se usará para actuar. Dos: ensayar, con -WhatIf en PowerShell o con echo delante del comando en Bash. Tres: actuar, ejecutar el comando de verdad. Cuatro: comprobar, volver a listar. Si en el paso uno o dos la lista no es la esperada, se corrige el patrón y no se pasa al siguiente paso." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f34-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f34-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f34-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f34-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f34-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">MIRAR, ENSAYAR, ACTUAR, COMPROBAR</text>
+<rect x="20" y="44" width="200" height="150" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="120" y="70" class="t t-b" text-anchor="middle">1  Mirar</text>
+<text x="120" y="104" class="t t-s t-mono t-b" text-anchor="middle">ls *.txt</text>
+<text x="120" y="126" class="t t-s t-mono" text-anchor="middle" style="font-size:10px">Get-ChildItem *.txt</text>
+<text x="120" y="164" class="t t-s" text-anchor="middle">¿Son los que quiero?</text>
+<rect x="240" y="44" width="200" height="150" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="340" y="70" class="t t-b" text-anchor="middle">2  Ensayar</text>
+<text x="340" y="104" class="t t-s t-mono t-b" text-anchor="middle">echo rm *.txt</text>
+<text x="340" y="126" class="t t-s t-mono" text-anchor="middle" style="font-size:10px">Remove-Item *.txt -WhatIf</text>
+<text x="340" y="164" class="t t-s" text-anchor="middle">¿Hará lo que espero?</text>
+<rect x="460" y="44" width="200" height="150" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="560" y="70" class="t t-b" text-anchor="middle">3  Actuar</text>
+<text x="560" y="104" class="t t-s t-mono t-b" text-anchor="middle">rm *.txt</text>
+<text x="560" y="126" class="t t-s t-mono" text-anchor="middle" style="font-size:10px">Remove-Item *.txt</text>
+<text x="560" y="164" class="t t-s" text-anchor="middle">Sin papelera</text>
+<rect x="680" y="44" width="200" height="150" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="780" y="70" class="t t-b" text-anchor="middle">4  Comprobar</text>
+<text x="780" y="104" class="t t-s t-mono t-b" text-anchor="middle">ls</text>
+<text x="780" y="126" class="t t-s t-mono" text-anchor="middle" style="font-size:10px">Get-ChildItem</text>
+<text x="780" y="164" class="t t-s" text-anchor="middle">¿Quedó lo que debía?</text>
+<line x1="220" y1="119" x2="240" y2="119" style="stroke:var(--ink);stroke-width:2" marker-end="url(#f34-ink)"/>
+<line x1="440" y1="119" x2="460" y2="119" style="stroke:var(--ink);stroke-width:2" marker-end="url(#f34-ink)"/>
+<line x1="660" y1="119" x2="680" y2="119" style="stroke:var(--ink);stroke-width:2" marker-end="url(#f34-ink)"/>
+<line x1="120" y1="194" x2="120" y2="232" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="120" y1="232" x2="340" y2="232" style="stroke:var(--warm);stroke-width:1.8"/>
+<line x1="340" y1="232" x2="340" y2="198" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f34-warm)"/>
+<text x="230" y="224" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">si la lista no es la esperada</text>
+<rect x="20" y="250" width="860" height="56" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="450" y="273" class="t t-s" text-anchor="middle">En Bash no existe -WhatIf: echo delante muestra los nombres que el shell le entregaría a rm</text>
+<text x="450" y="292" class="t t-s" text-anchor="middle">sin ejecutarlo. En PowerShell, -WhatIf describe cada acción y no cambia nada.</text>
+</svg></div><figcaption><b>El ciclo de cuatro pasos.</b> Mirar con <code>ls</code> y el mismo patrón; ensayar (<code>-WhatIf</code> en PowerShell, <code>echo</code> delante en Bash); actuar; comprobar volviendo a listar. Si en cualquiera de los dos primeros pasos la lista no es la esperada, se corrige el patrón y no se pasa al paso siguiente.</figcaption></figure><div class="prose"><p>El laboratorio siguiente reúne todo: una terminal simulada, la lista de archivos de <code>oficina/</code> al lado y una «papelera» que se queda vacía. Tu misión es borrar las dos versiones del presupuesto sin tocar nada más.</p></div><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Borrar con red: el mismo <code>rm</code> simulado con y sin <code>-WhatIf</code>, y lo que queda en la carpeta</h3></div><p class="hint">Elige Bash o PowerShell y escribe tus comandos (o toca uno de los ejemplos). A la derecha ves la carpeta <code>oficina/</code> en vivo: lo que borras aparece tachado, y la papelera siempre está vacía. Tu misión: borrar solo los dos archivos de presupuesto. Fíjate en lo que pasa con <code>presupuesto*</code> en cada shell.</p><style>
+[id="03-lab-2"] .c3l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="03-lab-2"] .c3l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="03-lab-2"] .c3l2-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="03-lab-2"] .c3l2-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+[id="03-lab-2"] .c3l2-chips button{font-family:var(--f-mono)}
+[id="03-lab-2"] .c3l2-lista{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+[id="03-lab-2"] .c3l2-lista li{font:500 .82rem var(--f-mono);padding:3px 8px;border-radius:5px;background:var(--paper);overflow-wrap:anywhere}
+[id="03-lab-2"] .c3l2-lista li.carp{border-left:3px solid var(--accent);font-weight:700}
+[id="03-lab-2"] .c3l2-lista li.oculto{color:var(--muted)}
+[id="03-lab-2"] .c3l2-lista li.fuera{text-decoration:line-through;color:var(--warm);background:var(--warm-soft)}
+[id="03-lab-2"] .c3l2-lista li.fuera::after{content:"  ← borrado";text-decoration:none;display:inline-block;font:600 .72rem var(--f-display)}
+[id="03-lab-2"] .c3l2-pap{margin-top:10px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:8px;font:600 .85rem var(--f-display);color:var(--muted)}
+[id="03-lab-2"] .c3l2-pap b{color:var(--ink)}
+[id="03-lab-2"] .c3l2-pas{list-style:none;margin:0;padding:0;display:grid;gap:6px;font:500 .88rem var(--f-display)}
+[id="03-lab-2"] .c3l2-pas li{display:flex;gap:8px;align-items:baseline;padding:5px 9px;border-radius:6px;background:var(--paper);border-left:4px solid var(--line)}
+[id="03-lab-2"] .c3l2-pas li.ok{border-left-color:var(--good);background:var(--good-soft)}
+[id="03-lab-2"] .c3l2-pas li .m{flex:none;width:1.2em;font:700 .85rem var(--f-mono);color:var(--muted)}
+[id="03-lab-2"] .c3l2-pas li.ok .m{color:var(--good)}
+[id="03-lab-2"] .c3l2-pas code{font-family:var(--f-mono)}
+</style>
+<div class="opciones">
+  <label>Shell
+    <select id="c3l2-sh"><option value="bash" selected>Bash (macOS y Linux)</option><option value="powershell">PowerShell (Windows)</option></select>
+  </label>
+</div>
+<div class="c3l2-chips" id="c3l2-chips" role="group" aria-label="Comandos de ejemplo (tócalos para ejecutarlos)"></div>
+<div class="c3l2-fila">
+  <div id="c3l2-t"></div>
+  <div class="c3l2-caja">
+    <span class="c3l2-rot">La carpeta oficina/ en vivo</span>
+    <ul class="c3l2-lista" id="c3l2-lista" aria-label="Contenido de oficina"></ul>
+    <div class="c3l2-pap" id="c3l2-pap">Papelera: <b>0 elementos</b>. En la terminal no hay papelera: lo borrado no se guarda en ningún lado.</div>
+  </div>
+</div>
+<div class="c3l2-caja" style="margin-top:12px">
+  <span class="c3l2-rot">Tu misión: borrar solo los dos archivos de presupuesto 2027, mirando antes</span>
+  <ul class="c3l2-pas" id="c3l2-pas"></ul>
+</div>
+<div class="readout texto" id="c3l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Todo es simulado: «Reiniciar carpeta» (arriba a la derecha de la terminal) devuelve todos los archivos, algo que en tu computador real no existe. Fíjate en que en Bash <code>presupuesto*</code> solo alcanza un archivo, porque uno empieza con «P» mayúscula, y que PowerShell los alcanza a los dos. Tocar un ejemplo lo ejecuta; también puedes escribir tus propios comandos.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Crea una carpeta desechable, ensaya el borrado y límpiala</h3></div><p>Trabajas en <code>oficina</code>, en una carpeta temporal que tú creas y tú borras al final: no tocas ningún otro archivo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>New-Item -ItemType Directory ensayo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location ensayo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>New-Item -ItemType File informe-1.txt, informe-2.txt, nota.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem informe*</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item informe* -WhatIf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item informe*</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location ..</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item ensayo -Recurse</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir ensayo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ensayo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>touch informe-1.txt informe-2.txt nota.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls informe*</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo rm informe*</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm informe*</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ..</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm -r ensayo</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> que el comando de ensayo (<code>-WhatIf</code> en PowerShell, <code>echo rm informe*</code> en Bash) mostró <b>los mismos dos archivos</b> que después se borraron: <code>informe-1.txt</code> e <code>informe-2.txt</code>, y que <code>nota.txt</code> quedó intacto porque el patrón no lo alcanzaba. Fíjate también en que el borrado no mostró nada: en la terminal, lo que sale bien no hace ruido. Las dos últimas líneas dejan <code>oficina</code> como estaba.</p></div></section>
+<section><h2>Extensiones, tipos de archivo y por qué el nombre no decide el contenido</h2><div class="prose"><p>Los nombres de archivo terminan en una <b>extensión</b> (<i>file extension</i>): <code>.txt</code>, <code>.csv</code>, <code>.pdf</code>. Es lo que va después del último punto, y sirve de pista: Windows y macOS la usan para elegir con qué programa abrir el archivo. Pero es <b>solo una etiqueta pegada al nombre.</b> El sistema no revisa que lo de adentro corresponda.</p><p>Eso explica dos cosas. La primera: un archivo se puede renombrar a cualquier extensión sin que cambie lo que contiene. En <code>oficina/</code> hay uno así: <code>foto vitrina.jpg</code> se llama como una fotografía JPEG (<i>Joint Photographic Experts Group</i>, el formato de las fotos más común), pero por dentro es un PNG. La segunda: Windows oculta por omisión las extensiones de los tipos que conoce, y esa es la base de un truco clásico de engaño: un archivo llamado <code>factura.pdf.exe</code> se ve como <code>factura.pdf</code> y en realidad es un programa. (Se activa «Extensiones de nombre de archivo» en el menú Vista del Explorador.)</p><p>¿Cómo se sabe qué hay dentro? Leyendo los <b>primeros bytes</b>. Casi todos los formatos empiezan con una marca fija, llamada <b>firma</b> o <b>número mágico</b> (<i>magic number</i>), que dice qué son.</p></div><figure class="fig fig-esquema" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:780px" role="img" aria-label="El nombre no decide el contenido. El archivo foto vitrina.jpg termina en .jpg, pero sus primeros ocho bytes son 89 50 4E 47 0D 0A 1A 0A, la firma de un archivo PNG: dentro hay un PNG. El comando file en macOS y Linux, o Format-Hex en PowerShell 7, leen esos primeros bytes y no la extensión. A la derecha, las firmas de otros formatos: PDF empieza con 25 50 44 46 (%PDF), JPEG con FF D8 FF y ZIP con 50 4B 03 04 (PK)." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f35-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f35-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f35-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f35-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f35-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">EL NOMBRE ES UNA ETIQUETA; EL CONTENIDO, LO QUE HAY ADENTRO</text>
+<rect x="20" y="40" width="400" height="320" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="36" y="64" class="t t-b" text-anchor="start">El archivo de oficina/</text>
+<rect x="40" y="80" width="360" height="48" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="220" y="102" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">foto vitrina.jpg</text>
+<text x="220" y="119" class="t t-s t-m" text-anchor="middle">el nombre (la etiqueta) dice «JPEG»</text>
+<line x1="220" y1="128" x2="220" y2="158" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f35-acc)"/>
+<text x="232" y="148" class="t t-s" text-anchor="start">miras sus primeros 8 bytes</text>
+<rect x="40" y="166" width="41" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="60.5" y="191" class="t t-mono t-b" text-anchor="middle" style="font-size:14px">89</text>
+<text x="60.5" y="222" class="t t-s t-mono t-m" text-anchor="middle"></text>
+<rect x="85" y="166" width="41" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="105.5" y="191" class="t t-mono t-b" text-anchor="middle" style="font-size:14px">50</text>
+<text x="105.5" y="222" class="t t-s t-mono t-m" text-anchor="middle">P</text>
+<rect x="130" y="166" width="41" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="150.5" y="191" class="t t-mono t-b" text-anchor="middle" style="font-size:14px">4E</text>
+<text x="150.5" y="222" class="t t-s t-mono t-m" text-anchor="middle">N</text>
+<rect x="175" y="166" width="41" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="195.5" y="191" class="t t-mono t-b" text-anchor="middle" style="font-size:14px">47</text>
+<text x="195.5" y="222" class="t t-s t-mono t-m" text-anchor="middle">G</text>
+<rect x="220" y="166" width="41" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="240.5" y="191" class="t t-mono t-b" text-anchor="middle" style="font-size:14px">0D</text>
+<text x="240.5" y="222" class="t t-s t-mono t-m" text-anchor="middle"></text>
+<rect x="265" y="166" width="41" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="285.5" y="191" class="t t-mono t-b" text-anchor="middle" style="font-size:14px">0A</text>
+<text x="285.5" y="222" class="t t-s t-mono t-m" text-anchor="middle"></text>
+<rect x="310" y="166" width="41" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="330.5" y="191" class="t t-mono t-b" text-anchor="middle" style="font-size:14px">1A</text>
+<text x="330.5" y="222" class="t t-s t-mono t-m" text-anchor="middle"></text>
+<rect x="355" y="166" width="41" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="375.5" y="191" class="t t-mono t-b" text-anchor="middle" style="font-size:14px">0A</text>
+<text x="375.5" y="222" class="t t-s t-mono t-m" text-anchor="middle"></text>
+<text x="40" y="242" class="t t-s t-mono t-m" text-anchor="start">letras visibles: P N G (el resto no se imprime)</text>
+<rect x="40" y="256" width="360" height="84" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="220" y="281" class="t t-b" text-anchor="middle">Es un PNG con nombre de JPEG</text>
+<text x="220" y="301" class="t t-s t-mono" text-anchor="middle" style="font-size:10px">file 'foto vitrina.jpg'  →  PNG image data, 24 x 16</text>
+<text x="220" y="321" class="t t-s t-m" text-anchor="middle">Cambiarle el nombre no cambia lo que hay dentro.</text>
+<rect x="440" y="40" width="440" height="320" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="456" y="64" class="t t-b" text-anchor="start">Las firmas de los formatos más comunes</text>
+<rect x="456" y="84" width="408" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="470" y="111" class="t t-s t-b" text-anchor="start">PNG</text>
+<text x="640" y="111" class="t t-s t-mono" text-anchor="start">89 50 4E 47</text>
+<text x="780" y="111" class="t t-s t-mono t-m" text-anchor="start">PNG</text>
+<rect x="456" y="136" width="408" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="470" y="163" class="t t-s t-b" text-anchor="start">PDF</text>
+<text x="640" y="163" class="t t-s t-mono" text-anchor="start">25 50 44 46</text>
+<text x="780" y="163" class="t t-s t-mono t-m" text-anchor="start">%PDF</text>
+<rect x="456" y="188" width="408" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="470" y="215" class="t t-s t-b" text-anchor="start">JPEG</text>
+<text x="640" y="215" class="t t-s t-mono" text-anchor="start">FF D8 FF</text>
+<text x="780" y="215" class="t t-s t-mono t-m" text-anchor="start">(ninguna)</text>
+<rect x="456" y="240" width="408" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="470" y="267" class="t t-s t-b" text-anchor="start">ZIP, DOCX, XLSX</text>
+<text x="640" y="267" class="t t-s t-mono" text-anchor="start">50 4B 03 04</text>
+<text x="780" y="267" class="t t-s t-mono t-m" text-anchor="start">PK</text>
+<rect x="456" y="292" width="408" height="44" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="470" y="319" class="t t-s t-b" text-anchor="start">Texto, CSV</text>
+<text x="640" y="319" class="t t-s t-mono" text-anchor="start">sin firma</text>
+<text x="780" y="319" class="t t-s t-mono t-m" text-anchor="start">solo letras</text>
+<text x="660" y="350" class="t t-s t-m" text-anchor="middle">Los .docx y .xlsx son ZIP por dentro.</text>
+</svg></div><figcaption><b>El nombre es una etiqueta; el contenido, lo que hay adentro.</b> Los primeros ocho bytes de <code>foto vitrina.jpg</code> son <code>89 50 4E 47 0D 0A 1A 0A</code>: la firma de un archivo PNG (el segundo, el tercero y el cuarto byte son los códigos de las letras <code>P</code>, <code>N</code> y <code>G</code>). A la derecha, las firmas de otros formatos comunes.</figcaption></figure><div class="prose"><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Format-Hex -Path 'foto vitrina.jpg' | Select-Object -First 1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>file 'foto vitrina.jpg'</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b><code>file</code></b> lee los primeros bytes y dice qué es, sin fiarse del nombre. En <code>oficina/</code>, <code>file 'foto vitrina.jpg'</code> responde <code>PNG image data, 24 x 16, …</code>: «datos de imagen PNG». Windows no trae <code>file</code>; en su lugar usa <code>Format-Hex</code> (abajo). Sí lo traen Git Bash (un Bash para Windows que se instala junto con Git) y WSL (<i>Windows Subsystem for Linux</i>, la forma de tener Bash en Windows).</li><li><b><code>Format-Hex</code></b> («formatear en hexadecimal») muestra los bytes tal cual, en filas de 16, y <code>-Path</code> es la ruta del archivo. <b><code>| Select-Object -First 1</code></b> deja solo la primera fila (la barra <code>|</code>, la <i>tubería</i>, pasa el resultado de un comando al siguiente; es tema del capítulo de <a href="05-tuberias-y-redireccion.html">tuberías</a>). Funciona igual en Windows PowerShell 5.1 y en PowerShell 7. Los bytes aparecen como pares de dígitos (<code>89 50 4E 47…</code>): el sistema <b>hexadecimal</b> (base 16) es la manera corta de escribir un byte. Los ocho primeros son los que importan.</li></ul><p>Un PNG (<i>Portable Network Graphics</i>, un formato de imagen) empieza siempre con esos ocho bytes. Un PDF (<i>Portable Document Format</i>) empieza con <code>%PDF-</code>. Un JPEG empieza con <code>FF D8 FF</code>. Un ZIP (<i>zip</i>, un archivo que junta y comprime varios archivos en uno), con <code>PK</code>, y de paso los <code>.docx</code> y <code>.xlsx</code> son ZIP por dentro. Un <code>.txt</code> o un <code>.csv</code>, en cambio, no tiene firma: son solo letras.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Descubre qué hay realmente dentro de <code>foto vitrina.jpg</code></h3></div><p>Solo lees los primeros bytes de tres archivos de <code>oficina/</code>. No se cambia nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Format-Hex -Path 'foto vitrina.jpg' | Select-Object -First 1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Format-Hex -Path logo.png | Select-Object -First 1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Format-Hex -Path cotizacion.pdf | Select-Object -First 1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>file 'foto vitrina.jpg'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>file logo.png</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>file cotizacion.pdf</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> en la primera fila de cada archivo, las columnas del medio son los bytes y la de la derecha, esos mismos bytes como letras. Que <code>foto vitrina.jpg</code> y <code>logo.png</code> empiezan con los mismos bytes (<code>89 50 4E 47</code>, y a la derecha se lee <code>PNG</code>; en <code>file</code>, «PNG image data»): el primero <b>no</b> es un JPEG aunque lo diga su nombre. Y que <code>cotizacion.pdf</code> empieza con <code>25 50 44 46 2D</code>, que en letras es <code>%PDF-</code> (en <code>file</code>, «PDF document»). El contenido manda; el nombre es una sugerencia.</p></div><div class="ml"><b>En la práctica</b><p>En una empresa de la región, un equipo comercial guarda los reportes mensuales en una carpeta compartida con decenas de archivos. Un escenario muy común: alguien quiere limpiar los borradores con <code>Remove-Item *borrador*</code> en Windows y, como PowerShell no distingue mayúsculas, el patrón también alcanza <code>Borrador final aprobado.xlsx</code>. Con <code>-WhatIf</code> el error se ve antes de ocurrir: aparece en la lista un nombre que nadie quería borrar. En la terminal no hay papelera; el ensayo es lo que la reemplaza.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Antes de borrar o mover en lote, lista con el mismo patrón o ensaya con <code>-WhatIf</code>.</b> Crear, copiar y mover son seguros si miras antes: <code>mkdir</code> y <code>touch</code> (o <code>New-Item</code>) crean; <code>cp</code> y <code>mv</code> (o <code>Copy-Item</code> y <code>Move-Item</code>) copian y mueven, y pisan lo que haya en el destino; <code>rm</code> (o <code>Remove-Item</code>) borra sin papelera. Los comodines <code>*</code>, <code>?</code> y <code>[ ]</code> nombran muchos archivos de una vez: en Bash los expande el shell antes de ejecutar y distinguen mayúsculas; en PowerShell los resuelve el cmdlet. Y la extensión es una etiqueta, no una garantía.</p><p>El siguiente capítulo, <a href="04-ver-y-buscar.html">ver y buscar</a>, usa lo que dejaste en <code>oficina/</code>: leerás archivos grandes y encontrarás texto dentro de ellos.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre <code>cp</code> y <code>mv</code>?</summary><p><code>cp</code> deja el original y crea una copia; <code>mv</code> cambia el archivo de lugar, sin dejar copia. Renombrar es un <code>mv</code> dentro de la misma carpeta.</p></details><details><summary>¿Por qué <code>ls *.nada</code> da un error en Bash y no muestra nada en PowerShell?</summary><p>Porque en Bash el shell deja el patrón tal cual cuando nada coincide, y <code>ls</code> busca un archivo llamado literalmente <code>*.nada</code> (en zsh, el de macOS, el shell cancela el comando con <code>no matches found</code>). En PowerShell, el cmdlet recibe el patrón, no encuentra nada y no tiene de qué quejarse.</p></details><details><summary>En <code>oficina/</code> hay un archivo <code>acta reunion 10-nov.TXT</code>. ¿<code>ls *.txt</code> lo muestra?</summary><p>En Bash no, porque el patrón distingue mayúsculas y <code>.TXT</code> no es <code>.txt</code>. En PowerShell en Windows sí, porque no las distingue.</p></details><details><summary>¿Para qué sirve <code>-WhatIf</code> y qué hace <code>echo rm *.txt</code> en Bash?</summary><p><code>-WhatIf</code> describe lo que haría el comando sin cambiar nada. <code>echo rm *.txt</code> imprime la línea que el shell armaría, con los nombres ya expandidos, sin ejecutar <code>rm</code>: es un ensayo casero.</p></details><details><summary>¿Cómo sabes si <code>foto vitrina.jpg</code> es de verdad un JPEG?</summary><p>Mirando sus primeros bytes con <code>file</code> (macOS y Linux) o con <code>Format-Hex … | Select-Object -First 1</code> (PowerShell): un PNG empieza con <code>89 50 4E 47</code>; un JPEG, con <code>FF D8 FF</code>. La extensión no decide.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué opciones de Bash cambian la expansión de comodines, como <code>nullglob</code>, <code>dotglob</code> y <code>globstar</code>?<small>Pista: busca «bash shopt nullglob dotglob globstar».</small></li><li>¿Cómo se manda un archivo a la papelera desde la terminal en Windows y en macOS?<small>Pista: busca «PowerShell send to recycle bin DeleteFile» y «macOS trash command line».</small></li><li>¿Qué recupera (y qué no) un programa de recuperación de archivos borrados, y qué cambia en un SSD (<i>solid-state drive</i>, disco de estado sólido)?<small>Pista: busca «ssd trim file recovery».</small></li><li>¿Qué es un enlace simbólico (<i>symbolic link</i>) y qué pasa si se borra el archivo al que apunta?<small>Pista: busca «symlink vs hard link».</small></li><li>¿Qué diferencia hay entre <code>Remove-Item -Force</code> y <code>Remove-Item -Confirm:$false</code>?<small>Pista: busca «PowerShell -Force vs -Confirm».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener">The Linux Command Line, de William Shotts <small>el capítulo «Manipulating Files and Directories» explica <code>cp</code>, <code>mv</code>, <code>rm</code> y los comodines, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/remove-item" target="_blank" rel="noopener"><code>Remove-Item</code>, en Microsoft Learn <small>todas las opciones de borrado de PowerShell, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_wildcards" target="_blank" rel="noopener"><code>about_Wildcards</code>, en Microsoft Learn <small>los comodines de PowerShell y quién los interpreta, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_commonparameters" target="_blank" rel="noopener"><code>about_CommonParameters</code>, en Microsoft Learn <small><code>-WhatIf</code> y <code>-Confirm</code> explicados, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/List_of_file_signatures" target="_blank" rel="noopener">Lista de firmas de archivos, en Wikipedia <small>los primeros bytes de cientos de formatos, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  /* ---- Cargador común del curso «Línea de comandos» (copiar tal cual) ----
+     Carga assets/oficina.js y assets/terminal.js una sola vez por página; definen window.cliOficina y window.cliTerminal. */
+  function cliListo(){
+    if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+    if(!window.cliTerminalCarga)window.cliTerminalCarga=new Promise((ok,mal)=>{
+      const cargar=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;
+        s.onerror=()=>rej(new Error('No se pudo cargar '+src));document.head.appendChild(s);});
+      (window.cliOficina?Promise.resolve():cargar('assets/oficina.js')).then(()=>cargar('assets/terminal.js'))
+        .then(()=>ok(window.cliTerminal)).catch(e=>{window.cliTerminalCarga=null;mal(e);});
+    });
+    return window.cliTerminalCarga;
+  }
+  /* ---- fin del cargador ---- */
+  const out=$('#c3l1-out');
+  function decir(t){out.textContent='';const s=document.createElement('span');s.textContent=t;out.appendChild(s);}
+  function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+  const PRE=['*.csv','*.txt','*.TXT','?????.txt','ventas-2026-1?.csv','[ap]*','[Pp]resupuesto*','*2027*','.*','*.nada',"'*.csv'"];
+  let T=null,ses=null,nombres=[];
+  function comillas(n){return /[ ()'"&;$]/.test(n)?"'"+n+"'":n;}
+  function nodos(){
+    // primer nivel de oficina, en el orden que usa la terminal simulada (más los ocultos al final)
+    const arb=ses.archivos();
+    return arb.hijos.map(h=>({n:h.nombre,carp:h.tipo==='carpeta',oc:!!h.oculto||h.nombre[0]==='.'}));
+  }
+  function pinta(){
+    const ps=$('#c3l1-sh').value==='powershell';
+    const bruto=$('#c3l1-pat').value.trim();
+    const grid=$('#c3l1-grid');grid.textContent='';
+    const m=/^(['"])(.*)\1$/.exec(bruto);
+    const citado=!!m;
+    const interior=citado?m[2]:bruto;
+    const resultado=modoPS=>{
+      if(interior==='')return [];
+      if(citado&&!modoPS)return nombres.some(x=>x.n===interior)?[interior]:[];
+      return T.expandir(interior,ses,modoPS?{powershell:true}:{});
+    };
+    const res=resultado(ps),otro=resultado(!ps);
+    const dentro=new Set(res);
+    nombres.forEach(x=>{
+      const li=el('li','c3l1-it'+(x.carp?' carp':'')+(x.oc?' oculto':'')+(dentro.has(x.n)?' si':''));
+      li.appendChild(el('span','c3l1-ic',dentro.has(x.n)?'✓':(x.carp?'▸':'·')));
+      li.appendChild(el('span','',x.n+(x.carp?'/':'')));
+      grid.appendChild(li);
+    });
+    const extra=res.filter(r=>!nombres.some(x=>x.n===r));
+    extra.forEach(r=>{const li=el('li','c3l1-it si');li.appendChild(el('span','c3l1-ic','✓'));li.appendChild(el('span','',r));grid.appendChild(li);});
+    // comando
+    const cmd=$('#c3l1-cmd');cmd.textContent='';
+    cmd.appendChild(el('span','p',ps?'PS C:\\Users\\usuario\\oficina> ':'usuario@oficina-pc:~/oficina$ '));
+    cmd.appendChild(el('span','c',(ps?'Get-ChildItem ':'ls ')+bruto));
+    const sub=$('#c3l1-sub'),args=$('#c3l1-args'),nota=$('#c3l1-nota');
+    args.textContent='';nota.textContent='';
+    const N=res.length;
+    if(interior===''){
+      sub.textContent='Escribe un patrón o toca uno de los ejemplos.';
+      decir('Escribe un patrón: por ejemplo *.csv, ?????.txt o [ap]*.');return;
+    }
+    if(!ps){
+      if(citado){
+        sub.textContent='Las comillas apagan la expansión: el shell no cambia nada y ls recibe 1 argumento, el texto tal cual.';
+        const li=el('li',N?'':'mal');li.appendChild(document.createTextNode(interior));
+        if(!N)li.appendChild(el('small','',"  → ls busca un archivo con ese nombre exacto: «No such file or directory»"));
+        args.appendChild(li);
+      }else if(N){
+        sub.textContent='El shell reemplazó el patrón ANTES de ejecutar: ls recibe '+N+' argumento'+(N===1?'':'s')+' y nunca ve el comodín.';
+        res.forEach(r=>{const li=el('li','',comillas(r));if(/ /.test(r))li.appendChild(el('small','','  un solo argumento, aunque lleve espacios'));args.appendChild(li);});
+      }else{
+        sub.textContent='Nada coincide: el shell deja el patrón tal cual y ls recibe 1 argumento, el patrón mismo.';
+        const li=el('li','mal');li.appendChild(document.createTextNode(interior));li.appendChild(el('small','','  → «No such file or directory»'));args.appendChild(li);
+      }
+    }else{
+      sub.textContent='El shell no toca el patrón: Get-ChildItem recibe 1 argumento, el texto tal cual, y es él quien busca los nombres.';
+      args.appendChild(el('li','',interior));
+      nota.textContent=N?('Get-ChildItem encontró '+N+' elemento'+(N===1?'':'s')+' y los entrega como objetos.'):'Get-ChildItem no encontró nada: no muestra nada y no da error.';
+    }
+    // lectura
+    const nOtro=otro.length;
+    const mismos=nOtro===N&&otro.every(x=>dentro.has(x));
+    let t;
+    if(!ps){
+      if(citado)t=N?'Con comillas, Bash pasa el texto tal cual y coincide porque existe un archivo con ese nombre exacto.':'Con comillas, Bash no expande: pasa «'+interior+'» como si fuera un nombre de archivo, y no existe. Por eso find -name "*.csv" lleva comillas: así el asterisco llega a find y no lo gasta el shell.';
+      else if(N)t='Bash expandió el patrón a '+N+' nombre'+(N===1?'':'s')+' de los '+nombres.length+' del primer nivel. El comando no sabe que hubo un comodín.';
+      else t='Ninguno de los '+nombres.length+' nombres coincide. Bash deja el patrón sin cambiar y ls falla (zsh, el de macOS, ni ejecuta el comando: «no matches found»): es la forma de enterarte de que el patrón no encontró nada.';
+    }else{
+      if(N)t='PowerShell entrega '+N+' elemento'+(N===1?'':'s')+'. El patrón llegó entero al cmdlet y él hizo la búsqueda.';
+      else t='Ningún nombre coincide. Get-ChildItem no muestra nada; Remove-Item con este patrón tampoco borraría nada ni daría error.';
+    }
+    if(!mismos)t+=' Ojo: '+(ps?'Bash':'PowerShell')+' con el mismo patrón alcanzaría '+nOtro+' (distingue o no las mayúsculas, y trata distinto los ocultos).';
+    decir(t);
+  }
+  function ini(){
+    nombres=nodos();
+    const pre=$('#c3l1-pre');
+    PRE.forEach(p=>{const b=el('button','',p);b.type='button';b.addEventListener('click',()=>{$('#c3l1-pat').value=p;pinta();});pre.appendChild(b);});
+    $('#c3l1-pat').addEventListener('input',pinta);
+    $('#c3l1-sh').addEventListener('change',pinta);
+    pinta();
+  }
+  cliListo().then(t=>{T=t;ses=T.crear({shell:'bash'});ini();}).catch(e=>decir('No se pudo cargar la terminal simulada: '+e.message));
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="03-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  /* ---- Cargador común del curso «Línea de comandos» (copiar tal cual) ----
+     Carga assets/oficina.js y assets/terminal.js una sola vez por página; definen window.cliOficina y window.cliTerminal. */
+  function cliListo(){
+    if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+    if(!window.cliTerminalCarga)window.cliTerminalCarga=new Promise((ok,mal)=>{
+      const cargar=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;
+        s.onerror=()=>rej(new Error('No se pudo cargar '+src));document.head.appendChild(s);});
+      (window.cliOficina?Promise.resolve():cargar('assets/oficina.js')).then(()=>cargar('assets/terminal.js'))
+        .then(()=>ok(window.cliTerminal)).catch(e=>{window.cliTerminalCarga=null;mal(e);});
+    });
+    return window.cliTerminalCarga;
+  }
+  /* ---- fin del cargador ---- */
+  const out=$('#c3l2-out');
+  function decir(t){out.textContent='';const s=document.createElement('span');s.textContent=t;out.appendChild(s);}
+  function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+  const OBJ=['Presupuesto 2027 FINAL (2).txt','presupuesto 2027 final final.txt'];
+  const CHIPS={
+    bash:['ls presupuesto*','ls [Pp]resupuesto*','echo rm [Pp]resupuesto*','rm presupuesto*','rm [Pp]resupuesto*','rm *.txt','ls'],
+    powershell:['Get-ChildItem presupuesto*','Remove-Item presupuesto* -WhatIf','Remove-Item presupuesto*','Remove-Item *.txt -WhatIf','Remove-Item *.txt','Remove-Item presupuesto* -Confirm','Get-ChildItem']
+  };
+  let T=null,term=null,inicial=[],pasos,ultimaEnsayo;
+  function aplana(n,acc){(n.hijos||[]).forEach(h=>{acc.push({r:h.ruta,carp:h.tipo==='carpeta',oc:!!h.oculto||h.nombre[0]==='.'});aplana(h,acc);});return acc;}
+  function reinicia(){
+    inicial=aplana(term.sesion.archivos(),[]);
+    pasos={lista:false,ensayo:false,borro:false,comprobo:false};ultimaEnsayo=false;
+    pinta();
+  }
+  function ahora(){return new Set(aplana(term.sesion.archivos(),[]).map(x=>x.r));}
+  function pinta(){
+    const vivos=ahora();
+    const lista=$('#c3l2-lista');lista.textContent='';
+    inicial.forEach(x=>{
+      const prof=x.r.split('/').length-1;
+      const li=el('li',(x.carp?'carp ':'')+(x.oc?'oculto ':'')+(vivos.has(x.r)?'':'fuera'),'  '.repeat(prof)+x.r.split('/').pop()+(x.carp?'/':''));
+      lista.appendChild(li);
+    });
+    const faltan=inicial.filter(x=>!vivos.has(x.r)).map(x=>x.r);
+    const marca=(id,ok)=>{const li=$('#c3l2-pas [data-p="'+id+'"]');if(li){li.classList.toggle('ok',ok);li.firstChild.textContent=ok?'✓':'○';}};
+    const ps=$('#c3l2-sh').value==='powershell';
+    const pasosEl=$('#c3l2-pas');
+    if(!pasosEl.children.length){
+      [['lista',ps?'Mirar: <code>Get-ChildItem</code> con el mismo patrón':'Mirar: <code>ls</code> con el mismo patrón'],
+       ['ensayo',ps?'Ensayar: <code>-WhatIf</code>':'Ensayar: <code>echo rm …</code>'],
+       ['borro','Actuar: borrar'],['comprobo','Comprobar: volver a listar']].forEach(p=>{
+        const li=el('li');li.dataset.p=p[0];li.appendChild(el('span','m','○'));
+        const sp=el('span');
+        // el texto de los pasos es fijo (no viene del lector): se arma con nodos de texto y <code>
+        p[1].split(/(<code>.*?<\/code>)/).forEach(parte=>{const m=/^<code>(.*)<\/code>$/.exec(parte);if(m)sp.appendChild(el('code','',m[1]));else if(parte)sp.appendChild(document.createTextNode(parte));});
+        li.appendChild(sp);pasosEl.appendChild(li);});
+    }
+    marca('lista',pasos.lista);marca('ensayo',pasos.ensayo);marca('borro',pasos.borro);marca('comprobo',pasos.comprobo);
+    return faltan;
+  }
+  function evalua(linea){
+    const ps=$('#c3l2-sh').value==='powershell';
+    const antes=inicial.filter(x=>!ultimoVivos.has(x.r)).length;
+    const faltan=pinta();
+    const archivosFuera=faltan.filter(r=>!inicial.find(x=>x.r===r).carp);
+    const huboBorrado=faltan.length>antes;
+    if(/^\s*(ls|dir|gci|Get-ChildItem)\b/i.test(linea)&&/resupuesto/.test(linea))pasos.lista=true;
+    if(/-WhatIf/i.test(linea)||/^\s*echo\s+rm\b/.test(linea))pasos.ensayo=true;
+    if(huboBorrado){pasos.borro=true;pasos.comprobo=false;}
+    else if(pasos.borro&&/^\s*(ls|dir|gci|Get-ChildItem)\b/i.test(linea))pasos.comprobo=true;
+    pinta();
+    ultimoVivos=ahora();
+    const bien=OBJ.filter(o=>archivosFuera.includes(o));
+    const demas=archivosFuera.filter(r=>!OBJ.includes(r));
+    let t;
+    if(demas.length){
+      t='Borraste '+demas.length+' archivo'+(demas.length===1?'':'s')+' de más ('+demas.slice(0,3).join(', ')+(demas.length>3?'…':'')+'). En un computador real no habría vuelta atrás: aquí puedes pulsar «Reiniciar carpeta». Lo que faltó fue mirar antes con el mismo patrón.';
+    }else if(bien.length===2){
+      t='Misión cumplida: borraste exactamente los dos presupuestos y nada más'+(pasos.lista&&pasos.ensayo?', y lo hiciste mirando y ensayando antes.':'. Prueba ahora a reiniciar y repetirlo mirando y ensayando antes de borrar: es el hábito.');
+    }else if(bien.length===1){
+      t='Solo borraste uno de los dos presupuestos'+(ps?'':': en Bash el patrón distingue mayúsculas y presupuesto* no alcanza «Presupuesto 2027 FINAL (2).txt», que empieza con P mayúscula. Con ls [Pp]resupuesto* lo habrías visto antes de borrar')+'. Reinicia la carpeta y vuelve a intentarlo.';
+    }else if(/-WhatIf/i.test(linea)||/^\s*echo\s+rm\b/.test(linea)){
+      t='Ensayaste: la carpeta no cambió. Lo que se mostró es lo que pasaría si quitas el ensayo. ¿Son los dos archivos de presupuesto y nada más?';
+    }else if(/-Confirm/i.test(linea)){
+      t='La terminal simulada no espera tu respuesta: contesta «No» y no cambia nada. En PowerShell real, -Confirm te pregunta archivo por archivo.';
+    }else{
+      t='Todavía no se borró nada. Empieza mirando: lista con el mismo patrón que usarías para borrar y comprueba que sean los dos presupuestos.';
+    }
+    decir(t);
+  }
+  let ultimoVivos=new Set();
+  function monta(){
+    const sh=$('#c3l2-sh').value;
+    const cont=$('#c3l2-t');cont.textContent='';
+    term=T.montar(cont,{shell:sh,alEjecutar:(linea)=>evalua(linea),alReiniciar:()=>{reinicia();ultimoVivos=ahora();decir('Carpeta restaurada. Vuelve a empezar: mira, ensaya, actúa y comprueba.');}});
+    $('#c3l2-pas').textContent='';
+    reinicia();ultimoVivos=ahora();
+    const ch=$('#c3l2-chips');ch.textContent='';
+    CHIPS[sh].forEach(c=>{const b=el('button','',c);b.type='button';b.addEventListener('click',()=>{term.ejecutar(c);});ch.appendChild(b);});
+    decir('Empieza mirando: lista los archivos que alcanza el patrón presupuesto* y comprueba si son los dos que quieres borrar.');
+  }
+  cliListo().then(t=>{T=t;$('#c3l2-sh').addEventListener('change',monta);monta();}).catch(e=>decir('No se pudo cargar la terminal simulada: '+e.message));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Procesar texto · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="procesar-texto">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 14</span><h1>Procesar texto con las herramientas de Unix</h1><p class="lede">Un registro de 1.200 líneas no se lee: se resume. Este capítulo reúne las herramientas que convierten un archivo de texto en un reporte, `sort`, `uniq`, `cut`, `tr`, `sed`, `awk` y `jq`, y las encadena con la tubería del capítulo anterior hasta que una sola línea contesta preguntas como «¿cuáles son las diez páginas más pedidas?» o «¿cuánto vendió cada vendedor?». También cuenta dónde se rompen: una coma dentro de comillas, una tilde o los finales de línea de Windows. Dos laboratorios te dejan armar la tubería paso a paso y editar un `sed` y un `awk` en vivo.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Ordenar y contar: <code>sort</code>, <code>uniq -c</code> y <code>wc</code></h2><div class="prose"><p>Imagina que te dan 1.200 fichas, cada una con el nombre de una página que alguien pidió a la tienda, y te preguntan cuál se pidió más. Nadie las cuenta de a una mientras las lee. Lo natural es hacer dos cosas: <b>ordenar</b> las fichas para que las iguales queden juntas y después <b>contar</b> cada montón. Eso es, casi literalmente, lo que hacen <code>sort</code> y <code>uniq -c</code>, y con ellos se contestan la mitad de las preguntas que se le hacen a un registro.</p><p><code>sort</code> (<i>sort</i>, ordenar) lee líneas y las escribe ordenadas. Por omisión compara como texto, letra por letra. Sus opciones más usadas:</p><div class="tbl"><table><thead><tr><th>Opción</th><th>Qué hace</th></tr></thead><tbody><tr><td><code>-n</code></td><td>compara como <b>número</b> (sin ella, <code>10</code> va antes que <code>9</code>, porque «1» va antes que «9»)</td></tr><tr><td><code>-r</code></td><td>invierte el orden (de mayor a menor)</td></tr><tr><td><code>-k N</code></td><td>ordena por el campo <code>N</code> en lugar de por la línea entera</td></tr><tr><td><code>-t X</code></td><td>dice qué carácter separa los campos (por ejemplo <code>-t,</code> para un <b>CSV</b>, <i>comma-separated values</i>: valores separados por comas)</td></tr><tr><td><code>-u</code></td><td>deja una sola línea de cada grupo de iguales</td></tr></tbody></table></div><p><code>uniq</code> (<i>unique</i>) colapsa líneas <b>repetidas y vecinas</b>: si dos iguales no están pegadas, no las junta. Por eso casi siempre va después de <code>sort</code>. Con <code>-c</code> (<i>count</i>) antepone a cada línea cuántas veces se repitió. <code>wc</code> (<i>word count</i>) cuenta: <code>-l</code> las líneas, <code>-w</code> las palabras y <code>-c</code> los bytes (<code>-m</code>, los caracteres). Con el registro de la tienda: <code>wc -l servidor.log</code> da 1200 líneas, y <code>wc servidor.log</code> da <code>1200  21320 164446</code>: líneas, palabras y bytes.</p><p>La receta de «lo más frecuente» es siempre la misma, y tiene tres tiempos: <b>extraer</b> lo que quieres contar, <b>ordenar</b> para juntar iguales, <b>contar</b> con <code>uniq -c</code> y <b>reordenar</b> por la cuenta con <code>sort -nr</code>. Cada paso hace una sola cosa, y eso es lo que permite combinarlos.</p></div><figure class="fig fig-flujo" id="07-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="La receta del ranking de páginas, paso por paso, con el registro de la tienda. Primero, cut -d' ' -f7 servidor.log extrae la ruta de cada una de las 1.200 peticiones, una por línea. Segundo, sort ordena y deja juntas las rutas iguales. Tercero, uniq -c colapsa las iguales y escribe cuántas veces se repitió cada una: quedan 24 líneas. Cuarto, sort -nr ordena por esa cuenta, de mayor a menor, y la primera es 172 /producto/SKU-00088. Quinto, head se queda con las diez primeras líneas." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f071-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f071-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f071-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f071-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">LA RECETA DEL RANKING: EXTRAER, AGRUPAR, CONTAR, ORDENAR, RECORTAR</text>
+<rect x="20" y="40" width="290" height="72" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="34" y="60" class="t t-xs t-b t-m" text-anchor="start">EXTRAER</text>
+<text x="34" y="88" class="t t-mono" textLength="202.8" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">cut -d' ' -f7 servidor.log</text>
+<line x1="312" y1="76.0" x2="346" y2="76.0" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="350" y="40" width="530" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="364" y="58" class="t t-xs t-b" text-anchor="start">1.200 líneas · una ruta por línea, en el orden del registro</text>
+<text x="364" y="76" class="t t-mono" textLength="131.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">/producto/SKU-00088</text>
+<text x="364" y="91" class="t t-mono" textLength="131.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">/producto/SKU-00088</text>
+<text x="364" y="106" class="t t-mono" textLength="131.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">/producto/SKU-00017</text>
+<line x1="165" y1="113" x2="165" y2="133" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="20" y="134" width="290" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="34" y="154" class="t t-xs t-b t-m" text-anchor="start">AGRUPAR</text>
+<text x="34" y="182" class="t t-mono" textLength="31.2" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">sort</text>
+<line x1="312" y1="170.0" x2="346" y2="170.0" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="350" y="134" width="530" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="364" y="152" class="t t-xs t-b" text-anchor="start">1.200 líneas · las rutas iguales quedan juntas</text>
+<text x="364" y="170" class="t t-mono" textLength="6.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">/</text>
+<text x="364" y="185" class="t t-mono" textLength="6.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">/</text>
+<text x="364" y="200" class="t t-mono" textLength="6.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">/</text>
+<line x1="165" y1="207" x2="165" y2="227" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="20" y="228" width="290" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="34" y="248" class="t t-xs t-b t-m" text-anchor="start">CONTAR</text>
+<text x="34" y="276" class="t t-mono" textLength="54.6" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">uniq -c</text>
+<line x1="312" y1="264.0" x2="346" y2="264.0" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="350" y="228" width="530" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="364" y="246" class="t t-xs t-b" text-anchor="start">24 líneas · cada ruta distinta con las veces que se repitió</text>
+<text x="364" y="264" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">    107 /</text>
+<text x="364" y="279" class="t t-mono" textLength="179.4" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">     18 /buscar?q=cafetera</text>
+<text x="364" y="294" class="t t-mono" textLength="172.5" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">     27 /buscar?q=mochila</text>
+<line x1="165" y1="301" x2="165" y2="321" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="20" y="322" width="290" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="34" y="342" class="t t-xs t-b t-m" text-anchor="start">ORDENAR POR LA CUENTA</text>
+<text x="34" y="370" class="t t-mono" textLength="62.4" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">sort -nr</text>
+<line x1="312" y1="358.0" x2="346" y2="358.0" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="350" y="322" width="530" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="364" y="340" class="t t-xs t-b" text-anchor="start">24 líneas · la cuenta mayor primero</text>
+<text x="364" y="358" class="t t-mono" textLength="186.3" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">    172 /producto/SKU-00088</text>
+<text x="364" y="373" class="t t-mono" textLength="186.3" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">    127 /producto/SKU-00017</text>
+<text x="364" y="388" class="t t-mono" textLength="158.7" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">    111 /static/app.css</text>
+<line x1="165" y1="395" x2="165" y2="415" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="20" y="416" width="290" height="72" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="34" y="436" class="t t-xs t-b t-m" text-anchor="start">RECORTAR</text>
+<text x="34" y="464" class="t t-mono" textLength="31.2" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">head</text>
+<line x1="312" y1="452.0" x2="346" y2="452.0" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f071-a)"/>
+<rect x="350" y="416" width="530" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="364" y="434" class="t t-xs t-b" text-anchor="start">10 líneas · las diez primeras</text>
+<text x="364" y="452" class="t t-mono" textLength="186.3" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">    172 /producto/SKU-00088</text>
+<text x="364" y="467" class="t t-mono" textLength="186.3" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">    127 /producto/SKU-00017</text>
+<text x="364" y="482" class="t t-mono" textLength="276.0" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">    ...   (hasta 45 /producto/SKU-00001)</text>
+</svg></div><figcaption><b>La receta del ranking, paso por paso.</b> Cada fila es un comando y, a la derecha, el texto que entrega a la tubería (con las primeras líneas reales del registro de la tienda). <code>cut</code> extrae una ruta por línea; <code>sort</code> junta las iguales; <code>uniq -c</code> las colapsa y las cuenta; <code>sort -nr</code> pone la cuenta mayor arriba; <code>head</code> se queda con diez.</figcaption></figure><div class="prose"><p>Una advertencia que explica errores frecuentes: <b><code>uniq</code> sin <code>sort</code> cuenta casi nada</b>. En el registro, la ruta <code>/producto/SKU-00088</code> aparece 172 veces, pero casi nunca dos veces seguidas; sin ordenar, <code>uniq -c</code> imprime 1.121 líneas y 1.048 de ellas dicen <code>1</code>. Y otra: el orden de <code>sort</code> depende de la <b>configuración regional</b> (<i>locale</i>) del equipo: en uno con idioma español ignora mayúsculas y signos al comparar, y en otro con <code>LC_ALL=C</code> compara byte por byte. Para que dos equipos produzcan lo mismo, los <b>scripts</b> (<i>scripts</i>, archivos de texto con una lista de comandos que se ejecutan de corrido) fijan <code>LC_ALL=C</code> antes de <code>sort</code>, como hace el reporte del mes del capítulo de <a href="14-scripts-robustos.html">scripts robustos</a>.</p><p>En Windows hay dos caminos. <b>En PowerShell</b> no se ordena texto: se agrupa y se ordena por una propiedad (<code>Group-Object</code> y <code>Sort-Object</code>, como en el capítulo de <a href="06-powershell-y-los-objetos.html">PowerShell y los objetos</a>). <b>En Git Bash o en WSL</b> (<i>Windows Subsystem for Linux</i>, el subsistema de Linux de Windows), que ya conoces del <a href="01-que-es-la-terminal.html">primer capítulo</a>, las herramientas de este capítulo existen tal cual. Las dos formas llegan al mismo resultado; ver las dos lado a lado enseña más que elegir una.</p><div class="tbl"><table><thead><tr><th>Con texto (Bash)</th><th>Con objetos (PowerShell)</th></tr></thead><tbody><tr><td><code>sort -nr</code></td><td><code>Sort-Object -Descending</code></td></tr><tr><td><code>sort</code> y <code>uniq -c</code></td><td><code>Group-Object</code></td></tr><tr><td><code>wc -l</code></td><td><code>Measure-Object -Line</code> o <code>.Count</code></td></tr><tr><td><code>cut -d' ' -f7</code></td><td><code>($_ -split ' ')[6]</code></td></tr><tr><td><code>tr</code>, <code>sed 's/a/b/'</code></td><td><code>-replace 'a','b'</code></td></tr><tr><td><code>awk</code></td><td><code>Group-Object</code>, <code>Measure-Object</code> y propiedades calculadas</td></tr><tr><td><code>jq</code></td><td><code>ConvertFrom-Json</code></td></tr></tbody></table></div></div></section>
+<section><h2>Cortar columnas: <code>cut</code> y los separadores</h2><div class="prose"><p>Casi todo archivo de datos es una tabla escondida: cada línea es una fila y un carácter repetido separa las columnas. En el CSV de ventas es la coma; en el registro del servidor, el espacio. <code>cut</code> (<i>cut</i>, cortar) saca solo las columnas que pides. Su idea es mínima: <code>-d</code> dice <b>cuál es el separador</b> (<i>delimiter</i>) y <code>-f</code> <b>qué campos</b> (<i>fields</i>) quieres, contados desde 1.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">cut -d, -f2,3 ventas/ventas-2026-11.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Eso muestra el vendedor y el monto de cada venta. <code>-f2,3</code> son dos campos; <code>-f2-</code> es «del segundo en adelante»; <code>-f-3</code>, «hasta el tercero». Con <code>-c1-10</code> se cortan <b>caracteres</b> por posición: los diez primeros de cada línea, que en el CSV son la fecha.</p><p>Mira por qué la receta del ranking usa <code>-f7</code>. Esta es una línea del registro, partida por espacios:</p></div><figure class="fig fig-esquema" id="07-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 410" style="min-width:760px" role="img" aria-label="Una línea del registro del servidor y una fila del CSV de ventas, numeradas por campos. Registro, separado por espacios: el campo 1 es la dirección IP 198.51.100.35, los campos 2 y 3 son guiones, el 4 la fecha entre corchetes, el 5 la zona horaria, el 6 el método GET, el 7 la ruta /producto/SKU-00088, el 8 el protocolo, el 9 el código de respuesta 200. El comando cut -d' ' -f7 saca la ruta y cut -d' ' -f9 el código. Fila del CSV, separada por comas: 1 fecha, 2 vendedor Mateo Ortega, 3 monto 7.90, 4 cliente, 5 código de producto y 6 cantidad. El comando cut -d, -f2,3 saca vendedor y monto." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f072-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f072-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f072-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f072-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">UNA LÍNEA DEL REGISTRO, SEPARADA POR ESPACIOS (cut -d' ')</text>
+<rect x="20" y="40" width="105.7" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="28.0" y="62" class="t t-mono" textLength="89.7" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">198.51.100.35</text>
+<circle cx="72.8" cy="92" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="72.8" y="96" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="72.8" y="120" class="t t-xs t-b" text-anchor="middle" style="fill:var(--accent)">IP del cliente</text>
+<rect x="131.7" y="40" width="22.9" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="139.7" y="62" class="t t-mono" textLength="6.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">-</text>
+<circle cx="143.1" cy="92" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="143.1" y="96" class="t t-s t-b" text-anchor="middle">2</text>
+<rect x="160.6" y="40" width="22.9" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="168.6" y="62" class="t t-mono" textLength="6.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">-</text>
+<circle cx="172.0" cy="92" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="172.0" y="96" class="t t-s t-b" text-anchor="middle">3</text>
+<rect x="189.5" y="40" width="160.9" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="197.5" y="62" class="t t-mono" textLength="144.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">[30/Nov/2026:08:00:32</text>
+<circle cx="269.9" cy="92" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="269.9" y="96" class="t t-s t-b" text-anchor="middle">4</text>
+<rect x="356.4" y="40" width="57.4" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="364.4" y="62" class="t t-mono" textLength="41.4" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">-0500]</text>
+<circle cx="385.1" cy="92" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="385.1" y="96" class="t t-s t-b" text-anchor="middle">5</text>
+<rect x="419.79999999999995" y="40" width="43.6" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="427.8" y="62" class="t t-mono" textLength="27.6" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">&quot;GET</text>
+<circle cx="441.6" cy="92" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="441.6" y="96" class="t t-s t-b" text-anchor="middle">6</text>
+<rect x="469.4" y="40" width="147.1" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="477.4" y="62" class="t t-mono" textLength="131.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">/producto/SKU-00088</text>
+<circle cx="542.9" cy="92" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="542.9" y="96" class="t t-s t-b" text-anchor="middle">7</text>
+<text x="542.9" y="120" class="t t-xs t-b" text-anchor="middle" style="fill:var(--accent)">ruta pedida</text>
+<rect x="622.5" y="40" width="78.1" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="630.5" y="62" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">HTTP/1.1&quot;</text>
+<circle cx="661.5" cy="92" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="661.5" y="96" class="t t-s t-b" text-anchor="middle">8</text>
+<rect x="706.6" y="40" width="36.7" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="714.6" y="62" class="t t-mono" textLength="20.7" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">200</text>
+<circle cx="725.0" cy="92" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="725.0" y="96" class="t t-s t-b" text-anchor="middle">9</text>
+<text x="725.0" y="120" class="t t-xs t-b" text-anchor="middle" style="fill:var(--accent)">código</text>
+<text x="753.3000000000001" y="62" class="t t-s t-b" text-anchor="start">…</text>
+<text x="20" y="150" class="t t-mono" textLength="187.2" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">cut -d' ' -f7 servidor.log</text>
+<text x="250" y="150" class="t t-s" text-anchor="middle">→</text>
+<text x="270" y="150" class="t t-mono" textLength="136.8" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);">/producto/SKU-00088</text>
+<text x="20" y="172" class="t t-mono" textLength="187.2" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">cut -d' ' -f9 servidor.log</text>
+<text x="250" y="172" class="t t-s" text-anchor="middle">→</text>
+<text x="270" y="172" class="t t-mono" textLength="21.6" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);">200</text>
+<line x1="20" y1="200" x2="880" y2="200" style="stroke:var(--line);stroke-width:1" stroke-dasharray="4 4"/>
+<text x="20" y="226" class="t t-xs t-b t-m" text-anchor="start">UNA FILA DEL CSV DE VENTAS, SEPARADA POR COMAS (cut -d,)</text>
+<rect x="20" y="240" width="85.0" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="28.0" y="262" class="t t-mono" textLength="69.0" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">2026-11-02</text>
+<circle cx="62.5" cy="292" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="62.5" y="296" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="62.5" y="320" class="t t-xs t-m" text-anchor="middle">fecha</text>
+<text x="104.5" y="264" class="t t-mono" textLength="7" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--accent);font-weight:700;">,</text>
+<rect x="112.0" y="240" width="98.8" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="120.0" y="262" class="t t-mono" textLength="82.8" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">Mateo Ortega</text>
+<circle cx="161.4" cy="292" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="161.4" y="296" class="t t-s t-b" text-anchor="middle">2</text>
+<text x="161.4" y="320" class="t t-xs t-m" text-anchor="middle">vendedor</text>
+<text x="210.3" y="264" class="t t-mono" textLength="7" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--accent);font-weight:700;">,</text>
+<rect x="217.8" y="240" width="43.6" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="225.8" y="262" class="t t-mono" textLength="27.6" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">7.90</text>
+<circle cx="239.6" cy="292" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="239.6" y="296" class="t t-s t-b" text-anchor="middle">3</text>
+<text x="239.6" y="320" class="t t-xs t-m" text-anchor="middle">monto</text>
+<text x="260.9" y="264" class="t t-mono" textLength="7" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--accent);font-weight:700;">,</text>
+<rect x="268.40000000000003" y="240" width="160.9" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="276.4" y="262" class="t t-mono" textLength="144.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">Restaurante El Puerto</text>
+<circle cx="348.9" cy="292" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="348.9" y="296" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="348.9" y="320" class="t t-xs t-m" text-anchor="middle">cliente</text>
+<text x="428.8" y="264" class="t t-mono" textLength="7" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--accent);font-weight:700;">,</text>
+<rect x="436.30000000000007" y="240" width="78.1" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="444.3" y="262" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">SKU-00104</text>
+<circle cx="475.4" cy="292" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="475.4" y="296" class="t t-s t-b" text-anchor="middle">5</text>
+<text x="475.4" y="320" class="t t-xs t-m" text-anchor="middle">sku</text>
+<text x="513.9" y="264" class="t t-mono" textLength="7" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--accent);font-weight:700;">,</text>
+<rect x="521.4000000000001" y="240" width="22.9" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="529.4" y="262" class="t t-mono" textLength="6.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);">1</text>
+<circle cx="532.9" cy="292" r="10" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="532.9" y="296" class="t t-s t-b" text-anchor="middle">6</text>
+<text x="532.9" y="320" class="t t-xs t-m" text-anchor="middle">cantidad</text>
+<text x="20" y="360" class="t t-mono" textLength="280.8" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">cut -d, -f2,3 ventas/ventas-2026-11.csv</text>
+<text x="380" y="360" class="t t-s" text-anchor="middle">→</text>
+<text x="400" y="360" class="t t-mono" textLength="122.4" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);">Mateo Ortega,7.90</text>
+<text x="20" y="392" class="t t-xs t-m" text-anchor="start">Los campos se cuentan desde 1. -f2,3 son dos campos; -f2- es «del segundo en adelante»; -f-3, «hasta el tercero».</text>
+</svg></div><figcaption><b>Una línea, numerada por campos.</b> El registro del servidor separa con espacios: el campo 1 es la dirección IP (<i>Internet Protocol</i>) del cliente, el 7 la ruta pedida y el 9 el código de respuesta. Abajo, una fila del CSV de ventas separada por comas: el campo 2 es el vendedor y el 3 el monto. <code>cut -d' ' -f7</code> y <code>cut -d, -f3</code> apuntan a esos campos.</figcaption></figure><div class="prose"><p>Con esa numeración, cada pregunta de la tienda se vuelve una tubería corta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">cut -d' ' -f9 servidor.log | sort | uniq -c</span>
+<span class="ln">cut -d' ' -f1 servidor.log | sort | uniq -c | sort -nr | head -3</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera cuenta los códigos de respuesta (en el registro: 1.109 con <code>200</code>, 27 con <code>302</code>, 54 con <code>404</code> y 10 con <code>500</code>). La segunda saca las tres direcciones que más piden: <code>198.51.100.19</code> con 41 peticiones, y después <code>.25</code> con 39 y <code>.34</code> con 38.</p><p><code>cut</code> tiene tres límites que conviene conocer desde ya. Solo acepta <b>un</b> carácter como separador. No entiende «varios espacios seguidos» como uno solo (para eso está <code>awk</code>, más abajo). Y no sabe de comillas: si una coma está dentro de un texto entre comillas, <code>cut</code> la cuenta igual (la sección de los límites del texto lo muestra con datos reales).</p></div><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Constructor de reportes: agrega <code>cut</code>, <code>sort</code>, <code>uniq -c</code> y <code>sort -nr</code> uno a uno y mira el texto que sale de cada paso</h3></div><p class="hint">Elige una pregunta (las rutas más pedidas, los códigos de respuesta, las direcciones, los vendedores o los clientes de noviembre) y agrega pasos a la tubería con los botones. Debajo de cada comando verás cuántas líneas entrega y sus primeras líneas. Prueba quitar <code>sort</code> antes de <code>uniq -c</code>, o armar la pregunta de los clientes y mira qué pasa con «Hotel Mirador».</p><style>
+[id="07-lab-1"] .c7l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="07-lab-1"] .c7l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="07-lab-1"] .c7l1-pasos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+[id="07-lab-1"] .c7l1-pasos button{font:500 .8rem var(--f-mono);padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+[id="07-lab-1"] .c7l1-pasos button:hover,[id="07-lab-1"] .c7l1-pasos button:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+[id="07-lab-1"] .c7l1-pasos button:disabled{opacity:.45;cursor:default}
+[id="07-lab-1"] .c7l1-term{margin:0 0 10px;padding:8px 12px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.55 var(--f-mono);overflow-x:auto;white-space:pre;font-variant-ligatures:none}
+[id="07-lab-1"] .c7l1-term .p{color:var(--muted)}
+[id="07-lab-1"] .c7l1-term .e{color:var(--accent-soft)}
+[id="07-lab-1"] .c7l1-cadena{display:grid;gap:0;margin:0}
+[id="07-lab-1"] .c7l1-etapa{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--card);padding:8px 10px}
+[id="07-lab-1"] .c7l1-etapa.nuevo{border-left-color:var(--good)}
+[id="07-lab-1"] .c7l1-etapa.err{border-left-color:var(--warm)}
+[id="07-lab-1"] .c7l1-cmd{font:700 .82rem var(--f-mono);color:var(--ink);overflow-wrap:anywhere}
+[id="07-lab-1"] .c7l1-que{margin:3px 0 0;font:500 .76rem var(--f-display);color:var(--muted)}
+[id="07-lab-1"] .c7l1-n{font:700 .74rem var(--f-display);color:var(--accent);margin:0 0 4px;display:block}
+[id="07-lab-1"] .c7l1-sal{margin:0;padding:6px 10px;background:#10141f;color:#e5eaf6;border-radius:6px;font:11.5px/1.5 var(--f-mono);overflow-x:auto;white-space:pre;font-variant-ligatures:none;max-width:100%}
+[id="07-lab-1"] .c7l1-sal .cr{color:var(--warm);font-weight:700}
+[id="07-lab-1"] .c7l1-sal .mas{color:var(--muted)}
+[id="07-lab-1"] .c7l1-sal.err{color:var(--warm)}
+[id="07-lab-1"] .c7l1-tubo{height:22px;display:flex;align-items:center;padding-left:18px;font:500 .72rem var(--f-mono);color:var(--accent)}
+[id="07-lab-1"] .c7l1-tubo:before{content:"";width:2px;height:100%;background:var(--accent);margin-right:8px;border-radius:1px}
+@media (max-width:640px){[id="07-lab-1"] .c7l1-etapa{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="opciones">
+  <label>La pregunta
+    <select id="c7l1-preg" style="max-width:100%"></select>
+  </label>
+</div>
+<div class="c7l1-caja">
+  <span class="c7l1-rot">Agrega un paso a la tubería</span>
+  <div class="c7l1-pasos" id="c7l1-pasos" role="group" aria-label="Pasos que se pueden agregar"></div>
+  <div class="btns" role="group" aria-label="Acciones">
+    <button type="button" class="primary" id="c7l1-receta">Armar la receta completa</button>
+    <button type="button" id="c7l1-quita">Quitar el último paso</button>
+    <button type="button" id="c7l1-rs">Reiniciar</button>
+  </div>
+</div>
+<pre class="c7l1-term" id="c7l1-term" aria-label="La línea de comandos completa"></pre>
+<div class="c7l1-cadena" id="c7l1-cadena"></div>
+<div class="readout texto" id="c7l1-out" aria-live="polite"><span>Cargando la terminal simulada…</span></div>
+<p class="hint">Es una terminal simulada, con la carpeta <code>oficina</code> de este curso (los CSV ya están en <code>ventas/</code>, como después del capítulo 3). Cada tubo muestra el texto que el comando entrega al siguiente; <span style="color:var(--warm);font-weight:700">␍</span> marca un retorno de carro de Windows, invisible en una terminal real.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Saca las diez páginas más pedidas del registro de <code>oficina/</code> y las tres direcciones que más piden</h3></div><p>Es de solo lectura: lees <code>servidor.log</code> y no escribes nada. En Windows, la versión de PowerShell no necesita instalar nada; la de Git Bash o WSL es la misma que en macOS y Linux. Estás en la carpeta <code>oficina</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-c"># En PowerShell, agrupando por una propiedad:</div><div class="cmd-l"><code>Get-Content servidor.log | ForEach-Object { ($_ -split ' ')[6] } | Group-Object | Sort-Object Count -Descending | Select-Object -First 10 Count, Name</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content servidor.log | ForEach-Object { ($_ -split ' ')[0] } | Group-Object | Sort-Object Count -Descending | Select-Object -First 3 Count, Name</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-c"># En Git Bash o WSL, con texto (igual que en macOS y Linux):</div><div class="cmd-l"><code>cut -d' ' -f7 servidor.log | sort | uniq -c | sort -nr | head</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cut -d' ' -f1 servidor.log | sort | uniq -c | sort -nr | head -3</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cut -d' ' -f7 servidor.log | sort | uniq -c | sort -nr | head</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cut -d' ' -f1 servidor.log | sort | uniq -c | sort -nr | head -3</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre la primera línea de tu sistema y compara lo que sale con la tabla de las diez páginas.</span></li><li><span>Corre la segunda: las tres direcciones que más piden.</span></li><li><span>Si quieres ver qué hace cada tubo, quita la última etapa de la primera línea (<code>| head</code>) y después también <code>| sort -nr</code>: cada vez, la salida es la entrada de la etapa que quitaste.</span></li></ol><p><b>Qué observar:</b> que la página más pedida es <code>/producto/SKU-00088</code>, con 172 peticiones, seguida de <code>/producto/SKU-00017</code> con 127 y de <code>/static/app.css</code> con 111. Y que cada paso de la tubería tiene <b>una sola tarea</b>: <code>cut</code> extrae, <code>sort</code> agrupa, <code>uniq -c</code> cuenta, <code>sort -nr</code> ordena por la cuenta, <code>head</code> recorta. En PowerShell son otras palabras, pero las mismas tareas. <code>head</code> da diez líneas por omisión; las cinco primeras son las que el capítulo de <a href="14-scripts-robustos.html">scripts robustos</a> usa en el reporte del mes.</p></div></section>
+<section><h2>Cambiar texto: <code>tr</code> y <code>sed</code> con sustituciones</h2><div class="prose"><p>A veces no quieres contar sino <b>limpiar</b>: cambiar un carácter, borrar otro, reescribir una fecha. Hay dos herramientas, una de átomos y otra de frases.</p><p><code>tr</code> (<i>translate</i>, traducir) cambia o borra <b>caracteres sueltos</b>. Lee solo la entrada estándar (no recibe nombres de archivo, por eso se usa con <code>&lt;</code> o con una tubería) y recibe dos listas: lo que busca y por qué lo cambia. <code>tr 'a-z' 'A-Z'</code> pasa a mayúsculas, <code>tr ' ' '_'</code> cambia espacios por guiones bajos, <code>tr -s ' '</code> aprieta una racha de espacios en uno y <code>tr -d '\r'</code> <b>borra</b> un carácter, que es la forma de quitar los finales de línea de Windows, como verás.</p><p><code>sed</code> (<i>stream editor</i>, editor de flujo) es un editor que no tiene pantalla: lee línea por línea, le aplica la orden que le diste y escribe el resultado. Su orden estrella es la <b>sustitución</b> (<i>substitution</i>): <code>s/lo que busca/por lo que lo cambia/</code>. Se pueden agregar letras al final:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">sed 's/SKU-/ART-/' ventas/ventas-2026-11.csv</span>
+<span class="ln">sed 's/,/;/g' ventas/ventas-2026-11.csv</span>
+<span class="ln">sed 's/,/;/2' ventas/ventas-2026-11.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera cambia, en cada línea, la <b>primera</b> aparición de <code>SKU-</code>. La segunda, con la letra <code>g</code> (de <i>global</i>), cambia <b>todas</b> las comas por punto y coma. La tercera, con un número, cambia solo la segunda coma de cada línea. Lo que buscas es una <b>expresión regular</b> (<i>regular expression</i>), la misma idea que viste en <a href="04-ver-y-buscar.html">ver y buscar</a>: puedes escribir <code>[0-9]</code> o <code>^</code> y <code>$</code> para el principio y el final. En la parte de reemplazo, <code>&amp;</code> significa «lo que coincidió», y los <b>grupos</b> entre paréntesis se recuperan con <code>\1</code>, <code>\2</code>. Así se reordena una fecha:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">sed -E 's/^([0-9]{4})-([0-9]{2})-([0-9]{2})/\3\/\2\/\1/' ventas/ventas-2026-11.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La cabecera pasa sin cambios (no empieza con una fecha) y la primera fila de datos queda como <code>02/11/2026,Mateo Ortega,…</code> en vez de <code>2026-11-02,…</code>. La opción <code>-E</code> activa las expresiones regulares <b>extendidas</b>, donde <code>( )</code>, <code>{ }</code>, <code>+</code> y <code>|</code> significan lo que parecen. Sin <code>-E</code>, <code>sed</code> usa las <b>básicas</b>, donde esos símbolos se escriben con barra invertida (<code>\( \)</code>), lo que hace las líneas ilegibles. Con <code>-E</code> se escribe igual en el <code>sed</code> de <b>GNU</b> (<i>GNU's Not Unix</i>, el proyecto de software libre cuyas herramientas trae Linux y también Git Bash) y en el de macOS.</p><p>Además de <code>s</code>, <code>sed</code> tiene <b>direcciones</b>, que dicen a qué líneas aplicar la orden: un número (<code>3</code>), un rango (<code>2,5</code>), el final (<code>$</code>) o un patrón (<code>/Hotel/</code>). Con <code>-n</code> no imprime nada salvo lo que le ordenes con <code>p</code> (<i>print</i>), y con <code>d</code> (<i>delete</i>) borra líneas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">sed -n '2,5p' ventas/ventas-2026-11.csv</span>
+<span class="ln">sed -n '/Hotel/p' ventas/ventas-2026-11.csv</span>
+<span class="ln">sed '1d' ventas/ventas-2026-11.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Son «las líneas 2 a 5», «las que contienen Hotel» y «todo menos la primera línea» (la cabecera).</p><p>Una diferencia que rompe scripts: <code>sed -i</code> edita el archivo <b>en el sitio</b>, pero en GNU se escribe <code>sed -i 's/a/b/' archivo</code> y en macOS (el <code>sed</code> de BSD (<i>Berkeley Software Distribution</i>), la familia de sistemas de la que viene macOS) <code>sed -i '' 's/a/b/' archivo</code>, con unas comillas vacías que son parte de la opción. Este curso no usa <code>-i</code>: escribe el resultado a un archivo nuevo con <code>&gt;</code> y deja el original intacto. En PowerShell, lo mismo se hace con <code>-replace</code>: <code>(Get-Content notas.txt -Encoding UTF8) -replace 'lunes','viernes'</code>.</p></div></section>
+<section><h2><code>awk</code>: un pequeño lenguaje para datos en columnas</h2><div class="prose"><p><code>cut</code> corta y <code>sed</code> reescribe, pero ninguno <b>calcula</b>. Para sumar una columna o agrupar hace falta <code>awk</code>, que no es un comando sino un lenguaje completo, diminuto y hecho para filas y columnas. Su nombre son las iniciales de sus autores: Aho, Weinberger y Kernighan (Bell Labs, 1977).</p><p>Se entiende con una sola idea. <code>awk</code> lee el archivo <b>línea por línea</b>, parte cada línea en campos, y por cada línea revisa una lista de reglas de la forma <b>patrón <code>{</code> acción <code>}</code></b>: si el patrón se cumple, ejecuta la acción. Sin patrón, la acción corre en todas las líneas; sin acción, imprime la línea.</p><div class="tbl"><table><thead><tr><th>Lo que ves</th><th>Qué es</th></tr></thead><tbody><tr><td><code>$0</code></td><td>la línea entera</td></tr><tr><td><code>$1</code>, <code>$2</code>, …</td><td>el campo 1, el campo 2, … (<code>$NF</code> es el último)</td></tr><tr><td><code>NF</code></td><td>cuántos campos tiene la línea</td></tr><tr><td><code>NR</code></td><td>el número de la línea que va leyendo (<i>number of records</i>)</td></tr><tr><td><code>-F,</code></td><td>el separador de campos es la coma (por omisión, espacios y tabuladores)</td></tr><tr><td><code>BEGIN { … }</code></td><td>una acción que corre <b>una vez antes</b> de leer nada</td></tr><tr><td><code>END { … }</code></td><td>una acción que corre <b>una vez después</b> de la última línea</td></tr></tbody></table></div><p>Con eso se escriben consultas que en una hoja de cálculo toman varios clics:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">awk -F, 'NR&gt;1 &amp;&amp; $3 &gt; 900' ventas/ventas-2026-11.csv</span>
+<span class="ln">awk -F, 'NR&gt;1 &amp;&amp; $3 &gt; 900 {print $1, $2, $3}' ventas/ventas-2026-11.csv</span>
+<span class="ln">awk '$9 == 404 {n++} END {print n}' servidor.log</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera imprime las filas cuyo monto pasa de 900: sin acción, imprime la línea entera. El <code>NR&gt;1 &amp;&amp;</code> salta la cabecera, porque «monto», comparado como texto, también «es mayor» que 900 y saldría en el resultado. La segunda imprime solo la fecha, el vendedor y el monto (da una sola venta: la de Gabriela Núñez del 2026-11-17, de 958,80 USD). La tercera cuenta las peticiones con código 404 y da 54, igual que <code>grep ' 404 ' servidor.log | wc -l</code>. La variable <code>n</code> no se declara: nace valiendo cero.</p><p>Lo que hace a <code>awk</code> poderoso son los <b>arreglos asociativos</b> (<i>associative arrays</i>): variables con nombre cuyas posiciones no son números sino textos. <code>t[$2]</code> es una cajita para cada vendedor, creada la primera vez que aparece, y <code>t[$2] += $3</code> le suma el monto. La suma por vendedor de noviembre es una línea:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">awk -F, 'NR&gt;1 {t[$2]+=$3} END {for (v in t) print v, t[v]}' ventas/ventas-2026-11.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Léela de izquierda a derecha: «separa por comas; <b>para las líneas desde la 2</b> (la 1 es la cabecera), suma el monto en la cajita de su vendedor; <b>al final</b>, recorre las cajitas e imprime el nombre y el total». Sale lo mismo que la suma que hiciste en PowerShell en el capítulo anterior: Ximena Prado 4133.2, Gabriela Núñez 3587.2, Mateo Ortega 2319.4 y Camilo Leiva 2172.5.</p></div><figure class="fig fig-flujo" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:760px" role="img" aria-label="Cómo lee awk el archivo de ventas de noviembre con el programa NR&gt;1 {t[$2]+=$3} END {for (v in t) print v, t[v]}. A la izquierda, las líneas del archivo. En el centro, los pasos: antes de leer corre BEGIN, si existe; por cada línea awk la parte en campos y sube NR, comprueba el patrón NR&gt;1, que deja pasar todo menos la cabecera, y ejecuta la acción que suma el monto en la cajita del vendedor; después de la última línea corre END, que recorre las cajitas. A la derecha, el arreglo t con cuatro cajitas: Mateo Ortega 2319.4, Ximena Prado 4133.2, Camilo Leiva 2172.5 y Gabriela Núñez 3587.2, y la salida que imprime END." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f073-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f073-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f073-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f073-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">AWK LEE UNA LÍNEA, COMPRUEBA EL PATRÓN Y EJECUTA LA ACCIÓN</text>
+<text x="20" y="48" class="t t-xs t-b t-m" text-anchor="start">ENTRADA</text>
+<rect x="20" y="56" width="270" height="190" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.5"/>
+<text x="30" y="82" class="t t-mono" textLength="238.6" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--paper);">fecha,vendedor,monto,cliente,sku,cantidad</text>
+<text x="258.4" y="94" class="t t-mono" textLength="21.6" lengthAdjust="spacing" style="white-space:pre;font-size:9px;fill:var(--accent);">NR=1</text>
+<text x="30" y="110" class="t t-mono" textLength="174.6" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--paper);">2026-11-02,Mateo Ortega,7.90,…</text>
+<text x="258.4" y="122" class="t t-mono" textLength="21.6" lengthAdjust="spacing" style="white-space:pre;font-size:9px;fill:var(--accent);">NR=2</text>
+<text x="30" y="138" class="t t-mono" textLength="180.4" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--paper);">2026-11-02,Mateo Ortega,94.80,…</text>
+<text x="258.4" y="150" class="t t-mono" textLength="21.6" lengthAdjust="spacing" style="white-space:pre;font-size:9px;fill:var(--accent);">NR=3</text>
+<text x="30" y="166" class="t t-mono" textLength="180.4" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--paper);">2026-11-02,Ximena Prado,41.70,…</text>
+<text x="258.4" y="178" class="t t-mono" textLength="21.6" lengthAdjust="spacing" style="white-space:pre;font-size:9px;fill:var(--accent);">NR=4</text>
+<text x="30" y="194" class="t t-mono" textLength="180.4" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--paper);">2026-11-03,Camilo Leiva,41.70,…</text>
+<text x="258.4" y="206" class="t t-mono" textLength="21.6" lengthAdjust="spacing" style="white-space:pre;font-size:9px;fill:var(--accent);">NR=5</text>
+<text x="30" y="222" class="t t-mono" textLength="128.0" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--paper);">… (60 ventas en total)</text>
+<text x="20" y="268" class="t t-xs t-m" text-anchor="start">Cada línea se parte por «,»: $1 la fecha,</text>
+<text x="20" y="284" class="t t-xs t-m" text-anchor="start">$2 el vendedor, $3 el monto, $NF el último.</text>
+<text x="330" y="48" class="t t-xs t-b t-m" text-anchor="start">EL PROGRAMA</text>
+<rect x="330" y="56" width="260" height="46" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="460" y="76" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">BEGIN { … }</text>
+<text x="460" y="92" class="t t-xs t-m" text-anchor="middle">una vez, antes de leer (aquí no hay)</text>
+<line x1="460" y1="103" x2="460" y2="122" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f073-a)"/>
+<rect x="330" y="124" width="260" height="214" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5" stroke-dasharray="6 4"/>
+<text x="344" y="142" class="t t-xs t-b t-m" text-anchor="start">POR CADA LÍNEA</text>
+<circle cx="352" cy="168" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="352" y="172" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="372" y="164" class="t t-s" text-anchor="start">parte en campos</text>
+<text x="372" y="180" class="t t-xs t-m" text-anchor="start">y sube NR</text>
+<line x1="460" y1="190" x2="460" y2="206" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f073-n)"/>
+<circle cx="352" cy="222" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="352" y="226" class="t t-s t-b" text-anchor="middle">2</text>
+<text x="372" y="218" class="t t-s" text-anchor="start">¿se cumple el patrón?</text>
+<text x="372" y="236" class="t t-mono" textLength="28.8" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">NR&gt;1</text>
+<text x="430" y="236" class="t t-xs t-m" text-anchor="start">(salta la cabecera)</text>
+<line x1="460" y1="244" x2="460" y2="264" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f073-n)"/>
+<circle cx="352" cy="280" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="352" y="284" class="t t-s t-b" text-anchor="middle">3</text>
+<text x="372" y="276" class="t t-s" text-anchor="start">ejecuta la acción</text>
+<text x="372" y="296" class="t t-mono" textLength="108.0" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">{ t[$2] += $3 }</text>
+<text x="372" y="316" class="t t-xs t-m" text-anchor="start">suma en la cajita del vendedor</text>
+<line x1="460" y1="339" x2="460" y2="366" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f073-a)"/>
+<rect x="330" y="368" width="260" height="74" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="460" y="388" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">END { … }</text>
+<text x="378.1" y="408" class="t t-mono" textLength="163.8" lengthAdjust="spacing" style="white-space:pre;font-size:10.5px;fill:var(--ink);">for (v in t) print v, t[v]</text>
+<text x="460" y="428" class="t t-xs t-m" text-anchor="middle">una vez, al final</text>
+<line x1="292" y1="160" x2="338" y2="166" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f073-a)"/>
+<text x="630" y="48" class="t t-xs t-b t-m" text-anchor="start">MEMORIA: EL ARREGLO t</text>
+<rect x="630" y="56" width="250" height="170" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="644" y="78" class="t t-xs t-b t-m" text-anchor="start">t[ clave ]</text>
+<text x="866" y="78" class="t t-xs t-b t-m" text-anchor="end">valor</text>
+<rect x="640" y="84" width="230" height="24" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1"/>
+<text x="652" y="100" class="t t-s" text-anchor="start">Mateo Ortega</text>
+<text x="858" y="100" class="t t-s t-mono" text-anchor="end">2319.4</text>
+<rect x="640" y="114" width="230" height="24" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1"/>
+<text x="652" y="130" class="t t-s" text-anchor="start">Ximena Prado</text>
+<text x="858" y="130" class="t t-s t-mono" text-anchor="end">4133.2</text>
+<rect x="640" y="144" width="230" height="24" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1"/>
+<text x="652" y="160" class="t t-s" text-anchor="start">Camilo Leiva</text>
+<text x="858" y="160" class="t t-s t-mono" text-anchor="end">2172.5</text>
+<rect x="640" y="174" width="230" height="24" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1"/>
+<text x="652" y="190" class="t t-s" text-anchor="start">Gabriela Núñez</text>
+<text x="858" y="190" class="t t-s t-mono" text-anchor="end">3587.2</text>
+<text x="630" y="246" class="t t-xs t-m" text-anchor="start">Una cajita por vendedor: nace la primera</text>
+<text x="630" y="262" class="t t-xs t-m" text-anchor="start">vez que aparece y va sumando.</text>
+<line x1="592" y1="281" x2="628" y2="200" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f073-a)"/>
+<text x="630" y="372" class="t t-xs t-b t-m" text-anchor="start">SALIDA (EL ORDEN LO DECIDE CADA AWK)</text>
+<rect x="630" y="380" width="250" height="104" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.5"/>
+<text x="642" y="404" class="t t-mono" textLength="131.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">Mateo Ortega 2319.4</text>
+<text x="642" y="424" class="t t-mono" textLength="131.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">Ximena Prado 4133.2</text>
+<text x="642" y="444" class="t t-mono" textLength="131.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">Camilo Leiva 2172.5</text>
+<text x="642" y="464" class="t t-mono" textLength="144.9" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">Gabriela Núñez 3587.2</text>
+<line x1="592" y1="405" x2="628" y2="420" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f073-g)"/>
+<text x="20" y="520" class="t t-xs t-m" text-anchor="start">Sin patrón, la acción corre en todas las líneas; sin acción, awk imprime la línea. Para fijar el orden: ... | sort -nr -k3.</text>
+</svg></div><figcaption><b>Cómo lee <code>awk</code> el archivo.</b> Antes de la primera línea corre <code>BEGIN</code> (si existe). Por cada línea: la parte en campos, sube <code>NR</code> y revisa cada regla patrón-acción; aquí, <code>NR&gt;1</code> deja pasar todo salvo la cabecera y la acción suma el monto en la cajita del vendedor. Después de la última línea corre <code>END</code>, que recorre las cajitas.</figcaption></figure><div class="prose"><p>Tres detalles que sorprenden la primera vez. El orden de <code>for (v in t)</code> <b>no está definido</b>: cada versión de <code>awk</code> puede recorrer las cajitas en otro orden, de modo que para un reporte estable se manda la salida a <code>sort</code>. Segundo, <code>awk</code> imprime <code>4133.2</code> y no <code>4133.20</code>: los números son decimales, no textos con formato; para dar formato existe <code>printf</code>, como en C: <code>printf "%9.2f  %s\n", t[v], v</code> escribe el monto en nueve posiciones con dos decimales, y es la línea que usa el reporte del mes. Tercero, hay varios <code>awk</code>: en Linux suele ser <code>gawk</code> o <code>mawk</code> (en Debian y Ubuntu, <code>mawk</code>), en macOS el de BSD, y lo que enseña este capítulo funciona en todos; las extensiones de <code>gawk</code> (como <code>FPAT</code>, <i>field pattern</i>, que verás enseguida) no.</p><p>El orden por monto, con el número primero para que <code>sort</code> lo encuentre fácil, queda así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">awk -F, 'NR&gt;1 {t[$2]+=$3} END {for (v in t) printf "%9.2f  %s\n", t[v], v}' ventas/ventas-2026-11.csv | sort -nr</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Laboratorio de <code>sed</code> y <code>awk</code>: edita la expresión y mira el texto transformado en vivo</h3></div><p class="hint">Elige un archivo de la carpeta <code>oficina</code> (un CSV de ventas, el registro del servidor o <code>pedidos.json</code>), la herramienta y escribe el programa; al teclear, la salida se actualiza. Hay ejemplos listos para empezar y, al final, un <code>sort</code> o un <code>head</code> opcionales. Prueba cambiar <code>$3 &gt; 900</code> por otro monto, o la suma por vendedor por la suma por cliente, y mira qué pasa con el septiembre de finales de línea de Windows.</p><style>
+[id="07-lab-2"] .c7l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="07-lab-2"] .c7l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="07-lab-2"] .c7l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start;margin:10px 0}
+[id="07-lab-2"] .c7l2-prog{width:100%;box-sizing:border-box;min-height:5.5em;background:#10141f;color:#e5eaf6;border:0;border-radius:8px;padding:8px 10px;font:12.5px/1.55 var(--f-mono);resize:vertical;white-space:pre;overflow:auto;font-variant-ligatures:none}
+[id="07-lab-2"] .c7l2-ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin:0 0 8px}
+[id="07-lab-2"] .c7l2-ctrl label{display:flex;flex-direction:column;gap:3px;font:600 .78rem var(--f-display);color:var(--muted)}
+[id="07-lab-2"] .c7l2-ctrl label.chk{flex-direction:row;align-items:center;gap:6px}
+[id="07-lab-2"] .c7l2-ctrl input[type=text]{font:13px var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:5em}
+[id="07-lab-2"] .c7l2-ctrl select{max-width:100%}
+[id="07-lab-2"] .c7l2-term{margin:0 0 10px;padding:8px 12px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.55 var(--f-mono);overflow-x:auto;white-space:pre;font-variant-ligatures:none}
+[id="07-lab-2"] .c7l2-term .p{color:var(--muted)}
+[id="07-lab-2"] .c7l2-term .e{color:var(--accent-soft)}
+[id="07-lab-2"] .c7l2-sal{margin:0;padding:8px 10px;background:#10141f;color:#e5eaf6;border-radius:8px;font:11.5px/1.5 var(--f-mono);overflow:auto;max-height:22em;white-space:pre;font-variant-ligatures:none;max-width:100%}
+[id="07-lab-2"] .c7l2-sal.entrada{color:#aab4cc;max-height:15em}
+[id="07-lab-2"] .c7l2-sal .cr{color:var(--warm);font-weight:700}
+[id="07-lab-2"] .c7l2-sal .mas{color:var(--muted)}
+[id="07-lab-2"] .c7l2-sal .num{color:var(--muted);user-select:none}
+[id="07-lab-2"] .c7l2-sal.err{color:var(--warm);white-space:pre-wrap}
+</style>
+<div class="c7l2-caja">
+  <span class="c7l2-rot">Tu programa</span>
+  <div class="c7l2-ctrl">
+    <label>Ejemplo
+      <select id="c7l2-ej" aria-label="Ejemplo para empezar"></select>
+    </label>
+    <label>Archivo
+      <select id="c7l2-arch" aria-label="Archivo de entrada"></select>
+    </label>
+    <label>Herramienta
+      <select id="c7l2-herr" aria-label="Herramienta"><option value="awk">awk</option><option value="sed">sed</option></select>
+    </label>
+    <label id="c7l2-lfs">Separador -F
+      <input type="text" id="c7l2-fs" spellcheck="false" autocomplete="off" aria-label="Separador de campos de awk (vacío: espacios)">
+    </label>
+    <label class="chk" id="c7l2-ln"><input type="checkbox" id="c7l2-n"> -n (solo lo que imprimas con p)</label>
+    <label class="chk" id="c7l2-le"><input type="checkbox" id="c7l2-E"> -E (expresiones extendidas)</label>
+    <label>Al final de la tubería
+      <select id="c7l2-post" aria-label="Pasos después de la herramienta">
+        <option value="">(nada)</option>
+        <option value="sort">| sort</option>
+        <option value="sort -nr">| sort -nr</option>
+        <option value="sort -nr -k3">| sort -nr -k3</option>
+        <option value="sort -nr | head -3">| sort -nr | head -3</option>
+        <option value="head -5">| head -5</option>
+      </select>
+    </label>
+  </div>
+  <textarea class="c7l2-prog" id="c7l2-prog" spellcheck="false" autocomplete="off" aria-label="Programa de awk o script de sed"></textarea>
+</div>
+<pre class="c7l2-term" id="c7l2-term" aria-label="El comando equivalente en una terminal real"></pre>
+<div class="c7l2-pan">
+  <div class="c7l2-caja"><span class="c7l2-rot">Entrada: las primeras líneas</span><pre class="c7l2-sal entrada" id="c7l2-ent"></pre></div>
+  <div class="c7l2-caja"><span class="c7l2-rot">Salida</span><pre class="c7l2-sal" id="c7l2-sal" aria-live="polite"></pre></div>
+</div>
+<div class="readout texto" id="c7l2-out" aria-live="polite"><span>Cargando la carpeta de práctica…</span></div>
+<p class="hint">Es un intérprete mínimo, escrito para este curso, de lo que enseña el capítulo: en <code>sed</code>, <code>s</code>, <code>d</code>, <code>p</code>, <code>q</code>, <code>=</code> e <code>y</code> con direcciones; en <code>awk</code>, <code>-F</code>, <code>NR</code>, <code>NF</code>, <code>$N</code>, <code>print</code>, <code>printf</code>, patrones, arreglos, <code>BEGIN</code>/<code>END</code>, <code>if</code>/<code>for</code> y las funciones comunes. Se comprobó contra <code>awk</code> y <code>sed</code> de GNU con los mismos archivos. Lo que escribes nunca se ejecuta como código de la página. <span style="color:var(--warm);font-weight:700">␍</span> marca un retorno de carro de Windows.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Suma las ventas por vendedor con <code>awk</code>, compárala con la de PowerShell y mira qué hace una coma escondida</h3></div><p>Solo lectura. Estás en la carpeta <code>oficina</code>, y los CSV ya están en <code>ventas/</code> (los moviste en el capítulo de <a href="03-archivos-y-carpetas.html">crear, copiar, mover y borrar</a>).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-c"># En PowerShell (el del capítulo 6), con coma decimal si tu Windows está en español:</div><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Group-Object vendedor | ForEach-Object { [pscustomobject]@{ Vendedor = $_.Name; Total = ($_.Group | Measure-Object monto -Sum).Sum } } | Sort-Object Total -Descending</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-c"># En Git Bash o WSL:</div><div class="cmd-l"><code>awk -F, 'NR&gt;1 {t[$2]+=$3} END {for (v in t) print v, t[v]}' ventas/ventas-2026-11.csv | sort -nr -k3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cut -d, -f4 ventas/ventas-2026-11.csv | sort | uniq -c | sort -nr</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>awk -F, 'NR&gt;1 {t[$2]+=$3} END {for (v in t) print v, t[v]}' ventas/ventas-2026-11.csv | sort -nr -k3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cut -d, -f4 ventas/ventas-2026-11.csv | sort | uniq -c | sort -nr</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre la suma en PowerShell, o en Bash si tu terminal lo trae. En Windows puedes correr las dos y compararlas.</span></li><li><span><code>sort -nr -k3</code> ordena por el tercer campo, que es el total (los nombres tienen dos palabras, así que el número es el campo 3).</span></li><li><span>Corre la última línea: cuenta cuántas ventas tiene cada cliente cortando la <b>cuarta</b> columna por comas.</span></li></ol><p><b>Qué observar:</b> que las dos herramientas dan los mismos cuatro totales: Ximena Prado 4133.2, Gabriela Núñez 3587.2, Mateo Ortega 2319.4 y Camilo Leiva 2172.5. En PowerShell, <code>Import-Csv</code> ya sabía que había una columna llamada <code>monto</code>; en <code>awk</code> tú le dijiste «la tercera». Y en la última línea mira el cliente <code>"Hotel Mirador</code> con comillas pegadas, 13 veces, y que no aparece <code>S.A."</code> por ningún lado. Una coma <b>dentro de un nombre</b> (<code>"Hotel Mirador, S.A."</code>) partió el campo en dos. La suma de la tercera columna salió bien por pura suerte: el monto va <b>antes</b> del cliente. Si el monto estuviera después, el total saldría mal sin ningún aviso.</p></div></section>
+<section><h2>Los límites del texto: comas dentro de comillas, acentos y finales de línea de Windows</h2><div class="prose"><p>Estas herramientas tratan cada línea como una cadena de caracteres cortados por un separador, y es poderoso porque es simple. Pero hay datos que parecen texto simple y no lo son. Tres casos aparecen en cuanto trabajas con archivos reales, y los tres están escondidos en la carpeta <code>oficina</code>.</p></div><figure class="fig fig-comparacion" id="07-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="Tres límites del texto con los datos de la carpeta oficina. Uno: una coma dentro de comillas. La fila 2026-11-02, Mateo Ortega, 94.80, entre comillas Hotel Mirador, S.A., SKU-00104, 12 tiene seis columnas, pero cut y awk con coma como separador ven siete campos: el cuarto es comillas Hotel Mirador, el quinto es S.A. con comillas y de ahí en adelante todo se corre una posición. Dos: el final de línea de Windows son dos bytes, retorno de carro (0D) y salto de línea (0A), contra uno solo en Unix, así que un 12 de septiembre se ve igual que un 12 de octubre pero no es igual y sort y uniq los cuentan por separado. Tres: los acentos ocupan más de un byte en UTF-8; Núñez tiene cinco letras y siete bytes, porque la ú son los bytes C3 BA y la ñ son C3 B1." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f074-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f074-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f074-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f074-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<rect x="20" y="36" width="260" height="372" rx="8" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>
+<text x="32" y="56" class="t t-xs t-b t-m" text-anchor="start">1 · UNA COMA DENTRO DE COMILLAS</text>
+<rect x="320" y="36" width="260" height="372" rx="8" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>
+<text x="332" y="56" class="t t-xs t-b t-m" text-anchor="start">2 · EL FINAL DE LÍNEA DE WINDOWS</text>
+<rect x="620" y="36" width="260" height="372" rx="8" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>
+<text x="632" y="56" class="t t-xs t-b t-m" text-anchor="start">3 · LOS ACENTOS EN UTF-8</text>
+<text x="32" y="82" class="t t-mono" textLength="174.6" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--ink);">2026-11-02,Mateo Ortega,94.80,</text>
+<text x="32" y="96" class="t t-mono" textLength="197.9" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--warm);">&quot;Hotel Mirador, S.A.&quot;,SKU-00104,12</text>
+<text x="32" y="120" class="t t-xs t-b" text-anchor="start">cut -d, ve siete campos:</text>
+<rect x="32" y="130" width="236" height="22" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<circle cx="46" cy="141" r="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="46" y="145" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="62" y="145" class="t t-mono" textLength="63.0" lengthAdjust="spacing" style="white-space:pre;font-size:10.5px;fill:var(--ink);">2026-11-02</text>
+<text x="258" y="145" class="t t-xs t-m" text-anchor="end">fecha</text>
+<rect x="32" y="156" width="236" height="22" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<circle cx="46" cy="167" r="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="46" y="171" class="t t-s t-b" text-anchor="middle">2</text>
+<text x="62" y="171" class="t t-mono" textLength="75.6" lengthAdjust="spacing" style="white-space:pre;font-size:10.5px;fill:var(--ink);">Mateo Ortega</text>
+<text x="258" y="171" class="t t-xs t-m" text-anchor="end">vendedor</text>
+<rect x="32" y="182" width="236" height="22" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<circle cx="46" cy="193" r="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="46" y="197" class="t t-s t-b" text-anchor="middle">3</text>
+<text x="62" y="197" class="t t-mono" textLength="31.5" lengthAdjust="spacing" style="white-space:pre;font-size:10.5px;fill:var(--ink);">94.80</text>
+<text x="258" y="197" class="t t-xs t-m" text-anchor="end">monto</text>
+<rect x="32" y="208" width="236" height="22" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<circle cx="46" cy="219" r="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="46" y="223" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="62" y="223" class="t t-mono" textLength="88.2" lengthAdjust="spacing" style="white-space:pre;font-size:10.5px;fill:var(--ink);">&quot;Hotel Mirador</text>
+<text x="258" y="223" class="t t-xs t-m" text-anchor="end">cliente</text>
+<rect x="32" y="234" width="236" height="22" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<circle cx="46" cy="245" r="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="46" y="249" class="t t-s t-b" text-anchor="middle">5</text>
+<text x="62" y="249" class="t t-mono" textLength="31.5" lengthAdjust="spacing" style="white-space:pre;font-size:10.5px;fill:var(--ink);">S.A.&quot;</text>
+<text x="258" y="249" class="t t-xs t-m" text-anchor="end">(sobra)</text>
+<rect x="32" y="260" width="236" height="22" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<circle cx="46" cy="271" r="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="46" y="275" class="t t-s t-b" text-anchor="middle">6</text>
+<text x="62" y="275" class="t t-mono" textLength="56.7" lengthAdjust="spacing" style="white-space:pre;font-size:10.5px;fill:var(--ink);">SKU-00104</text>
+<text x="258" y="275" class="t t-xs t-m" text-anchor="end">sku?</text>
+<rect x="32" y="286" width="236" height="22" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<circle cx="46" cy="297" r="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="46" y="301" class="t t-s t-b" text-anchor="middle">7</text>
+<text x="62" y="301" class="t t-mono" textLength="12.6" lengthAdjust="spacing" style="white-space:pre;font-size:10.5px;fill:var(--ink);">12</text>
+<text x="258" y="301" class="t t-xs t-m" text-anchor="end">cantidad?</text>
+<text x="32" y="330" class="t t-xs t-m" text-anchor="start">El CSV tiene 6 columnas, y de la coma</text>
+<text x="32" y="346" class="t t-xs t-m" text-anchor="start">en adelante todas se corren una posición.</text>
+<text x="32" y="372" class="t t-xs t-b" text-anchor="start" style="fill:var(--good)">Solución: una herramienta que entienda CSV</text>
+<text x="32" y="388" class="t t-xs t-b" text-anchor="start" style="fill:var(--good)">(Import-Csv, el módulo csv de Python).</text>
+<text x="332" y="82" class="t t-xs t-b" text-anchor="start">Una cantidad «12», byte por byte:</text>
+<text x="332" y="106" class="t t-xs t-m" text-anchor="start">Unix (octubre)</text>
+<rect x="332" y="114" width="46" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="351.4" y="133" class="t t-mono" textLength="7.2" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">1</text>
+<text x="355" y="150" class="t t-xs t-m" text-anchor="middle">31</text>
+<rect x="384" y="114" width="46" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="403.4" y="133" class="t t-mono" textLength="7.2" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">2</text>
+<text x="407" y="150" class="t t-xs t-m" text-anchor="middle">32</text>
+<rect x="436" y="114" width="46" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="451.8" y="133" class="t t-mono" textLength="14.4" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">\n</text>
+<text x="459" y="150" class="t t-xs t-m" text-anchor="middle">0A</text>
+<text x="332" y="186" class="t t-xs t-m" text-anchor="start">Windows (septiembre)</text>
+<rect x="332" y="194" width="46" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="351.4" y="213" class="t t-mono" textLength="7.2" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">1</text>
+<text x="355" y="230" class="t t-xs t-m" text-anchor="middle">31</text>
+<rect x="384" y="194" width="46" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="403.4" y="213" class="t t-mono" textLength="7.2" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">2</text>
+<text x="407" y="230" class="t t-xs t-m" text-anchor="middle">32</text>
+<rect x="436" y="194" width="46" height="44" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="451.8" y="213" class="t t-mono" textLength="14.4" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">\r</text>
+<text x="459" y="230" class="t t-xs t-m" text-anchor="middle">0D</text>
+<rect x="488" y="194" width="46" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="503.8" y="213" class="t t-mono" textLength="14.4" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">\n</text>
+<text x="511" y="230" class="t t-xs t-m" text-anchor="middle">0A</text>
+<text x="332" y="268" class="t t-mono" textLength="192.1" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--ink);">cat sep.csv oct.csv | cut -d, -f6</text>
+<text x="332" y="284" class="t t-mono" textLength="104.8" lengthAdjust="spacing" style="white-space:pre;font-size:9.7px;fill:var(--ink);">  | sort | uniq -c</text>
+<text x="332" y="308" class="t t-s t-mono" text-anchor="start">4  12</text>
+<text x="432" y="308" class="t t-xs t-m" text-anchor="start">← el de octubre</text>
+<text x="332" y="328" class="t t-s t-mono" text-anchor="start" style="fill:var(--warm)">3  12␍</text>
+<text x="432" y="328" class="t t-xs t-m" text-anchor="start">← el de septiembre</text>
+<text x="332" y="352" class="t t-xs t-b" text-anchor="start">Se ven igual, pero son dos grupos.</text>
+<text x="332" y="372" class="t t-xs t-b" text-anchor="start" style="fill:var(--good)">Se arregla con tr -d '\r' antes de procesar.</text>
+<text x="332" y="388" class="t t-xs t-m" text-anchor="start">PowerShell ya lo maneja.</text>
+<text x="632" y="82" class="t t-xs t-b" text-anchor="start">«Núñez»: cinco letras, siete bytes</text>
+<rect x="632" y="100" width="28" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="642.1" y="120" class="t t-mono" textLength="7.8" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">N</text>
+<text x="646.0" y="137" class="t t-xs t-m" text-anchor="middle">4E</text>
+<rect x="662" y="100" width="58" height="44" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="687.1" y="120" class="t t-mono" textLength="7.8" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">ú</text>
+<text x="691.0" y="137" class="t t-xs t-m" text-anchor="middle">C3 BA</text>
+<rect x="722" y="100" width="58" height="44" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="747.1" y="120" class="t t-mono" textLength="7.8" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">ñ</text>
+<text x="751.0" y="137" class="t t-xs t-m" text-anchor="middle">C3 B1</text>
+<rect x="782" y="100" width="28" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="792.1" y="120" class="t t-mono" textLength="7.8" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">e</text>
+<text x="796.0" y="137" class="t t-xs t-m" text-anchor="middle">65</text>
+<rect x="812" y="100" width="28" height="44" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="822.1" y="120" class="t t-mono" textLength="7.8" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">z</text>
+<text x="826.0" y="137" class="t t-xs t-m" text-anchor="middle">7A</text>
+<text x="632" y="170" class="t t-xs t-b" text-anchor="start">Contar «caracteres» depende de quién cuente:</text>
+<text x="632" y="192" class="t t-xs" text-anchor="start">wc -c cuenta bytes: 7</text>
+<text x="632" y="210" class="t t-xs" text-anchor="start">una configuración UTF-8 puede contar letras: 5</text>
+<text x="632" y="238" class="t t-xs t-b" text-anchor="start">tr 'a-z' 'A-Z' sobre «Núñez»:</text>
+<text x="632" y="258" class="t t-mono" textLength="36.0" lengthAdjust="spacing" style="white-space:pre;font-size:12px;fill:var(--ink);font-weight:700;">NúñEZ</text>
+<text x="696" y="258" class="t t-xs t-m" text-anchor="start">no sabe que ú y ñ son letras</text>
+<text x="632" y="296" class="t t-xs t-m" text-anchor="start">Y el orden de sort con tildes cambia</text>
+<text x="632" y="312" class="t t-xs t-m" text-anchor="start">con el idioma: LC_ALL=C lo fija por bytes.</text>
+<text x="632" y="372" class="t t-xs t-b" text-anchor="start" style="fill:var(--good)">Mayúsculas con acento: awk o PowerShell.</text>
+<text x="20" y="430" class="t t-xs t-m" text-anchor="start">Ninguno es un error del programa: es lo que pasa al tratar texto como columnas de bytes.</text>
+</svg></div><figcaption><b>Tres límites del texto, con los datos de la carpeta.</b> A la izquierda, una coma dentro de comillas: <code>cut</code> ve siete pedazos donde el CSV tiene seis columnas. En el centro, el final de línea de Windows: dos bytes (<code>\r</code> y <code>\n</code>) donde Unix usa uno. A la derecha, los acentos: «Núñez» tiene cinco letras y siete bytes, y por eso contar «caracteres» depende de quién cuente.</figcaption></figure><div class="prose"><p><b>La coma dentro de comillas.</b> Según el estándar de los CSV (RFC (<i>Request for Comments</i>) 4180, uno de los documentos que fijan los estándares de internet), un campo que contiene una coma se escribe entre comillas dobles: <code>"Hotel Mirador, S.A."</code>. <code>cut</code> y <code>awk -F,</code> no lo saben: parten en <b>todas</b> las comas. Esa fila queda con siete campos en vez de seis, y de esa coma en adelante <b>todas las columnas se corren una posición</b>: el campo 5, que debería ser el código del producto, trae <code>S.A."</code>. Las soluciones están en usar una herramienta que entienda CSV: <code>Import-Csv</code> de PowerShell (que ya viste), el módulo <code>csv</code> de Python, o programas como <b>Miller</b> (<code>mlr</code>, un programa de línea de comandos que trata CSV y JSON por nombre de columna) o <b>csvkit</b> (un conjunto de comandos como <code>csvcut</code> y <code>csvstat</code> que entienden comillas). <code>gawk</code> también puede definir un campo por su <b>contenido</b> con la variable <code>FPAT</code> (<i>field pattern</i>), pero es una extensión que <code>awk</code> de macOS no tiene. La regla práctica: si el dato puede traer comas o saltos de línea dentro de un campo, no lo cortes por posición.</p><p><b>Los finales de línea de Windows.</b> Una línea de texto termina en un carácter invisible. Unix usa uno solo, el salto de línea (<code>\n</code>, <code>LF</code>). Windows hereda de las máquinas de escribir y los teletipos dos: el retorno de carro (<code>\r</code>, <code>CR</code>, la palanca que lleva el carro al principio) y el salto de línea, <code>\r\n</code>. El archivo <code>ventas-2026-09.csv</code> viene de un sistema Windows, y cada una de sus líneas termina en <code>\r\n</code>. Eso significa que la última columna, <code>cantidad</code>, arrastra un <code>\r</code> que no se ve en pantalla, pero está: una cantidad <code>12</code> es en realidad <code>12</code> seguido de <code>\r</code>, distinta de un <code>12</code> sin él.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">cat ventas/ventas-2026-09.csv ventas/ventas-2026-10.csv | cut -d, -f6 | sort | uniq -c</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa línea junta septiembre y octubre y cuenta las cantidades. En la salida hay también dos líneas <code>cantidad</code> (las cabeceras) y diez líneas <code>SKU-…</code>: son las filas de «Hotel Mirador, S.A.», donde la coma escondida corre las columnas, y puedes ignorarlas. Lo que interesa: salen, por ejemplo, <b>dos</b> grupos para el 12: uno con 4 ventas y otro, de aspecto idéntico, con 3. El segundo grupo es el <code>12</code> de septiembre con su <code>\r</code>. Es un error que nadie ve y que se arregla borrando el <code>\r</code> antes de procesar:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">tr -d '\r' &lt; ventas/ventas-2026-09.csv</span>
+<span class="ln">sed 's/\r$//' ventas/ventas-2026-09.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera funciona en todas partes. La segunda funciona con el <code>sed</code> de GNU, pero el de macOS <b>no entiende <code>\r</code></b>: hay que usar <code>tr</code>. En PowerShell, <code>Import-Csv</code> y <code>Get-Content</code> ya manejan ambos finales de línea y el problema no aparece. Una trampa más: en <b>Git Bash</b>, <code>awk</code>, <code>grep</code> y <code>sed</code> descuentan el <code>\r</code> por su cuenta (es un favor de la versión para Windows de esas herramientas), y <code>cut</code>, <code>sort</code> y <code>uniq</code> no; en Linux y macOS, ninguna de las seis lo hace. Con un archivo de Windows, el mismo comando puede portarse bien en tu máquina y mal en la de tu compañero.</p><p><b>Los acentos.</b> Una letra con tilde se guarda en <b>UTF-8</b> (la codificación de texto que casi todo el mundo usa hoy) con <b>dos</b> bytes: «ú» son los bytes <code>C3 BA</code> y «ñ» son <code>C3 B1</code>. «Núñez» tiene cinco letras y siete bytes; «Gabriela Núñez», catorce caracteres (trece letras y un espacio) y dieciséis bytes. Las herramientas de Unix nacieron contando bytes, y hoy dependen de la configuración regional: con <code>LANG</code> en un idioma con UTF-8 muchas cuentan letras; en otra configuración (en Git Bash, por ejemplo), <code>cut -c1-3</code> sobre «Núñez» devuelve <code>Nú</code>, que son tres bytes y solo dos letras, y <code>wc -m</code> cuenta bytes. <code>tr</code> es más restrictivo: trabaja byte por byte, y <code>tr 'a-z' 'A-Z'</code> sobre «Núñez» da <code>NúñEZ</code>, porque no sabe que ú y ñ son letras. Para mayúsculas con acentos se usan <code>awk</code> (<code>toupper</code>, según la configuración regional) o PowerShell (<code>.ToUpper()</code>). Por la misma razón, el orden de <code>sort</code> con tildes cambia según el idioma, y <code>printf '%-16s'</code> rellena por bytes (por eso el reporte del mes pone el monto antes del nombre).</p><p>Lo bueno de conocer estos tres límites es que ninguno es un error del programa: son consecuencias de tratar texto como columnas. Cuando el dato es sencillo (un registro de servidor, números y letras sin comas escondidas), las herramientas de este capítulo son perfectas. Cuando no, hay que cambiar de herramienta, no de tubería.</p></div></section>
+<section><h2>JSON en la terminal: <code>jq</code></h2><div class="prose"><p>No todos los datos vienen en filas. Un archivo <b>JSON</b> (<i>JavaScript Object Notation</i>) guarda objetos que contienen objetos y listas: es el formato en que casi cualquier servicio web entrega datos. En la carpeta <code>oficina</code>, <code>pedidos.json</code> guarda tres pedidos de la tienda; cada uno trae su cliente y una lista de líneas con producto, cantidad y precio. Intentar cortar eso con <code>cut</code> es inútil: la información está <b>anidada</b>, y las llaves y los saltos de línea no significan lo mismo en cada nivel.</p><p>La herramienta para eso es <code>jq</code>, un procesador de JSON de línea de comandos. Funciona como las tuberías de este capítulo, pero <b>dentro</b> de un solo comando: tú escribes un <b>filtro</b> (<i>filter</i>), una cadena de pasos separados por <code>|</code> (la misma barra, con el mismo significado), y cada paso transforma lo que le pasó el anterior.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">jq '.[] | select(.estado == "pagado") | .id' pedidos.json</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa línea imprime <code>59530</code> y <code>60234</code>. Léela como una tubería: <code>.[]</code> toma el documento (una lista) y entrega <b>cada pedido por separado</b>; <code>select(.estado == "pagado")</code> deja pasar solo los que cumplen; <code>.id</code> extrae la propiedad <code>id</code> de cada uno. En PowerShell, la misma pregunta se escribe <code>(Get-Content pedidos.json -Raw -Encoding UTF8 | ConvertFrom-Json) | Where-Object estado -eq pagado | ForEach-Object id</code>, que es la tubería de objetos del capítulo seis.</p></div><figure class="fig fig-flujo" id="07-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="Un filtro de jq es una tubería: jq '.[] | select(.estado == &quot;pagado&quot;) | .id' pedidos.json. El documento es una lista de tres pedidos: 59521 entregado, 59530 pagado y 60234 pagado. El primer paso, .[], los entrega uno por uno, tres objetos. El segundo, select(.estado == &quot;pagado&quot;), descarta el 59521 porque está entregado y deja pasar los otros dos. El tercero, .id, toma de cada uno solo el número: 59530 y 60234." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f075-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f075-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f075-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f075-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">UN FILTRO DE JQ ES UNA TUBERÍA</text>
+<rect x="20" y="40" width="185" height="62" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="65.7" y="68" class="t t-mono" textLength="93.6" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">pedidos.json</text>
+<text x="112.5" y="90" class="t t-xs t-m" text-anchor="middle">una lista de 3 pedidos</text>
+<line x1="207" y1="71" x2="243" y2="71" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f075-a)"/>
+<rect x="245" y="40" width="185" height="62" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="325.8" y="68" class="t t-mono" textLength="23.4" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">.[]</text>
+<text x="337.5" y="90" class="t t-xs t-m" text-anchor="middle">los entrega uno por uno</text>
+<line x1="432" y1="71" x2="468" y2="71" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f075-a)"/>
+<rect x="470" y="40" width="185" height="62" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="479.9" y="66" class="t t-mono" textLength="165.2" lengthAdjust="spacing" style="white-space:pre;font-size:10.2px;fill:var(--ink);font-weight:700;">select(.estado == &quot;pagado&quot;)</text>
+<text x="562.5" y="90" class="t t-xs t-m" text-anchor="middle">deja pasar los que cumplen</text>
+<line x1="657" y1="71" x2="693" y2="71" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f075-a)"/>
+<rect x="695" y="40" width="185" height="62" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="775.8" y="68" class="t t-mono" textLength="23.4" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">.id</text>
+<text x="787.5" y="90" class="t t-xs t-m" text-anchor="middle">toma solo esa propiedad</text>
+<rect x="20" y="124" width="185" height="168" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="30" y="146" class="t t-mono" textLength="7.8" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">[</text>
+<rect x="42" y="154" width="141" height="32" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>
+<text x="50" y="175" class="t t-mono" textLength="96.0" lengthAdjust="spacing" style="white-space:pre;font-size:10px;fill:var(--ink);">{&quot;id&quot;: 59521, …}</text>
+<rect x="42" y="194" width="141" height="32" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>
+<text x="50" y="215" class="t t-mono" textLength="96.0" lengthAdjust="spacing" style="white-space:pre;font-size:10px;fill:var(--ink);">{&quot;id&quot;: 59530, …}</text>
+<rect x="42" y="234" width="141" height="32" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2"/>
+<text x="50" y="255" class="t t-mono" textLength="96.0" lengthAdjust="spacing" style="white-space:pre;font-size:10px;fill:var(--ink);">{&quot;id&quot;: 60234, …}</text>
+<text x="30" y="284" class="t t-mono" textLength="7.8" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">]</text>
+<rect x="245" y="124" width="185" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="257" y="146" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);font-weight:700;">id: 59521</text>
+<text x="257" y="162" class="t t-xs t-m" text-anchor="start">estado: entregado</text>
+<rect x="245" y="180" width="185" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="257" y="202" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);font-weight:700;">id: 59530</text>
+<text x="257" y="218" class="t t-xs t-m" text-anchor="start">estado: pagado</text>
+<rect x="245" y="236" width="185" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="257" y="258" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);font-weight:700;">id: 60234</text>
+<text x="257" y="274" class="t t-xs t-m" text-anchor="start">estado: pagado</text>
+<rect x="470" y="124" width="185" height="48" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="482" y="146" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);font-weight:700;">id: 59521</text>
+<text x="482" y="162" class="t t-xs t-m" text-anchor="start">estado: entregado</text>
+<text x="645" y="150" class="t t-xs t-b" text-anchor="end" style="fill:var(--warm)">descartado</text>
+<rect x="470" y="180" width="185" height="48" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="482" y="202" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);font-weight:700;">id: 59530</text>
+<text x="482" y="218" class="t t-xs t-m" text-anchor="start">estado: pagado</text>
+<text x="645" y="206" class="t t-xs t-b" text-anchor="end" style="fill:var(--good)">pasa</text>
+<rect x="470" y="236" width="185" height="48" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="482" y="258" class="t t-mono" textLength="62.1" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--ink);font-weight:700;">id: 60234</text>
+<text x="482" y="274" class="t t-xs t-m" text-anchor="start">estado: pagado</text>
+<text x="645" y="262" class="t t-xs t-b" text-anchor="end" style="fill:var(--good)">pasa</text>
+<rect x="695" y="152" width="185" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="768.0" y="177" class="t t-mono" textLength="39.0" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">59530</text>
+<rect x="695" y="208" width="185" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="768.0" y="233" class="t t-mono" textLength="39.0" lengthAdjust="spacing" style="white-space:pre;font-size:13px;fill:var(--ink);font-weight:700;">60234</text>
+<text x="787.5" y="128" class="t t-xs t-b t-m" text-anchor="middle">resultado</text>
+<text x="20" y="330" class="t t-s" text-anchor="start">Lo que no pasa un paso no llega al siguiente: el 59521 está entregado y se queda fuera.</text>
+<text x="20" y="352" class="t t-s" text-anchor="start">La barra | es la misma de la tubería del shell, pero aquí trabaja dentro de un solo comando.</text>
+<text x="20" y="380" class="t t-xs t-m" text-anchor="start">En PowerShell: (Get-Content … -Encoding UTF8 | ConvertFrom-Json) | Where-Object estado -eq pagado | ForEach-Object id</text>
+</svg></div><figcaption><b>Un filtro de <code>jq</code> es una tubería.</b> El documento entra a la izquierda; <code>.[]</code> lo abre en tres pedidos; <code>select(...)</code> descarta el que no está pagado; <code>.id</code> toma de cada uno solo el número. Lo que no pasa un paso, no llega al siguiente.</figcaption></figure><div class="prose"><p>Unos pocos filtros bastan para casi todo lo cotidiano. Con <code>pedidos.json</code>:</p><ul><li><code>.[0].cliente</code> da la propiedad <code>cliente</code> del primer pedido: <code>"Renata Ortiz"</code>.</li><li><code>length</code> da cuántos elementos tiene la lista: <code>3</code>.</li><li><code>map(.total) | add</code> arma una lista con los totales y los suma: <code>313.4</code>.</li><li><code>.[].lineas[].sku</code> da todos los productos de todas las líneas: cinco códigos.</li><li><code>.[] | "\(.id) \(.cliente)"</code> arma un texto por pedido, como <code>59521 Renata Ortiz</code> (con <code>-r</code>, sin comillas).</li></ul><p>Tres opciones lo hacen amigo de las otras herramientas. <code>-r</code> (<i>raw</i>) imprime los textos sin comillas, listos para pasarlos a <code>sort</code> o <code>uniq -c</code>. <code>-c</code> imprime cada resultado compacto, en una línea. Y los formatos <code>@csv</code> y <code>@tsv</code> convierten una lista en una fila de CSV o de tabuladores, que es el puente de vuelta al mundo de <code>cut</code> y <code>awk</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">jq -r '.[].lineas[].sku' pedidos.json | sort | uniq -c | sort -nr</span>
+<span class="ln">jq -r '.[] | [.id, .cliente, .total] | @csv' pedidos.json</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un aviso sobre los números: JSON y <code>jq</code> los manejan en coma flotante, y a veces un cálculo muestra una cola de decimales (la suma de las dos líneas del primer pedido, 13,9 + 2 × 79,9, da <code>173.70000000000002</code>). No es un error de <code>jq</code>, es cómo los computadores guardan los decimales; para dinero conviene redondear o trabajar con centavos.</p><p>Dónde está <code>jq</code>: en macOS viene incluido desde la versión 15 (Sequoia); en versiones anteriores se instala con Homebrew. En Linux se instala con el gestor de paquetes (<code>apt install jq</code>) y en Windows con <code>winget install jqlang.jq</code>, como viste en el capítulo de <a href="10-entorno-y-programas.html">entorno y programas</a>. Todos son la misma herramienta; el manual oficial, en el sitio de <code>jq</code>, es corto y está lleno de ejemplos.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Pregunta a <code>pedidos.json</code> cuáles pedidos están pagados y cuánto suman (opcional si no tienes <code>jq</code>)</h3></div><p>Solo lectura. En Windows no necesitas instalar nada: PowerShell ya sabe leer JSON. En macOS 15 o posterior y en Linux, <code>jq</code> puede estar ya instalado: comprueba con <code>jq --version</code>; si no lo está, usa PowerShell (<code>pwsh</code>) o sigue de largo, porque el capítulo no depende de esta práctica.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-c"># Con PowerShell (no instala nada):</div><div class="cmd-l"><code>(Get-Content pedidos.json -Raw -Encoding UTF8 | ConvertFrom-Json) | Where-Object estado -eq pagado | ForEach-Object id</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>((Get-Content pedidos.json -Raw -Encoding UTF8 | ConvertFrom-Json) | Measure-Object total -Sum).Sum</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-c"># Con jq, solo si ya lo tienes (en Git Bash o WSL):</div><div class="cmd-l"><code>jq '.[] | select(.estado == "pagado") | .id' pedidos.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>jq 'map(.total) | add' pedidos.json</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>jq --version</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>jq '.[] | select(.estado == "pagado") | .id' pedidos.json</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>jq 'map(.total) | add' pedidos.json</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> que la primera pregunta da <code>59530</code> y <code>60234</code> (el pedido <code>59521</code> está entregado, no pagado) y que la suma de los tres totales es <code>313.4</code> (en PowerShell con coma decimal si tu Windows está en español: <code>313,4</code>). Fíjate en que nunca dijiste «corta la tercera columna»: pediste las cosas por <b>nombre</b> (<code>estado</code>, <code>id</code>, <code>total</code>), como en PowerShell. Eso es lo que <code>jq</code> y los objetos tienen en común y lo que <code>cut</code> y <code>awk</code> no pueden hacer.</p></div></section>
+<section><h2>Cuándo pasar a un lenguaje de programación</h2><div class="prose"><p>Una tubería de <code>cut</code>, <code>sort</code> y <code>uniq</code> es insuperable para contestar una pregunta puntual sobre un archivo. Pero tiene un techo, y vale la pena reconocerlo antes de chocar con él. Estas son las señales de que llegó la hora de escribir un <b>script</b> o de pasar a un lenguaje general como Python:</p><ul><li><b>La línea ya no cabe en una pantalla</b>, o necesitas leerla dos veces para entenderla. Si el próximo que la lea eres tú el mes que viene, ya es demasiado.</li><li><b>El dato no es una tabla simple</b>: comillas, saltos de línea dentro de un campo, JSON con varios niveles, fechas con zonas horarias.</li><li><b>Necesitas decidir y repetir con cuidado</b>: si pasa esto, haz aquello, y si falla, avisa. Eso son scripts, como los de <a href="12-scripts-de-powershell.html">PowerShell</a> y <a href="13-scripts-de-bash.html">Bash</a>.</li><li><b>Necesitas pruebas, o va a correr sin que nadie mire</b>: un trabajo programado que falla en silencio es peor que uno que no existe (el tema de <a href="14-scripts-robustos.html">scripts robustos</a>).</li><li><b>El resultado va a otra persona</b> y tiene que ser exacto: cifras con formato, totales que cuadran, números con redondeo y no con una cola de decimales.</li></ul></div><figure class="fig fig-esquema" id="07-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="Cuándo quedarse en la tubería y cuándo cambiar, en cinco preguntas en orden. Si la línea ya no cabe en una pantalla, guárdala en un script de PowerShell o de Bash. Si los datos traen comillas, saltos de línea dentro de un campo o varios niveles, usa una herramienta que entienda el formato, como Import-Csv, jq o Miller. Si necesitas decidir, repetir con cuidado o avisar si algo falla, escribe un script con condiciones y manejo de errores. Si va a correr sin que nadie mire o necesita pruebas, escribe un script robusto con registro y pruebas. Si va a vivir años o a crecer entre varias personas, usa un lenguaje de programación como Python. Si todas las respuestas son no, la tubería de una línea alcanza." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f076-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f076-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f076-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f076-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">¿SIGO CON LA TUBERÍA O CAMBIO? CINCO PREGUNTAS EN ORDEN</text>
+<rect x="20" y="40" width="400" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="42" cy="68.0" r="11" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="42" y="72.0" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="64" y="64" class="t t-s" text-anchor="start">¿La línea ya no cabe en una pantalla,</text>
+<text x="64" y="82" class="t t-s" text-anchor="start">o cuesta releerla?</text>
+<line x1="422" y1="68.0" x2="498" y2="68.0" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f076-g)"/>
+<text x="460" y="60.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="500" y="40" width="380" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="514" y="64" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">Guárdala en un script</text>
+<text x="514" y="83" class="t t-xs t-m" text-anchor="start">PowerShell o Bash (capítulos 12 y 13)</text>
+<line x1="220" y1="97" x2="220" y2="121" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f076-n)"/>
+<text x="232" y="113" class="t t-xs t-b t-m" text-anchor="start">no</text>
+<rect x="20" y="122" width="400" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="42" cy="150.0" r="11" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="42" y="154.0" class="t t-s t-b" text-anchor="middle">2</text>
+<text x="64" y="146" class="t t-s" text-anchor="start">¿Los datos traen comillas, saltos de línea</text>
+<text x="64" y="164" class="t t-s" text-anchor="start">en un campo o varios niveles?</text>
+<line x1="422" y1="150.0" x2="498" y2="150.0" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f076-g)"/>
+<text x="460" y="142.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="500" y="122" width="380" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="514" y="146" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">Una herramienta que entienda el formato</text>
+<text x="514" y="165" class="t t-xs t-m" text-anchor="start">Import-Csv, jq o Miller</text>
+<line x1="220" y1="179" x2="220" y2="203" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f076-n)"/>
+<text x="232" y="195" class="t t-xs t-b t-m" text-anchor="start">no</text>
+<rect x="20" y="204" width="400" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="42" cy="232.0" r="11" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="42" y="236.0" class="t t-s t-b" text-anchor="middle">3</text>
+<text x="64" y="228" class="t t-s" text-anchor="start">¿Necesitas decidir, repetir con cuidado</text>
+<text x="64" y="246" class="t t-s" text-anchor="start">o avisar si algo falla?</text>
+<line x1="422" y1="232.0" x2="498" y2="232.0" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f076-g)"/>
+<text x="460" y="224.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="500" y="204" width="380" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="514" y="228" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">Un script con condiciones y errores</text>
+<text x="514" y="247" class="t t-xs t-m" text-anchor="start">if, for, try/catch, códigos de salida</text>
+<line x1="220" y1="261" x2="220" y2="285" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f076-n)"/>
+<text x="232" y="277" class="t t-xs t-b t-m" text-anchor="start">no</text>
+<rect x="20" y="286" width="400" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="42" cy="314.0" r="11" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="42" y="318.0" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="64" y="310" class="t t-s" text-anchor="start">¿Va a correr sin que nadie mire,</text>
+<text x="64" y="328" class="t t-s" text-anchor="start">o necesita pruebas?</text>
+<line x1="422" y1="314.0" x2="498" y2="314.0" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f076-g)"/>
+<text x="460" y="306.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="500" y="286" width="380" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="514" y="310" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">Un script robusto y probado</text>
+<text x="514" y="329" class="t t-xs t-m" text-anchor="start">registro, ShellCheck, bats, Pester (cap. 14)</text>
+<line x1="220" y1="343" x2="220" y2="367" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f076-n)"/>
+<text x="232" y="359" class="t t-xs t-b t-m" text-anchor="start">no</text>
+<rect x="20" y="368" width="400" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="42" cy="396.0" r="11" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="42" y="400.0" class="t t-s t-b" text-anchor="middle">5</text>
+<text x="64" y="392" class="t t-s" text-anchor="start">¿Va a vivir años o a crecer</text>
+<text x="64" y="410" class="t t-s" text-anchor="start">entre varias personas?</text>
+<line x1="422" y1="396.0" x2="498" y2="396.0" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f076-g)"/>
+<text x="460" y="388.0" class="t t-xs t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="500" y="368" width="380" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="514" y="392" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">Un lenguaje de programación</text>
+<text x="514" y="411" class="t t-xs t-m" text-anchor="start">por ejemplo, Python</text>
+<line x1="220" y1="425" x2="220" y2="449" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f076-n)"/>
+<text x="232" y="441" class="t t-xs t-b t-m" text-anchor="start">no</text>
+<rect x="20" y="450" width="860" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="450" y="475" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">Todo «no»: la tubería de una línea alcanza (cut, sort, uniq, sed, awk).</text>
+</svg></div><figcaption><b>Cuándo quedarse en la tubería y cuándo cambiar.</b> Cinco preguntas en orden. Mientras la respuesta sea «no», la tubería de una línea alcanza. Cada «sí» apunta a la herramienta que corresponde: una que entienda el formato, un script con decisiones y errores, o un lenguaje de programación para lo que va a vivir mucho tiempo.</figcaption></figure><div class="prose"><p>No es un fracaso pasar de una tubería a un script: es la misma lógica, con más espacio. De hecho, el reporte del mes que armas al final del curso usa <b>las mismas herramientas</b> de este capítulo dentro de un script (<code>cut</code>, <code>sort</code>, <code>uniq -c</code> y <code>awk</code> en Bash; <code>Import-Csv</code> y <code>Group-Object</code> en PowerShell), con la limpieza del <code>\r</code> y el formato exacto que la tubería suelta no tiene. Y cuando el trabajo crece más, Python (cuyo curso, <a href="https://aaramirez.github.io/programacion-python/temario.html" target="_blank" rel="noopener">Programación con Python</a>, está en el temario de la biblioteca) lee CSV y JSON con bibliotecas que entienden comillas y estructura. La regla práctica de quienes trabajan a diario con esto: la tubería para explorar, el script para repetir, el lenguaje para lo que va a durar.</p></div><div class="ml"><b>En la práctica</b><p>En una tienda en línea, el registro del servidor es la primera pista cuando algo anda mal. Un equipo de ventas a empresas sabe que la semana pasada se avisó de una promoción de Navidad en la página <code>/promo-navidad</code> y quiere comprobar si funciona. Una sola línea contesta:</p><p><code>grep ' 404 ' servidor.log | cut -d' ' -f7 | sort | uniq -c | sort -nr</code></p><p>La respuesta: 16 peticiones a <code>/promo-navidad</code> terminaron en error 404, la mayor cantidad entre las cinco rutas que fallaron (siguen <code>/favicon.ico</code> con 14 y <code>/producto/SKU-99999</code> con 10). Es decir, los clientes <b>buscan</b> la promoción y la página no existe. Nadie abrió una hoja de cálculo: se filtró, se cortó, se ordenó y se contó, y el resultado es un dato accionable para el equipo web.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Ordenar, contar y cortar son tres verbos que convierten un registro en un reporte: <code>cut</code> extrae una columna, <code>sort</code> junta las iguales, <code>uniq -c</code> las cuenta y <code>sort -nr</code> pone arriba la mayor. <code>tr</code> cambia caracteres y <code>sed 's/a/b/'</code> cambia frases; <code>awk</code> agrega lo que a los otros les falta: calcular, con patrones, <code>NR</code>, <code>NF</code>, arreglos asociativos y <code>END</code>. <code>jq</code> hace con JSON lo que <code>cut</code> y <code>awk</code> hacen con columnas. Y todo texto tiene límites: una coma entre comillas, el <code>\r</code> de Windows y los acentos que ocupan más de un byte; cuando el dato los tiene, se cambia de herramienta (<code>Import-Csv</code>, <code>jq</code>, un script o Python), no de tubería. El siguiente capítulo, <a href="08-usuarios-y-permisos.html">usuarios y permisos</a>, vuelve al sistema: quién eres para el equipo y quién puede leer cada archivo. El reporte del mes que usa todo esto está en <a href="14-scripts-robustos.html">scripts robustos</a>.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué <code>uniq -c</code> casi siempre va después de <code>sort</code>?</summary><p>Porque <code>uniq</code> solo junta líneas repetidas que están una pegada a la otra. Sin ordenar, las iguales quedan dispersas y cada aparición se cuenta como un grupo de una línea.</p></details><details><summary>¿Qué da <code>cut -d' ' -f7 servidor.log | sort | uniq -c | sort -nr | head</code>?</summary><p>Las diez rutas más pedidas con su cuenta, de mayor a menor. La primera es <code>/producto/SKU-00088</code> con 172 peticiones, y el 7 es el campo de la ruta cuando el registro se separa por espacios.</p></details><details><summary>¿Qué diferencia hay entre <code>sed 's/,/;/'</code> y <code>sed 's/,/;/g'</code>?</summary><p>Sin <code>g</code> cambia solo la primera coma de cada línea; con <code>g</code> (<i>global</i>) cambia todas.</p></details><details><summary>En <code>awk -F, 'NR&gt;1 {t[$2]+=$3} END {for (v in t) print v, t[v]}'</code>, ¿para qué sirven <code>NR&gt;1</code> y <code>END</code>?</summary><p><code>NR&gt;1</code> salta la cabecera del CSV (la línea 1) y <code>END</code> hace que el <code>for</code> corra una sola vez, después de leer todas las líneas, cuando los totales ya están completos.</p></details><details><summary>¿Por qué <code>cut -d, -f4</code> falla con <code>"Hotel Mirador, S.A."</code>?</summary><p>Porque <code>cut</code> parte por todas las comas y no sabe de comillas: ese nombre se reparte en dos campos y las columnas siguientes se corren una posición.</p></details><details><summary>¿Cómo quitas los finales de línea de Windows de un archivo, de forma que funcione en macOS y en Linux?</summary><p>Con <code>tr -d '\r' &lt; archivo</code>. <code>sed 's/\r$//'</code> solo funciona con el <code>sed</code> de GNU: el de macOS no entiende <code>\r</code>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué hace la opción <code>-k</code> de <code>sort</code> con dos números, como <code>-k2,2</code>, y en qué se diferencia de <code>-k2</code>?<small>Pista: busca «sort -k start,end coreutils».</small></li><li>¿Qué hace la opción <code>--csv</code> de <code>gawk</code> (desde la versión 5.3) y en qué se diferencia de <code>FPAT</code>?<small>Pista: busca «gawk 5.3 --csv».</small></li><li>¿Cómo se escribe en Miller la suma del monto por vendedor del CSV de ventas, sin contar columnas?<small>Pista: busca «Miller mlr stats1 group-by».</small></li><li>¿Qué hacen <code>csvcut</code>, <code>csvgrep</code> y <code>csvstat</code> de csvkit y por qué no se confunden con una coma dentro de comillas?<small>Pista: busca «csvkit csvcut csvstat tutorial».</small></li><li>¿Qué hace <code>jq</code> con los números muy grandes o muy pequeños, y por qué?<small>Pista: busca «jq numbers double precision floating point».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://jqlang.github.io/jq/manual/" target="_blank" rel="noopener">Manual de <code>jq</code> <small>todos los filtros, con ejemplos, en inglés</small></a><a class="vid" href="https://www.gnu.org/software/gawk/manual/gawk.html" target="_blank" rel="noopener">Manual de GNU <code>awk</code> (gawk) <small>el lenguaje completo y sus extensiones, en inglés</small></a><a class="vid" href="https://www.gnu.org/software/sed/manual/sed.html" target="_blank" rel="noopener">Manual de GNU <code>sed</code> <small>direcciones, sustituciones y expresiones regulares, en inglés</small></a><a class="vid" href="https://man7.org/linux/man-pages/man1/sort.1.html" target="_blank" rel="noopener">Página de manual de <code>sort</code> (Linux) <small>todas las opciones de <code>-k</code>, <code>-n</code> y <code>-t</code>, en inglés</small></a><a class="vid" href="https://www.rfc-editor.org/rfc/rfc4180" target="_blank" rel="noopener">RFC 4180: el formato de los CSV <small>qué dice el estándar sobre las comillas, en inglés</small></a><a class="vid" href="https://missing.csail.mit.edu/2020/data-wrangling/" target="_blank" rel="noopener">Data Wrangling, The Missing Semester of Your CS Education (MIT) <small>tuberías de texto con <code>sed</code>, <code>awk</code> y <code>sort</code>, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="07-lab-1"]');
+const $=s=>raiz.querySelector(s);
+/* ---- Cargador común del curso «Línea de comandos» (copiar tal cual) ----
+   Carga assets/oficina.js y después assets/terminal.js una sola vez por página; definen window.cliOficina y window.cliTerminal. */
+function cargarScript(src){
+  return new Promise((ok,mal)=>{
+    const s=document.createElement('script');s.src=src;
+    s.onload=()=>ok();
+    s.onerror=()=>mal(new Error('No se pudo cargar '+src));
+    document.head.appendChild(s);
+  });
+}
+function terminalLista(){
+  if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+  if(!window.cliTerminalCarga)window.cliTerminalCarga=(window.cliOficina?Promise.resolve():cargarScript('assets/oficina.js'))
+    .then(()=>cargarScript('assets/terminal.js')).then(()=>window.cliTerminal)
+    .catch(e=>{window.cliTerminalCarga=null;throw e;});
+  return window.cliTerminalCarga;
+}
+/* ---- fin del cargador ---- */
+const PREG=[
+  {id:'rutas',nom:'¿Cuáles son las páginas más pedidas? (servidor.log)',base:["cut -d' ' -f7 servidor.log"],cosa:'rutas'},
+  {id:'codigos',nom:'¿Cuántas respuestas hubo de cada código? (servidor.log)',base:["cut -d' ' -f9 servidor.log"],cosa:'códigos'},
+  {id:'ips',nom:'¿Qué direcciones piden más? (servidor.log)',base:["cut -d' ' -f1 servidor.log"],cosa:'direcciones'},
+  {id:'vend',nom:'¿Cuántas ventas hizo cada vendedor en noviembre?',base:["cut -d, -f2 ventas/ventas-2026-11.csv"],cosa:'vendedores'},
+  {id:'clientes',nom:'¿Cuántas ventas tuvo cada cliente en noviembre? (con una coma escondida)',base:["cut -d, -f4 ventas/ventas-2026-11.csv"],cosa:'clientes'},
+  {id:'cant',nom:'¿Cuántas ventas por cantidad, septiembre y octubre juntos? (con un \\r escondido)',base:["cat ventas/ventas-2026-09.csv ventas/ventas-2026-10.csv","cut -d, -f6"],cosa:'cantidades'}
+];
+const PASOS=[
+  {c:'sort',lab:'sort',que:'Ordena las líneas como texto y deja juntas las iguales.'},
+  {c:'sort -n',lab:'sort -n',que:'Ordena como números, de menor a mayor.'},
+  {c:'sort -r',lab:'sort -r',que:'Ordena como texto, de la última a la primera.'},
+  {c:'uniq -c',lab:'uniq -c',que:'Colapsa líneas iguales vecinas y escribe delante cuántas eran.'},
+  {c:'sort -nr',lab:'sort -nr',que:'Ordena como números, de mayor a menor: la cuenta mayor arriba.'},
+  {c:'head',lab:'head',que:'Se queda con las diez primeras líneas.'},
+  {c:'head -3',lab:'head -3',que:'Se queda con las tres primeras líneas.'},
+  {c:'wc -l',lab:'wc -l',que:'Cuenta las líneas que le llegan.'},
+  {c:"tr -d '\\r'",lab:"tr -d '\\r'",que:'Borra el retorno de carro (␍) de Windows. Se coloca justo después del primer corte.',inicio:true}
+];
+const QUE_BASE={cut:'Extrae la columna pedida de cada línea.',cat:'Junta los archivos uno tras otro.'};
+let sesion=null,preg=PREG[0],extra=[];
+const sel=$('#c7l1-preg');
+PREG.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.nom;sel.appendChild(o);});
+const bp=$('#c7l1-pasos');
+PASOS.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent='| '+p.lab;b.title=p.que;b.addEventListener('click',()=>agrega(i));bp.appendChild(b);});
+function lineasDe(t){if(t==='')return [];const a=t.split('\n');if(a[a.length-1]==='')a.pop();return a;}
+function vis(el,t){ // texto con ␍ resaltado, sin innerHTML
+  t.split('\r').forEach((parte,i)=>{if(i>0){const s=document.createElement('span');s.className='cr';s.textContent='␍';el.appendChild(s);}el.appendChild(document.createTextNode(parte));});
+}
+function ordenCompleto(){
+  const b=preg.base.slice(),ex=extra.slice();
+  const ini=[],fin=[];ex.forEach(c=>{if(c==="tr -d '\\r'")ini.push(c);else fin.push(c);});
+  const base=b.slice();
+  return {todos:base.concat(ini,fin),nBase:base.length};
+}
+function agrega(i){
+  if(extra.length>=8)return;
+  extra.push(PASOS[i].c);
+  pinta(true);
+}
+function pinta(){
+  if(!sesion)return;
+  const o=ordenCompleto();
+  const linea=o.todos.join(' | ');
+  const t=$('#c7l1-term');t.textContent='';
+  const p=document.createElement('span');p.className='p';p.textContent='usuario@oficina-pc:~/oficina$ ';t.appendChild(p);
+  const e=document.createElement('span');e.className='e';e.textContent=linea;t.appendChild(e);
+  const r=sesion.ejecutar(linea);
+  const cad=$('#c7l1-cadena');cad.textContent='';
+  const et=r.etapas||[];
+  et.forEach((x,i)=>{
+    if(i>0){const tb=document.createElement('div');tb.className='c7l1-tubo';tb.textContent='| '+lineasDe(et[i-1].salida).length+(lineasDe(et[i-1].salida).length===1?' línea':' líneas');cad.appendChild(tb);}
+    const nuevo=i>=o.nBase;
+    const box=document.createElement('div');box.className='c7l1-etapa'+(nuevo?' nuevo':'')+(x.error?' err':'');
+    const izq=document.createElement('div');
+    const cmd=document.createElement('div');cmd.className='c7l1-cmd';cmd.textContent=x.comando;izq.appendChild(cmd);
+    const dic=PASOS.find(q=>q.c===x.comando)||{que:QUE_BASE[x.comando.split(' ')[0]]||''};
+    const q=document.createElement('p');q.className='c7l1-que';q.textContent=dic.que||'';izq.appendChild(q);
+    const der=document.createElement('div');
+    const ls=lineasDe(x.salida);
+    const n=document.createElement('span');n.className='c7l1-n';n.textContent=ls.length===1?'Entrega 1 línea':'Entrega '+ls.length+' líneas';der.appendChild(n);
+    const pre=document.createElement('pre');pre.className='c7l1-sal'+(x.error?' err':'');
+    if(x.error){pre.textContent=x.error.trim();}
+    else{
+      const mostrar=ls.slice(0,6);
+      mostrar.forEach((l,k)=>{vis(pre,l);if(k<mostrar.length-1||ls.length>6)pre.appendChild(document.createTextNode('\n'));});
+      if(ls.length>6){const m=document.createElement('span');m.className='mas';m.textContent='… y '+(ls.length-6)+' más';pre.appendChild(m);}
+      if(!ls.length)pre.textContent='(vacío)';
+    }
+    der.appendChild(pre);
+    box.appendChild(izq);box.appendChild(der);cad.appendChild(box);
+  });
+  $('#c7l1-quita').disabled=!extra.length;
+  Array.from(bp.children).forEach(b=>{b.disabled=extra.length>=8;});
+  mensaje(et,o);
+}
+function mensaje(et,o){
+  const out=$('#c7l1-out');out.textContent='';const sp=document.createElement('span');
+  const ult=et[et.length-1],ls=lineasDe(ult.salida);
+  let msg=null;
+  // uniq -c sin sort delante
+  for(let i=1;i<et.length&&!msg;i++){
+    if(et[i].comando==='uniq -c'&&!/^sort\b/.test(et[i-1].comando)){
+      const ent=lineasDe(et[i].entrada),dist=new Set(ent).size,gr=lineasDe(et[i].salida).length;
+      msg='uniq -c solo junta líneas iguales que están pegadas, y aquí no hay un sort justo antes: de '+ent.length+' líneas salieron '+gr+' grupos, cuando en realidad hay solo '+dist+' valores distintos. Pon sort antes de uniq -c.';
+    }
+  }
+  if(!msg&&ult.error)msg='Un comando falló y el shell lo dice con su mensaje de error. Quita el último paso para volver a un resultado válido.';
+  if(!msg&&preg.id==='clientes'&&ls.some(l=>l.indexOf('"Hotel Mirador')>=0&&l.indexOf('S.A.')<0)){
+    msg='Mira la línea «"Hotel Mirador», con la comilla pegada: la coma de «Hotel Mirador, S.A.» partió el nombre en dos campos, y «S.A."» se fue a la columna 5. cut parte por todas las comas y no entiende las comillas del CSV.';
+  }
+  if(!msg&&preg.id==='cant'&&ls.some(l=>/\r/.test(l))){
+    const k=ls.filter(l=>/\r/.test(l)).length;
+    msg='Las líneas que vienen de septiembre llevan un ␍ pegado al final (en este paso, '+k+' líneas lo tienen). Se ven iguales a las de octubre y no lo son: sort y uniq -c las cuentan aparte, y cada cantidad acaba en dos grupos. Agrega tr -d \'\\r\' (se coloca justo después del corte).';
+  }
+  if(!msg&&preg.id==='cant'&&extra.indexOf("tr -d '\\r'")>=0&&extra.indexOf('uniq -c')>=0&&extra.indexOf('sort')>=0){
+    msg='Con el ␍ borrado, cada cantidad queda en un solo grupo (por ejemplo, el 12 suma 7 ventas y no 4 y 3). El error era invisible y se arreglaba antes de procesar.';
+  }
+  if(!msg){
+    const ultc=ult.comando;
+    if(extra.length===0){
+      msg='Solo el corte: '+ls.length+' líneas, una por cada fila del archivo, en su orden original. Agrega sort para juntar las iguales y después uniq -c para contarlas, o pulsa «Armar la receta completa».';
+    }else if(ultc==='wc -l'){
+      msg='wc -l cuenta las líneas que recibió: '+ls[0].trim()+'.';
+    }else if(/^head/.test(ultc)&&extra.indexOf('uniq -c')>=0&&extra.indexOf('sort -nr')>=0){
+      msg='Listo: de '+lineasDe(et[0].salida).length+' líneas de entrada salió un ranking de '+ls.length+' líneas. Primera: «'+ls[0].trim()+'». Cada paso hizo una sola tarea.';
+    }else if(ultc==='sort -nr'||ultc==='sort -n'||ultc==='sort -r'||ultc==='sort'){
+      msg='La tubería entrega '+ls.length+' líneas ordenadas. Si ya usaste uniq -c, el orden numérico (sort -nr) pone la cuenta mayor arriba; si no, agrega uniq -c.';
+    }else if(ultc==='uniq -c'){
+      msg='uniq -c dejó '+ls.length+' líneas, una por cada valor distinto, con su cuenta delante. Agrega sort -nr para ponerlas de mayor a menor y head para quedarte con las primeras.';
+    }else{
+      msg='La tubería entrega '+ls.length+(ls.length===1?' línea.':' líneas.');
+    }
+  }
+  sp.textContent=msg;out.appendChild(sp);
+}
+sel.addEventListener('change',()=>{preg=PREG[+sel.value];extra=[];pinta();});
+$('#c7l1-quita').addEventListener('click',()=>{extra.pop();pinta();});
+$('#c7l1-rs').addEventListener('click',()=>{extra=[];pinta();});
+$('#c7l1-receta').addEventListener('click',()=>{
+  extra=(preg.id==='cant'?["tr -d '\\r'"]:[]).concat(['sort','uniq -c','sort -nr','head']);
+  pinta();
+});
+terminalLista().then(T=>{
+  sesion=T.crear({shell:'bash'});
+  sesion.ejecutar('mkdir ventas && mv *.csv ventas/');
+  pinta();
+}).catch(e=>{
+  const out=$('#c7l1-out');out.textContent='';const sp=document.createElement('span');
+  sp.textContent='No se pudo cargar la terminal simulada ('+e.message+'). Revisa tu conexión y vuelve a intentar.';out.appendChild(sp);
+});
+})();
+</script>
+<script>
+(function(){
+const Interp=(function(){
+'use strict';
+class Fallo extends Error {}
+
+/* ===================== expresiones regulares: POSIX a JavaScript ===================== */
+var CLASES = { alpha: 'a-zA-Z\\u00C0-\\u024F', digit: '0-9', alnum: 'a-zA-Z0-9\\u00C0-\\u024F', upper: 'A-Z', lower: 'a-z',
+  space: ' \\t\\n\\r\\f\\v', blank: ' \\t', punct: '!-\\/:-@\\[-`{-~', xdigit: '0-9A-Fa-f' };
+
+/* modo: 'bre' (sed sin -E), 'ere' (sed -E) o 'awk' */
+function regexJS(src, modo, flags) {
+  var bre = modo === 'bre', o = '', i = 0, n = src.length, prev = 'inicio';
+  while (i < n) {
+    var c = src[i];
+    if (c === '[') {
+      var j = i + 1, neg = false, cont = '', primero = true;
+      if (src[j] === '^') { neg = true; j++; }
+      while (j < n && (primero || src[j] !== ']')) {
+        if (src[j] === '[' && src[j + 1] === ':') {
+          var k = src.indexOf(':]', j + 2);
+          if (k < 0) throw new Fallo('clase de caracteres sin cerrar');
+          var nom = src.slice(j + 2, k);
+          if (!CLASES[nom]) throw new Fallo('clase de caracteres desconocida: [:' + nom + ':]');
+          cont += CLASES[nom]; j = k + 2; primero = false; continue;
+        }
+        var ch = src[j];
+        if (ch === '\\') {
+          if (modo === 'awk' && j + 1 < n) { cont += '\\' + src[j + 1]; j += 2; primero = false; continue; }
+          cont += '\\\\'; j++; primero = false; continue;
+        }
+        cont += (ch === '[' || ch === ']' || ch === '^') ? '\\' + ch : ch;
+        j++; primero = false;
+      }
+      if (j >= n) throw new Fallo('falta el corchete de cierre «]»');
+      o += '[' + (neg ? '^' : '') + cont + ']'; i = j + 1; prev = 'otro'; continue;
+    }
+    if (c === '\\') {
+      var d = src[i + 1];
+      if (d === undefined) throw new Fallo('la expresión regular termina en una barra invertida');
+      i += 2;
+      if (bre && '(){}|+?'.indexOf(d) >= 0) { o += d; prev = d === '(' ? 'abre' : d === '|' ? 'alt' : 'otro'; continue; }
+      if ('123456789'.indexOf(d) >= 0) { o += '\\' + d; prev = 'otro'; continue; }
+      if (d === 'n') o += '\\n';
+      else if (d === 't') o += '\\t';
+      else if (d === 'r') o += '\\r';
+      else if (d === '<' || d === '>' || d === 'b') o += '\\b';
+      else if (d === 'w' || d === 'W' || d === 's' || d === 'S') o += '\\' + d;
+      else if (/[A-Za-z0-9]/.test(d)) o += d;
+      else o += '\\' + d;
+      prev = 'otro'; continue;
+    }
+    if (bre && '(){}|+?'.indexOf(c) >= 0) { o += '\\' + c; prev = 'otro'; i++; continue; }
+    if (c === '*') {
+      if (prev === 'inicio' || prev === 'abre' || prev === 'alt' || prev === 'ancla') { o += '\\*'; prev = 'otro'; } else { o += '*'; prev = 'otro'; }
+      i++; continue;
+    }
+    if (c === '^') {
+      if (!bre || prev === 'inicio' || prev === 'abre' || prev === 'alt') { o += '^'; prev = 'ancla'; } else { o += '\\^'; prev = 'otro'; }
+      i++; continue;
+    }
+    if (c === '$') {
+      var fin = i === n - 1 || src.indexOf('\\)', i + 1) === i + 1 || src.indexOf('\\|', i + 1) === i + 1;
+      if (!bre || fin) o += '$'; else o += '\\$';
+      prev = 'otro'; i++; continue;
+    }
+    if (c === '(') { o += '('; prev = 'abre'; i++; continue; }
+    if (c === '|') { o += '|'; prev = 'alt'; i++; continue; }
+    o += c; prev = 'otro'; i++;
+  }
+  try { return new RegExp(o, flags || ''); }
+  catch (e) { throw new Fallo('expresión regular inválida: ' + src); }
+}
+
+/* ===================== valores de awk ===================== */
+var UN = { un: true };
+function parecenumero(s) { return /^[ \t\n\r\f\v]*[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?[ \t\n\r\f\v]*$/.test(s); }
+function prefijoNum(s) { var m = /^[ \t\n\r\f\v]*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/.exec(s); return m ? parseFloat(m[1]) : 0; }
+function campo(s) { return parecenumero(s) ? { sn: true, s: s, n: parseFloat(s) } : s; }
+function aNum(v) { return typeof v === 'number' ? v : typeof v === 'string' ? prefijoNum(v) : v === UN ? 0 : v.n; }
+function fmtG(x, prec, alt) {
+  if (isNaN(x)) return 'nan';
+  if (!isFinite(x)) return x < 0 ? '-inf' : 'inf';
+  if (prec === 0) prec = 1;
+  if (x === 0) return '0';
+  var e = x.toExponential(prec - 1), m = /^(-?)(\d)(?:\.(\d+))?e([-+]\d+)$/.exec(e);
+  var X = parseInt(m[4], 10);
+  if (X < -4 || X >= prec) {
+    var mant = m[2] + (m[3] ? '.' + m[3] : '');
+    if (!alt && mant.indexOf('.') >= 0) mant = mant.replace(/0+$/, '').replace(/\.$/, '');
+    return m[1] + mant + 'e' + (X < 0 ? '-' : '+') + (Math.abs(X) < 10 ? '0' : '') + Math.abs(X);
+  }
+  var f = x.toFixed(Math.max(0, prec - 1 - X));
+  if (!alt && f.indexOf('.') >= 0) f = f.replace(/0+$/, '').replace(/\.$/, '');
+  return f;
+}
+function numStr(n) { return Number.isInteger(n) && Math.abs(n) < 1e16 ? (n === 0 ? '0' : String(n)) : fmtG(n, 6); }
+function aStr(v) { return typeof v === 'string' ? v : typeof v === 'number' ? numStr(v) : v === UN ? '' : v.s; }
+function aBool(v) { return typeof v === 'number' ? v !== 0 : typeof v === 'string' ? v !== '' : v === UN ? false : v.n !== 0; }
+function esNum(v) { return typeof v === 'number' || v === UN || (typeof v === 'object' && v.sn); }
+function comparar(a, b) {
+  if (esNum(a) && esNum(b)) { var x = aNum(a), y = aNum(b); return x < y ? -1 : x > y ? 1 : 0; }
+  var s = aStr(a), t = aStr(b); return s < t ? -1 : s > t ? 1 : 0;
+}
+
+/* printf / sprintf */
+function formatear(fmt, args) {
+  var k = 0, o = '', i = 0;
+  while (i < fmt.length) {
+    var c = fmt[i];
+    if (c !== '%') { o += c; i++; continue; }
+    var m = /^%([-+ #0]*)(\d+)?(?:\.(\d*))?([diouxXeEfFgGcs%])/.exec(fmt.slice(i));
+    if (!m) throw new Fallo('formato de printf no reconocido: ' + fmt.slice(i, i + 4));
+    i += m[0].length;
+    var fl = m[1], ancho = m[2] ? parseInt(m[2], 10) : 0, prec = m[3] === undefined ? -1 : (m[3] === '' ? 0 : parseInt(m[3], 10)), cv = m[4], s;
+    if (cv === '%') { o += '%'; continue; }
+    var arg = k < args.length ? args[k] : UN; k++;
+    if (cv === 's') { s = aStr(arg); if (prec >= 0) s = s.slice(0, prec); }
+    else if (cv === 'c') { s = (typeof arg === 'number') ? String.fromCharCode(arg) : aStr(arg).slice(0, 1); }
+    else {
+      var x = aNum(arg), signo = '';
+      if (cv === 'd' || cv === 'i') { x = Math.trunc(x); s = String(Math.abs(x)); if (prec >= 0) while (s.length < prec) s = '0' + s; }
+      else if (cv === 'o') { s = Math.trunc(x).toString(8); }
+      else if (cv === 'x') { s = Math.trunc(x).toString(16); }
+      else if (cv === 'X') { s = Math.trunc(x).toString(16).toUpperCase(); }
+      else if (cv === 'u') { s = String(Math.abs(Math.trunc(x))); }
+      else {
+        var ax = Math.abs(x), p = prec < 0 ? 6 : prec;
+        if (cv === 'f' || cv === 'F') s = ax.toFixed(p);
+        else if (cv === 'e' || cv === 'E') { s = ax.toExponential(p).replace(/e([-+])(\d)$/, 'e$10$2'); if (cv === 'E') s = s.toUpperCase(); }
+        else { s = fmtG(ax, p, fl.indexOf('#') >= 0); if (cv === 'G') s = s.toUpperCase(); }
+      }
+      if (x < 0 && /[dieEfFgG]/.test(cv)) signo = '-';
+      else if (fl.indexOf('+') >= 0 && /[dieEfFgG]/.test(cv)) signo = '+';
+      else if (fl.indexOf(' ') >= 0 && /[dieEfFgG]/.test(cv)) signo = ' ';
+      if (fl.indexOf('0') >= 0 && fl.indexOf('-') < 0 && !(prec >= 0 && /[diouxX]/.test(cv))) {
+        while (signo.length + s.length < ancho) s = '0' + s;
+      }
+      s = signo + s;
+    }
+    while (s.length < ancho) s = fl.indexOf('-') >= 0 ? s + ' ' : ' ' + s;
+    o += s;
+  }
+  return o;
+}
+
+/* ===================== AWK: léxico ===================== */
+var KW = { BEGIN: 1, END: 1, 'if': 1, 'else': 1, 'for': 1, 'while': 1, 'in': 1, print: 1, printf: 1, next: 1, exit: 1, 'delete': 1, getline: 1, 'function': 1, 'do': 1, 'break': 1, 'continue': 1 };
+var BUILTIN = { length: 1, substr: 1, index: 1, split: 1, sub: 1, gsub: 1, match: 1, toupper: 1, tolower: 1, 'int': 1, sqrt: 1, sprintf: 1, sin: 1, cos: 1, exp: 1, log: 1 };
+var OPS3 = ['**='];
+var OPS2 = ['+=', '-=', '*=', '/=', '%=', '^=', '==', '<=', '>=', '!=', '++', '--', '&&', '||', '!~', '>>'];
+
+function lexico(src) {
+  var t = [], i = 0, n = src.length;
+  function operando() {
+    if (!t.length) return false;
+    var u = t[t.length - 1];
+    return u.t === 'num' || u.t === 'str' || u.t === 'name' || u.t === 'ere' || u.t === 'fn' || (u.t === 'op' && (u.v === ')' || u.v === ']' || u.v === '++' || u.v === '--')) || (u.t === 'kw' && u.v === 'getline');
+  }
+  while (i < n) {
+    var c = src[i];
+    if (c === ' ' || c === '\t' || c === '\r') { i++; continue; }
+    if (c === '\\' && src[i + 1] === '\n') { i += 2; continue; }
+    if (c === '#') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '\n') { t.push({ t: 'nl', v: '\n', pos: i }); i++; continue; }
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || ''))) {
+      var m = /^(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/.exec(src.slice(i));
+      t.push({ t: 'num', v: parseFloat(m[0]), pos: i }); i += m[0].length; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      var mm = /^[A-Za-z_][A-Za-z_0-9]*/.exec(src.slice(i))[0];
+      if (KW[mm]) t.push({ t: 'kw', v: mm, pos: i });
+      else if (BUILTIN[mm]) t.push({ t: 'fn', v: mm, pos: i });
+      else t.push({ t: 'name', v: mm, pos: i });
+      i += mm.length; continue;
+    }
+    if (c === '"') {
+      var s = '', j = i + 1;
+      while (j < n && src[j] !== '"') {
+        if (src[j] === '\n') throw new Fallo('falta cerrar una comilla doble');
+        if (src[j] === '\\' && j + 1 < n) {
+          var e = src[j + 1]; j += 2;
+          s += e === 'n' ? '\n' : e === 't' ? '\t' : e === 'r' ? '\r' : e === '\\' ? '\\' : e === '"' ? '"' : e === '/' ? '/' : '\\' + e;
+        } else { s += src[j]; j++; }
+      }
+      if (j >= n) throw new Fallo('falta cerrar una comilla doble');
+      t.push({ t: 'str', v: s, pos: i }); i = j + 1; continue;
+    }
+    if (c === '/' && !operando()) {
+      var r = '', k = i + 1, br = false;
+      while (k < n && (src[k] !== '/' || br)) {
+        if (src[k] === '\n') throw new Fallo('falta cerrar una expresión regular con «/»');
+        if (src[k] === '\\' && k + 1 < n) { r += src[k] + src[k + 1]; k += 2; continue; }
+        if (src[k] === '[' && !br) br = true; else if (src[k] === ']' && br) br = false;
+        r += src[k]; k++;
+      }
+      if (k >= n) throw new Fallo('falta cerrar una expresión regular con «/»');
+      t.push({ t: 'ere', v: r, pos: i }); i = k + 1; continue;
+    }
+    var o3 = src.substr(i, 3), o2 = src.substr(i, 2);
+    if (OPS3.indexOf(o3) >= 0) { t.push({ t: 'op', v: '^=', pos: i }); i += 3; continue; }
+    if (OPS2.indexOf(o2) >= 0) { t.push({ t: 'op', v: o2, pos: i }); i += 2; continue; }
+    if ('{}()[];,+-*/%^!><|?:~$='.indexOf(c) >= 0) { t.push({ t: 'op', v: c, pos: i }); i++; continue; }
+    throw new Fallo('carácter inesperado «' + c + '» en el programa');
+  }
+  t.push({ t: 'eof', v: '', pos: n });
+  return t;
+}
+
+/* ===================== AWK: sintaxis ===================== */
+function Parser(src) { this.src = src; this.t = lexico(src); this.i = 0; this.noGt = false; }
+Parser.prototype = {
+  tok: function () { return this.t[this.i]; },
+  es: function (tipo, v) { var u = this.t[this.i]; return u.t === tipo && (v === undefined || u.v === v); },
+  op: function (v) { return this.es('op', v); },
+  sig: function () { return this.t[this.i++]; },
+  fallar: function (u) {
+    u = u || this.tok();
+    throw new Fallo(u.t === 'eof' ? 'el programa termina antes de tiempo (¿falta cerrar «}» o «)»?)' : 'no entiendo «' + (u.t === 'ere' ? '/' + u.v + '/' : u.t === 'str' ? '"' + u.v + '"' : u.v) + '» en este lugar del programa');
+  },
+  esperar: function (v) { if (!this.op(v)) this.fallar(); this.i++; },
+  saltaNL: function () { while (this.es('nl')) this.i++; },
+  saltaTerm: function () { while (this.es('nl') || this.op(';')) this.i++; },
+  programa: function () {
+    var reglas = []; this.saltaTerm();
+    while (!this.es('eof')) { reglas.push(this.regla()); this.saltaTerm(); }
+    return reglas;
+  },
+  regla: function () {
+    if (this.es('kw', 'BEGIN')) { this.i++; this.saltaNL(); return { k: 'begin', cuerpo: this.bloque() }; }
+    if (this.es('kw', 'END')) { this.i++; this.saltaNL(); return { k: 'end', cuerpo: this.bloque() }; }
+    if (this.op('{')) return { k: 'main', pat: null, cuerpo: this.bloque() };
+    var p1 = this.expr(), p2 = null;
+    if (this.op(',')) { this.i++; this.saltaNL(); p2 = this.expr(); }
+    var cuerpo = null;
+    if (this.op('{')) cuerpo = this.bloque();
+    return { k: 'main', pat: p1, pat2: p2, cuerpo: cuerpo, activo: false };
+  },
+  bloque: function () {
+    this.esperar('{'); var s = []; this.saltaTerm();
+    while (!this.op('}')) { if (this.es('eof')) this.fallar(); s.push(this.sentencia()); this.saltaTerm(); }
+    this.i++; return { k: 'bloque', s: s };
+  },
+  fin: function () {
+    if (this.op(';') || this.es('nl')) { this.i++; return; }
+    if (this.op('}') || this.es('eof')) return;
+    this.fallar();
+  },
+  cuerpoSimple: function () { this.saltaNL(); return this.sentencia(); },
+  sentencia: function () {
+    var u = this.tok(), s;
+    if (u.t === 'op' && u.v === '{') return this.bloque();
+    if (u.t === 'op' && u.v === ';') { this.i++; return { k: 'vacio' }; }
+    if (u.t === 'kw') {
+      switch (u.v) {
+        case 'if':
+          this.i++; this.esperar('('); var c = this.expr(); this.esperar(')');
+          var th = this.cuerpoSimple(), el = null, guarda = this.i;
+          this.saltaTerm();
+          if (this.es('kw', 'else')) { this.i++; el = this.cuerpoSimple(); } else this.i = guarda;
+          return { k: 'if', c: c, th: th, el: el };
+        case 'while':
+          this.i++; this.esperar('('); var cw = this.expr(); this.esperar(')');
+          return { k: 'while', c: cw, cuerpo: this.cuerpoSimple() };
+        case 'for':
+          this.i++; this.esperar('(');
+          if (this.es('name') && this.t[this.i + 1].t === 'kw' && this.t[this.i + 1].v === 'in' && this.t[this.i + 2].t === 'name' && this.t[this.i + 3].t === 'op' && this.t[this.i + 3].v === ')') {
+            var v = this.t[this.i].v, a = this.t[this.i + 2].v; this.i += 4;
+            return { k: 'forin', v: v, a: a, cuerpo: this.cuerpoSimple() };
+          }
+          var ini = null, cond = null, inc = null;
+          if (!this.op(';')) ini = this.expr(); this.esperar(';');
+          if (!this.op(';')) cond = this.expr(); this.esperar(';');
+          if (!this.op(')')) inc = this.expr(); this.esperar(')');
+          return { k: 'for', ini: ini, cond: cond, inc: inc, cuerpo: this.cuerpoSimple() };
+        case 'next': this.i++; this.fin(); return { k: 'next' };
+        case 'exit': this.i++; var ce = null; if (!this.op(';') && !this.op('}') && !this.es('nl') && !this.es('eof')) ce = this.expr(); this.fin(); return { k: 'exit', e: ce };
+        case 'delete':
+          this.i++; if (!this.es('name')) this.fallar(); var nm = this.sig().v, key = null;
+          if (this.op('[')) { this.i++; key = this.lista(); this.esperar(']'); }
+          this.fin(); return { k: 'delete', a: nm, key: key };
+        case 'print': case 'printf':
+          this.i++; var args = this.argsPrint();
+          if (this.op('>') || this.op('>>') || this.op('|')) throw new Fallo('en este laboratorio print no puede redirigir con «>» ni «|»; usa la tubería del shell');
+          this.fin(); return { k: u.v, args: args };
+        case 'getline': case 'function': case 'do': case 'break': case 'continue':
+          throw new Fallo('«' + u.v + '» no está disponible en este laboratorio');
+        default: this.fallar();
+      }
+    }
+    s = { k: 'expr', e: this.expr() }; this.fin(); return s;
+  },
+  argsPrint: function () {
+    if (this.op(';') || this.op('}') || this.es('nl') || this.es('eof') || this.op('>') || this.op('>>') || this.op('|')) return [];
+    if (this.op('(')) {
+      var g = this.i; this.i++; var save = this.noGt; this.noGt = false;
+      try {
+        var l = [this.expr()];
+        while (this.op(',')) { this.i++; this.saltaNL(); l.push(this.expr()); }
+        if (this.op(')')) {
+          this.i++; this.noGt = save;
+          if (this.op(';') || this.op('}') || this.es('nl') || this.es('eof') || this.op('>') || this.op('>>') || this.op('|')) return l;
+        }
+      } catch (e) { if (!(e instanceof Fallo)) throw e; }
+      this.noGt = save; this.i = g;
+    }
+    var old = this.noGt; this.noGt = true;
+    var r = [this.expr()];
+    while (this.op(',')) { this.i++; this.saltaNL(); r.push(this.expr()); }
+    this.noGt = old; return r;
+  },
+  lista: function () { var l = [this.expr()]; while (this.op(',')) { this.i++; l.push(this.expr()); } return l; },
+  expr: function () { return this.asigna(); },
+  asigna: function () {
+    var l = this.ternaria(), u = this.tok();
+    if (u.t === 'op' && ['=', '+=', '-=', '*=', '/=', '%=', '^='].indexOf(u.v) >= 0) {
+      if (l.k !== 'var' && l.k !== 'campo' && l.k !== 'idx') this.fallar(u);
+      this.i++; this.saltaNL();
+      return { k: 'asig', op: u.v, l: l, r: this.asigna() };
+    }
+    return l;
+  },
+  ternaria: function () {
+    var c = this.o();
+    if (this.op('?')) { this.i++; this.saltaNL(); var a = this.ternaria(); this.saltaNL(); this.esperar(':'); this.saltaNL(); var b = this.ternaria(); return { k: 'cond', c: c, a: a, b: b }; }
+    return c;
+  },
+  o: function () { var l = this.y(); while (this.op('||')) { this.i++; this.saltaNL(); l = { k: 'o', a: l, b: this.y() }; } return l; },
+  y: function () { var l = this.en(); while (this.op('&&')) { this.i++; this.saltaNL(); l = { k: 'y', a: l, b: this.en() }; } return l; },
+  en: function () {
+    var l = this.coincide();
+    while (this.es('kw', 'in')) { this.i++; if (!this.es('name')) this.fallar(); l = { k: 'in', e: l, a: this.sig().v }; }
+    return l;
+  },
+  coincide: function () {
+    var l = this.compara();
+    while (this.op('~') || this.op('!~')) { var neg = this.sig().v === '!~'; l = { k: 'coincide', neg: neg, a: l, b: this.compara() }; }
+    return l;
+  },
+  compara: function () {
+    var l = this.concat(), u = this.tok();
+    if (u.t === 'op' && ['<', '<=', '==', '!=', '>', '>='].indexOf(u.v) >= 0 && !(this.noGt && u.v === '>')) {
+      this.i++; return { k: 'cmp', op: u.v, a: l, b: this.concat() };
+    }
+    return l;
+  },
+  empiezaOperando: function () {
+    var u = this.tok();
+    if (u.t === 'num' || u.t === 'str' || u.t === 'name' || u.t === 'fn' || u.t === 'ere') return true;
+    if (u.t === 'op' && (u.v === '$' || u.v === '(' || u.v === '!' || u.v === '-' || u.v === '+' || u.v === '++' || u.v === '--')) return u.v === '$' || u.v === '(' || u.v === '++' || u.v === '--' ? true : false;
+    return false;
+  },
+  concat: function () {
+    var l = this.suma();
+    while (this.empiezaOperando()) l = { k: 'cat', a: l, b: this.suma() };
+    return l;
+  },
+  suma: function () {
+    var l = this.mul();
+    while (this.op('+') || this.op('-')) { var o = this.sig().v; l = { k: 'arit', op: o, a: l, b: this.mul() }; }
+    return l;
+  },
+  mul: function () {
+    var l = this.unario();
+    while (this.op('*') || this.op('/') || this.op('%')) { var o = this.sig().v; l = { k: 'arit', op: o, a: l, b: this.unario() }; }
+    return l;
+  },
+  unario: function () {
+    if (this.op('!')) { this.i++; return { k: 'no', a: this.unario() }; }
+    if (this.op('-')) { this.i++; return { k: 'neg', a: this.unario() }; }
+    if (this.op('+')) { this.i++; return { k: 'mas', a: this.unario() }; }
+    return this.potencia();
+  },
+  potencia: function () {
+    var b = this.postfijo();
+    if (this.op('^')) { this.i++; return { k: 'arit', op: '^', a: b, b: this.unario() }; }
+    return b;
+  },
+  postfijo: function () {
+    var e = this.primario();
+    if ((e.k === 'var' || e.k === 'campo' || e.k === 'idx') && (this.op('++') || this.op('--'))) return { k: 'post', op: this.sig().v, l: e };
+    return e;
+  },
+  primario: function () {
+    var u = this.tok();
+    switch (u.t) {
+      case 'num': this.i++; return { k: 'const', v: u.v };
+      case 'str': this.i++; return { k: 'const', v: u.v };
+      case 'ere': this.i++; return { k: 'ere', src: u.v };
+      case 'name':
+        this.i++;
+        if (this.op('[')) { this.i++; var key = this.lista(); this.esperar(']'); return { k: 'idx', a: u.v, key: key }; }
+        return { k: 'var', n: u.v };
+      case 'fn':
+        this.i++; var args = [];
+        if (this.op('(')) {
+          this.i++; var sv = this.noGt; this.noGt = false; this.saltaNL();
+          if (!this.op(')')) args = this.lista();
+          this.esperar(')'); this.noGt = sv;
+        } else if (u.v !== 'length') this.fallar(u);
+        return { k: 'llama', f: u.v, args: args };
+      case 'op':
+        if (u.v === '$') { this.i++; return { k: 'campo', e: this.apretado() }; }
+        if (u.v === '(') {
+          this.i++; var s2 = this.noGt; this.noGt = false; var e = this.expr(); this.esperar(')'); this.noGt = s2;
+          return { k: 'grupo', e: e };
+        }
+        if (u.v === '++' || u.v === '--') {
+          this.i++; var l = this.apretado();
+          if (l.k !== 'var' && l.k !== 'campo' && l.k !== 'idx') this.fallar(u);
+          return { k: 'pre', op: u.v, l: l };
+        }
+        if (u.v === '-') { this.i++; return { k: 'neg', a: this.unario() }; }
+        if (u.v === '!') { this.i++; return { k: 'no', a: this.unario() }; }
+        this.fallar(u);
+        break;
+      default: this.fallar(u);
+    }
+  },
+  apretado: function () {          // el operando de «$»: un número, una variable, ($expr) u otro «$»
+    var u = this.tok();
+    if (u.t === 'op' && u.v === '$') { this.i++; return { k: 'campo', e: this.apretado() }; }
+    if (u.t === 'op' && (u.v === '++' || u.v === '--')) return this.primario();
+    if (u.t === 'op' && u.v === '-') { this.i++; return { k: 'neg', a: this.apretado() }; }
+    if (u.t === 'num' || u.t === 'name' || u.t === 'fn' || (u.t === 'op' && u.v === '(')) return this.primario();
+    this.fallar(u);
+  }
+};
+
+/* ===================== AWK: ejecución ===================== */
+class Siguiente extends Error {}
+class Salir extends Error {}
+
+function awk(opc) {
+  var programa = opc.programa || '', texto = opc.texto || '', fs0 = opc.fs == null || opc.fs === '' ? ' ' : opc.fs;
+  if (fs0 === '\\t') fs0 = '\t';
+  var reglas;
+  try { reglas = new Parser(programa).programa(); }
+  catch (e) { if (e instanceof Fallo) return { salida: '', error: 'awk: ' + e.message }; throw e; }
+  if (!reglas.length) return { salida: '', error: 'awk: el programa está vacío' };
+  var V = { FS: fs0, OFS: ' ', ORS: '\n', NR: 0, FILENAME: opc.archivo || '' }, A = {}, out = [], rec = '', F = null, NF = 0, pasos = 0, cacheRe = {};
+  var SUBSEP = '\x1c';
+
+  function tic() { if (++pasos > 3000000) throw new Fallo('el programa tardó demasiado (¿un bucle que no termina?)'); }
+  function arr(nombre) { if (!A[nombre]) A[nombre] = new Map(); return A[nombre]; }
+  function dividir() {
+    if (F) return;
+    var fs = aStr(V.FS), p;
+    if (fs === ' ') { var t = rec.replace(/^[ \t\n]+|[ \t\n]+$/g, ''); p = t === '' ? [] : t.split(/[ \t\n]+/); }
+    else if (rec === '') p = [];
+    else if (fs.length === 1 && fs !== '\\') p = rec.split(fs);
+    else p = rec.split(regexJS(fs, 'awk'));
+    F = [rec].concat(p); NF = p.length;
+  }
+  function nuevoRegistro(s) { rec = s; F = null; V.NR++; }
+  function ponCampo(i, val) {
+    dividir();
+    if (i === 0) { rec = aStr(val); F = null; return; }
+    while (F.length <= i) F.push('');
+    F[i] = aStr(val); NF = F.length - 1; rec = F.slice(1).join(aStr(V.OFS)); F[0] = rec;
+  }
+  function re(node) { return reDe(node.src); }
+  function reDe(src) { var k = '\u0001' + src; return cacheRe[k] || (cacheRe[k] = regexJS(src, 'awk')); }
+  function subscripto(l) { return l.map(function (e) { return aStr(ev(e)); }).join(SUBSEP); }
+  function leer(l) {
+    if (l.k === 'var') return ev(l);
+    if (l.k === 'campo') return ev(l);
+    return ev(l);
+  }
+  function escribir(l, val) {
+    if (l.k === 'var') { if (l.n === 'NF') { dividir(); var nn = Math.max(0, Math.trunc(aNum(val))); F.length = nn + 1; for (var q = 1; q <= nn; q++) if (F[q] === undefined) F[q] = ''; NF = nn; rec = F.slice(1).join(aStr(V.OFS)); F[0] = rec; } else V[l.n] = val; }
+    else if (l.k === 'campo') { var i = Math.trunc(aNum(ev(l.e))); if (i < 0) throw new Fallo('número de campo negativo: ' + i); ponCampo(i, val); }
+    else if (l.k === 'idx') arr(l.a).set(subscripto(l.key), val);
+  }
+  function llama(nodo) {
+    var a = nodo.args, f = nodo.f, s, x, y;
+    switch (f) {
+      case 'length':
+        if (!a.length) return aStr(rec).length;
+        if (a[0].k === 'var' && A[a[0].n] && !(a[0].n in V)) return A[a[0].n].size;
+        return aStr(ev(a[0])).length;
+      case 'substr':
+        s = aStr(ev(a[0])); x = Math.round(aNum(ev(a[1]))); y = a.length > 2 ? Math.round(aNum(ev(a[2]))) : Infinity;
+        var ini = x, fin = y === Infinity ? Infinity : x + y;
+        ini = Math.max(ini, 1); fin = Math.min(fin, s.length + 1);
+        return fin <= ini ? '' : s.slice(ini - 1, fin - 1);
+      case 'index': return aStr(ev(a[0])).indexOf(aStr(ev(a[1]))) + 1;
+      case 'toupper': return aStr(ev(a[0])).toUpperCase();
+      case 'tolower': return aStr(ev(a[0])).toLowerCase();
+      case 'int': return Math.trunc(aNum(ev(a[0])));
+      case 'sqrt': return Math.sqrt(aNum(ev(a[0])));
+      case 'sin': return Math.sin(aNum(ev(a[0])));
+      case 'cos': return Math.cos(aNum(ev(a[0])));
+      case 'exp': return Math.exp(aNum(ev(a[0])));
+      case 'log': return Math.log(aNum(ev(a[0])));
+      case 'sprintf': return formatear(aStr(ev(a[0])), a.slice(1).map(ev));
+      case 'split':
+        if (a.length < 2 || a[1].k !== 'var') throw new Fallo('split necesita un arreglo como segundo argumento');
+        s = aStr(ev(a[0])); var m = arr(a[1].n); m.clear();
+        var fsx = a.length > 2 ? (a[2].k === 'ere' ? null : aStr(ev(a[2]))) : aStr(V.FS), partes;
+        if (a.length > 2 && a[2].k === 'ere') partes = s === '' ? [] : s.split(re(a[2]));
+        else if (fsx === ' ') { var tt = s.replace(/^[ \t\n]+|[ \t\n]+$/g, ''); partes = tt === '' ? [] : tt.split(/[ \t\n]+/); }
+        else if (s === '') partes = [];
+        else if (fsx.length === 1) partes = s.split(fsx);
+        else partes = s.split(regexJS(fsx, 'awk'));
+        partes.forEach(function (p, i) { m.set(String(i + 1), campo(p)); });
+        return partes.length;
+      case 'match':
+        s = aStr(ev(a[0])); var rx = a[1].k === 'ere' ? re(a[1]) : reDe(aStr(ev(a[1]))); var mt = rx.exec(s);
+        V.RSTART = mt ? mt.index + 1 : 0; V.RLENGTH = mt ? mt[0].length : -1; return V.RSTART;
+      case 'sub': case 'gsub':
+        if (a.length < 2) throw new Fallo(f + ' necesita al menos dos argumentos');
+        var rx2 = a[0].k === 'ere' ? re(a[0]) : reDe(aStr(ev(a[0])));
+        var g = new RegExp(rx2.source, f === 'gsub' ? 'g' : ''), repl = aStr(ev(a[1]));
+        var dest = a.length > 2 ? a[2] : { k: 'campo', e: { k: 'const', v: 0 } };
+        if (dest.k !== 'var' && dest.k !== 'campo' && dest.k !== 'idx') throw new Fallo(f + ': el tercer argumento debe ser una variable o un campo');
+        var orig = aStr(ev(dest)), cuenta = 0;
+        var nuevo = orig.replace(g, function (mm) {
+          cuenta++; var o = '';
+          for (var i = 0; i < repl.length; i++) {
+            if (repl[i] === '\\' && repl[i + 1] === '&') { o += '&'; i++; }
+            else if (repl[i] === '\\' && repl[i + 1] === '\\') { o += '\\'; i++; }
+            else if (repl[i] === '&') o += mm; else o += repl[i];
+          }
+          return o;
+        });
+        if (cuenta) escribir(dest, nuevo);
+        return cuenta;
+      default: throw new Fallo('función desconocida: ' + f);
+    }
+  }
+  function ev(n) {
+    tic();
+    switch (n.k) {
+      case 'const': return n.v;
+      case 'grupo': return ev(n.e);
+      case 'var':
+        if (n.n === 'NF') { dividir(); return NF; }
+        return V[n.n] === undefined ? UN : V[n.n];
+      case 'campo':
+        var i = Math.trunc(aNum(ev(n.e)));
+        if (i < 0) throw new Fallo('número de campo negativo: ' + i);
+        if (i === 0) return campo(rec);
+        dividir(); return i > NF ? UN : campo(F[i]);
+      case 'idx':
+        var m = arr(n.a), k = subscripto(n.key);
+        if (!m.has(k)) m.set(k, UN);
+        return m.get(k);
+      case 'asig':
+        var r = ev(n.r), val;
+        if (n.op === '=') val = r;
+        else {
+          var c = aNum(ev(n.l)), d = aNum(r);
+          if ((n.op === '/=' || n.op === '%=') && d === 0) throw new Fallo('división por cero');
+          val = n.op === '+=' ? c + d : n.op === '-=' ? c - d : n.op === '*=' ? c * d : n.op === '/=' ? c / d : n.op === '%=' ? c % d : Math.pow(c, d);
+        }
+        escribir(n.l, val); return val;
+      case 'cond': return aBool(ev(n.c)) ? ev(n.a) : ev(n.b);
+      case 'o': return aBool(ev(n.a)) || aBool(ev(n.b)) ? 1 : 0;
+      case 'y': return aBool(ev(n.a)) && aBool(ev(n.b)) ? 1 : 0;
+      case 'no': return aBool(ev(n.a)) ? 0 : 1;
+      case 'neg': return -aNum(ev(n.a));
+      case 'mas': return aNum(ev(n.a));
+      case 'arit':
+        var x = aNum(ev(n.a)), y = aNum(ev(n.b));
+        switch (n.op) {
+          case '+': return x + y; case '-': return x - y; case '*': return x * y;
+          case '/': if (y === 0) throw new Fallo('división por cero'); return x / y;
+          case '%': if (y === 0) throw new Fallo('división por cero en %'); return x % y;
+          default: return Math.pow(x, y);
+        }
+      case 'cat': return aStr(ev(n.a)) + aStr(ev(n.b));
+      case 'cmp':
+        var cc = comparar(ev(n.a), ev(n.b));
+        return (n.op === '<' ? cc < 0 : n.op === '<=' ? cc <= 0 : n.op === '==' ? cc === 0 : n.op === '!=' ? cc !== 0 : n.op === '>' ? cc > 0 : cc >= 0) ? 1 : 0;
+      case 'coincide':
+        var s = aStr(ev(n.a)), rx = n.b.k === 'ere' ? re(n.b) : reDe(aStr(ev(n.b)));
+        return rx.test(s) !== n.neg ? 1 : 0;
+      case 'ere': return re(n).test(rec) ? 1 : 0;
+      case 'in': return arr(n.a).has(aStr(ev(n.e))) ? 1 : 0;
+      case 'pre': case 'post':
+        var antes = aNum(ev(n.l)), des = n.op === '++' ? antes + 1 : antes - 1;
+        escribir(n.l, des); return n.k === 'pre' ? des : antes;
+      case 'llama': return llama(n);
+      default: throw new Fallo('expresión no soportada');
+    }
+  }
+  function exec(n) {
+    tic();
+    switch (n.k) {
+      case 'bloque': for (var i = 0; i < n.s.length; i++) exec(n.s[i]); return;
+      case 'vacio': return;
+      case 'expr': ev(n.e); return;
+      case 'if': if (aBool(ev(n.c))) exec(n.th); else if (n.el) exec(n.el); return;
+      case 'while': while (aBool(ev(n.c))) exec(n.cuerpo); return;
+      case 'for':
+        if (n.ini) ev(n.ini);
+        while (!n.cond || aBool(ev(n.cond))) { exec(n.cuerpo); if (n.inc) ev(n.inc); }
+        return;
+      case 'forin':
+        Array.from(arr(n.a).keys()).forEach(function (k) { if (arr(n.a).has(k)) { V[n.v] = k; exec(n.cuerpo); } });
+        return;
+      case 'next': throw new Siguiente();
+      case 'exit': if (n.e) V.__codigo = aNum(ev(n.e)); throw new Salir();
+      case 'delete': if (n.key) arr(n.a).delete(subscripto(n.key)); else arr(n.a).clear(); return;
+      case 'print':
+        out.push((n.args.length ? n.args.map(function (e) { return aStr(ev(e)); }).join(aStr(V.OFS)) : rec) + aStr(V.ORS)); return;
+      case 'printf':
+        if (!n.args.length) throw new Fallo('printf necesita un formato');
+        out.push(formatear(aStr(ev(n.args[0])), n.args.slice(1).map(ev))); return;
+      default: throw new Fallo('sentencia no soportada');
+    }
+  }
+  try {
+    var salio = false;
+    try { reglas.forEach(function (r) { if (r.k === 'begin') exec(r.cuerpo); }); }
+    catch (e) { if (e instanceof Salir) salio = 'begin'; else throw e; }
+    var principales = reglas.filter(function (r) { return r.k === 'main'; }), finales = reglas.filter(function (r) { return r.k === 'end'; });
+    if (salio !== 'begin' && (principales.length || finales.length)) {
+      var lineas = texto === '' ? [] : texto.split('\n');
+      if (lineas.length && lineas[lineas.length - 1] === '') lineas.pop();
+      try {
+        for (var li = 0; li < lineas.length; li++) {
+          nuevoRegistro(lineas[li]);
+          try {
+            principales.forEach(function (r) {
+              var ok;
+              if (!r.pat) ok = true;
+              else if (!r.pat2) ok = aBool(ev(r.pat));
+              else {
+                if (!r.activo) { if (aBool(ev(r.pat))) { ok = true; r.activo = !aBool(ev(r.pat2)); } else ok = false; }
+                else { ok = true; if (aBool(ev(r.pat2))) r.activo = false; }
+              }
+              if (ok) { if (r.cuerpo) exec(r.cuerpo); else out.push(rec + aStr(V.ORS)); }
+            });
+          } catch (e) { if (!(e instanceof Siguiente)) throw e; }
+        }
+      } catch (e) { if (e instanceof Salir) salio = 'main'; else throw e; }
+      try { finales.forEach(function (r) { exec(r.cuerpo); }); }
+      catch (e) { if (!(e instanceof Salir)) throw e; }
+    }
+    return { salida: out.join(''), error: '' };
+  } catch (e) {
+    if (e instanceof Fallo) return { salida: out.join(''), error: 'awk: ' + e.message };
+    throw e;
+  }
+}
+
+/* ===================== SED ===================== */
+function seda(opc) {
+  var script = opc.script || '', E = !!opc.E, modoN = !!opc.n, texto = opc.texto || '';
+  var cmds = [], i = 0, n = script.length;
+  function espacios() { while (i < n && (script[i] === ' ' || script[i] === '\t')) i++; }
+  function leerHasta(d, esRegex) {
+    var s = '';
+    while (i < n && script[i] !== d) {
+      if (script[i] === '\\' && i + 1 < n) {
+        if (script[i + 1] === d) { s += (d === '/' || !/[.*+?|(){}\[\]^$]/.test(d)) ? d : '\\' + d; i += 2; continue; }
+        if (script[i + 1] === '\n') { s += '\n'; i += 2; continue; }
+        s += script[i] + script[i + 1]; i += 2; continue;
+      }
+      if (esRegex && script[i] === '[') {
+        var j = i + 1; if (script[j] === '^') j++; if (script[j] === ']') j++;
+        while (j < n && script[j] !== ']') { if (script[j] === '[' && script[j + 1] === ':') { var q = script.indexOf(':]', j + 2); j = q < 0 ? j + 1 : q + 2; } else j++; }
+        if (j < n) { s += script.slice(i, j + 1); i = j + 1; continue; }
+      }
+      s += script[i]; i++;
+    }
+    if (i >= n) throw new Fallo('falta cerrar con «' + d + '» (expresión sin terminar)');
+    i++; return s;
+  }
+  function direccion() {
+    espacios();
+    if (i >= n) return null;
+    var c = script[i];
+    if (/[0-9]/.test(c)) { var m = /^\d+/.exec(script.slice(i))[0]; i += m.length; return { t: 'n', v: parseInt(m, 10) }; }
+    if (c === '$') { i++; return { t: 'fin' }; }
+    if (c === '/') { i++; var r = leerHasta('/', true); return { t: 're', re: regexJS(r, E ? 'ere' : 'bre') }; }
+    return null;
+  }
+  function parteRepl(r) {
+    var p = [], lit = '';
+    for (var k = 0; k < r.length; k++) {
+      var c = r[k];
+      if (c === '\\' && k + 1 < r.length) {
+        var d = r[++k];
+        if (/[0-9]/.test(d)) { if (lit) { p.push(lit); lit = ''; } p.push(parseInt(d, 10)); }
+        else if (d === 'n') lit += '\n'; else if (d === 't') lit += '\t'; else lit += d;
+      } else if (c === '&') { if (lit) { p.push(lit); lit = ''; } p.push(0); }
+      else lit += c;
+    }
+    if (lit) p.push(lit); return p;
+  }
+  while (i < n) {
+    while (i < n && /[\s;]/.test(script[i])) i++;
+    if (i >= n) break;
+    var cmd = { a1: null, a2: null, neg: false, activo: false };
+    cmd.a1 = direccion();
+    if (cmd.a1) {
+      espacios();
+      if (script[i] === ',') { i++; cmd.a2 = direccion(); if (!cmd.a2) throw new Fallo('falta la segunda dirección después de la coma'); }
+    }
+    espacios();
+    while (script[i] === '!') { cmd.neg = !cmd.neg; i++; espacios(); }
+    var c = script[i];
+    if (c === undefined) throw new Fallo('falta un comando después de la dirección');
+    i++;
+    if (c === 's') {
+      var d = script[i]; if (d === undefined || d === '\n' || d === '\\') throw new Fallo('el comando s necesita un delimitador, por ejemplo s/viejo/nuevo/');
+      i++;
+      var rx = leerHasta(d, true), rp = leerHasta(d, false);
+      cmd.t = 's'; cmd.g = false; cmd.p = false; cmd.nth = 1;
+      while (i < n && /[gp0-9IiMmeEw]/.test(script[i])) {
+        var f = script[i];
+        if (f === 'g') cmd.g = true; else if (f === 'p') cmd.p = true;
+        else if (/[0-9]/.test(f)) { var dd = /^\d+/.exec(script.slice(i))[0]; cmd.nth = parseInt(dd, 10); i += dd.length - 1; }
+        else throw new Fallo('la opción «' + f + '» de s no está disponible en este laboratorio (y no existe igual en macOS)');
+        i++;
+      }
+      cmd.reTxt = rx; cmd.rp = parteRepl(rp);
+      cmd.re = regexJS(rx, E ? 'ere' : 'bre', 'g');
+      var maxg = 0; cmd.rp.forEach(function (x) { if (typeof x === 'number' && x > maxg) maxg = x; });
+      var ngrupos = new RegExp(cmd.re.source + '|').exec('').length - 1;
+      if (maxg > ngrupos) throw new Fallo('la sustitución usa \\' + maxg + ' pero la expresión solo tiene ' + ngrupos + ' grupo' + (ngrupos === 1 ? '' : 's'));
+    } else if (c === 'd' || c === 'p' || c === 'q' || c === '=') { cmd.t = c; }
+    else if (c === 'y') {
+      var dy = script[i]; i++; var o1 = leerHasta(dy, false), o2 = leerHasta(dy, false);
+      if (o1.length !== o2.length) throw new Fallo('y necesita dos listas del mismo largo');
+      cmd.t = 'y'; cmd.de = o1; cmd.a = o2;
+    } else throw new Fallo('el comando «' + c + '» no está disponible en este laboratorio (aquí: s, d, p, q, = e y)');
+    espacios();
+    if (i < n && script[i] !== ';' && script[i] !== '\n' && script[i] !== '}') throw new Fallo('sobran caracteres después del comando: «' + script.slice(i, i + 6) + '»');
+    cmds.push(cmd);
+  }
+  if (!cmds.length) throw new Fallo('el script de sed está vacío');
+  var lineas = texto === '' ? [] : texto.split('\n');
+  if (lineas.length && lineas[lineas.length - 1] === '') lineas.pop();
+  var out = [];
+  function coincide(a, ln, ultima, lt) { return a.t === 'n' ? ln === a.v : a.t === 'fin' ? ultima : a.re.test(lt); }
+  for (var li = 0; li < lineas.length; li++) {
+    var pat = lineas[li], ln = li + 1, ultima = li === lineas.length - 1, borrado = false, sale = false;
+    for (var ci = 0; ci < cmds.length && !borrado; ci++) {
+      var cm = cmds[ci], aplica;
+      if (!cm.a1) aplica = true;
+      else if (!cm.a2) aplica = coincide(cm.a1, ln, ultima, pat);
+      else if (!cm.activo) {
+        if (coincide(cm.a1, ln, ultima, pat)) { aplica = true; cm.activo = !(cm.a2.t === 'n' && cm.a2.v <= ln); }
+        else aplica = false;
+      } else { aplica = true; if (cm.a2.t === 'n' ? ln >= cm.a2.v : coincide(cm.a2, ln, ultima, pat)) cm.activo = false; }
+      if (cm.neg) aplica = !aplica;
+      if (!aplica) continue;
+      if (cm.t === 'd') borrado = true;
+      else if (cm.t === 'p') out.push(pat + '\n');
+      else if (cm.t === '=') out.push(ln + '\n');
+      else if (cm.t === 'q') sale = true;
+      else if (cm.t === 'y') pat = pat.split('').map(function (ch) { var k = cm.de.indexOf(ch); return k >= 0 ? cm.a[k] : ch; }).join('');
+      else if (cm.t === 's') {
+        var cuenta = 0, cambio = false, re2 = new RegExp(cm.re.source, 'g');
+        var nuevo = pat.replace(re2, function () {
+          var args = Array.prototype.slice.call(arguments), mm = args[0], grupos = args.slice(0, args.length - 2);
+          cuenta++;
+          if (cuenta < cm.nth || (!cm.g && cuenta > cm.nth)) return mm;
+          cambio = true;
+          return cm.rp.map(function (x) { return typeof x === 'number' ? (grupos[x] === undefined ? '' : grupos[x]) : x; }).join('');
+        });
+        if (cambio) { pat = nuevo; if (cm.p) out.push(pat + '\n'); }
+      }
+    }
+    if (!borrado && !modoN) out.push(pat + '\n');
+    if (sale) break;
+  }
+  return { salida: out.join(''), error: '' };
+}
+function sed(opc) {
+  try { return seda(opc); }
+  catch (e) { if (e instanceof Fallo) return { salida: '', error: 'sed: ' + e.message }; throw e; }
+}
+
+/* ===================== sort y head al final de la tubería ===================== */
+function ordenar(texto, o) {
+  var l = texto === '' ? [] : texto.split('\n'); if (l.length && l[l.length - 1] === '') l.pop();
+  function clave(s) {
+    if (o.k) { var p = s.replace(/^\s+/, '').split(/\s+/); s = p.slice(o.k - 1).join(' '); }
+    return o.n ? prefijoNum(s) : s;
+  }
+  var idx = l.map(function (s, i) { return { s: s, c: clave(s), i: i }; });
+  idx.sort(function (a, b) {
+    var r = a.c < b.c ? -1 : a.c > b.c ? 1 : 0;
+    if (r === 0) r = a.s < b.s ? -1 : a.s > b.s ? 1 : 0;
+    return o.r ? -r : r;
+  });
+  return idx.map(function (x) { return x.s + '\n'; }).join('');
+}
+function primeras(texto, k) {
+  var l = texto === '' ? [] : texto.split('\n'); if (l.length && l[l.length - 1] === '') l.pop();
+  return l.slice(0, k).map(function (s) { return s + '\n'; }).join('');
+}
+
+return {awk: awk, sed: sed, ordenar: ordenar, primeras: primeras};
+})();
+const raiz=document.querySelector('[id="07-lab-2"]');
+const $=s=>raiz.querySelector(s);
+/* ---- Cargador común del curso «Línea de comandos» (copiar tal cual; aquí solo hace falta la carpeta) ---- */
+function cargarScript(src){
+  return new Promise((ok,mal)=>{
+    const s=document.createElement('script');s.src=src;
+    s.onload=()=>ok();
+    s.onerror=()=>mal(new Error('No se pudo cargar '+src));
+    document.head.appendChild(s);
+  });
+}
+function oficinaLista(){
+  if(window.cliOficina)return Promise.resolve(window.cliOficina);
+  if(!window.cliOficinaCarga)window.cliOficinaCarga=cargarScript('assets/oficina.js').then(()=>window.cliOficina)
+    .catch(e=>{window.cliOficinaCarga=null;throw e;});
+  return window.cliOficinaCarga;
+}
+/* ---- fin del cargador ---- */
+const ARCH=[
+  {ruta:'ventas/ventas-2026-11.csv',base:'ventas-2026-11.csv'},
+  {ruta:'ventas/ventas-2026-10.csv',base:'ventas-2026-10.csv'},
+  {ruta:'ventas/ventas-2026-09.csv',base:'ventas-2026-09.csv',txt:' (finales de línea de Windows)'},
+  {ruta:'servidor.log',base:'servidor.log'},
+  {ruta:'pedidos.json',base:'pedidos.json'}
+];
+const V11=0,V10=1,V09=2,LOG=3;
+const EJ=[
+  {nom:'awk: el total de noviembre',h:'awk',f:V11,fs:',',prog:'NR>1 {s += $3} END {print s}',post:'',
+   nota:'Suma la columna 3 y salta la cabecera: 12212.3 USD, el total de noviembre (awk no escribe el cero final).'},
+  {nom:'awk: la suma por vendedor',h:'awk',f:V11,fs:',',prog:'NR>1 {t[$2] += $3} END {for (v in t) print v, t[v]}',post:'sort -nr -k3',
+   nota:'Los mismos cuatro totales que sumó PowerShell en el capítulo 6. El orden de for (v in t) lo decide cada awk; con sort el reporte queda estable.'},
+  {nom:'awk: ventas de más de 900',h:'awk',f:V11,fs:',',prog:'NR>1 && $3 > 900 {print $1, $2, $3}',post:'',
+   nota:'Un patrón con dos condiciones y una acción. NR>1 salta la cabecera: sin él, «monto» (texto) también se compara como «mayor» que 900. Sale una sola venta.'},
+  {nom:'awk: la venta mayor',h:'awk',f:V11,fs:',',prog:'NR>1 && $3 > m {m = $3; q = $2} END {print q, m}',post:'',
+   nota:'Variables que se acuerdan de lo anterior: m guarda el monto mayor visto hasta ahora y q, quién lo vendió. Sin declararlas.'},
+  {nom:'awk: ventas por cliente (la coma)',h:'awk',f:V11,fs:',',prog:'NR>1 {n[$4]++} END {for (c in n) print n[c], c}',post:'sort -nr',
+   nota:'Mira «"Hotel Mirador»: awk -F, también parte por todas las comas, y la columna 4 de esas filas es solo la mitad del nombre.'},
+  {nom:'awk: el reporte con printf',h:'awk',f:V11,fs:',',prog:'NR>1 {t[$2] += $3} END {for (v in t) printf "%9.2f  %s\\n", t[v], v}',post:'sort -nr',
+   nota:'printf da formato: %9.2f es un número con dos decimales en nueve posiciones. Es la línea del reporte del mes.'},
+  {nom:'awk: cuántas peticiones dieron 404',h:'awk',f:LOG,fs:'',prog:'$9 == 404 {n++} END {print n}',post:'',
+   nota:'Sin -F, awk separa por espacios. El campo 9 es el código de respuesta: 54, igual que grep \' 404 \' | wc -l.'},
+  {nom:'awk: los 404 por ruta',h:'awk',f:LOG,fs:'',prog:'$9 == 404 {n[$7]++} END {for (r in n) print n[r], r}',post:'sort -nr',
+   nota:'Un patrón y un arreglo: cuántas veces falló cada ruta. La primera es /promo-navidad, con 16.'},
+  {nom:'awk: las tres direcciones que más piden',h:'awk',f:LOG,fs:'',prog:'{n[$1]++} END {for (i in n) print n[i], i}',post:'sort -nr | head -3',
+   nota:'Sin patrón, la acción corre en cada línea. 198.51.100.19 pidió 41 veces.'},
+  {nom:'awk: cantidades de septiembre (con ␍)',h:'awk',f:V09,fs:',',prog:'NR>1 {n[$6]++} END {for (k in n) print k "|", n[k]}',post:'sort',
+   nota:'El campo 6 de cada línea de septiembre termina en ␍, que awk de Linux y macOS deja dentro del campo. (Git Bash descuenta el ␍ por su cuenta y no lo ves.)'},
+  {nom:'awk: lo mismo, quitando el ␍',h:'awk',f:V09,fs:',',prog:'NR>1 {sub(/\\r$/, ""); n[$6]++} END {for (k in n) print k "|", n[k]}',post:'sort',
+   nota:'sub(/\\r$/, "") borra el ␍ del final de la línea antes de cortarla: es la receta que usa el reporte del mes.'},
+  {nom:'sed: SKU- por ART-',h:'sed',f:V11,fs:'',prog:'s/SKU-/ART-/',post:'head -5',
+   nota:'La sustitución más simple: en cada línea cambia la primera aparición.'},
+  {nom:'sed: todas las comas por punto y coma',h:'sed',f:V11,fs:'',prog:'s/,/;/g',post:'head -5',
+   nota:'La letra g (global) cambia todas las comas, también la de «Hotel Mirador, S.A.»: sed no sabe de comillas.'},
+  {nom:'sed: la fecha al revés, con grupos',h:'sed',f:V11,fs:'',E:true,prog:'s/^([0-9]{4})-([0-9]{2})-([0-9]{2})/\\3\\/\\2\\/\\1/',post:'head -5',
+   nota:'Con -E los paréntesis son grupos y \\1, \\2 y \\3 los recuperan: de 2026-11-02 a 02/11/2026.'},
+  {nom:'sed: las líneas 2 a 5',h:'sed',f:V11,fs:'',n:true,prog:'2,5p',post:'',
+   nota:'-n apaga la impresión automática y p imprime solo lo que la dirección elige.'},
+  {nom:'sed: solo las líneas con Hotel',h:'sed',f:V11,fs:'',n:true,prog:'/Hotel/p',post:'head -5',
+   nota:'Una dirección con patrón: las líneas que contienen «Hotel». Son 13 ventas.'},
+  {nom:'sed: borrar la cabecera',h:'sed',f:V11,fs:'',prog:'1d',post:'head -5',
+   nota:'d borra la línea elegida: aquí la 1. El resto pasa sin cambios.'},
+  {nom:'sed: quitar el ␍ de septiembre',h:'sed',f:V09,fs:'',prog:'s/\\r$//',post:'head -5',
+   nota:'Quita el ␍ del final de cada línea. Con GNU sed funciona; el sed de macOS no entiende \\r y ahí se usa tr -d \'\\r\'.'},
+  {nom:'sed: los 404 del registro',h:'sed',f:LOG,fs:'',n:true,prog:'/ 404 /p',post:'head -5',
+   nota:'Como grep: solo las líneas que contienen « 404 ».'}
+];
+let datos=null;
+const sel={ej:$('#c7l2-ej'),arch:$('#c7l2-arch'),herr:$('#c7l2-herr'),fs:$('#c7l2-fs'),n:$('#c7l2-n'),E:$('#c7l2-E'),post:$('#c7l2-post'),prog:$('#c7l2-prog')};
+EJ.forEach((e,i)=>{const o=document.createElement('option');o.value=i;o.textContent=e.nom;sel.ej.appendChild(o);});
+ARCH.forEach((a,i)=>{const o=document.createElement('option');o.value=i;o.textContent=a.ruta+(a.txt||'');sel.arch.appendChild(o);});
+function lineasDe(t){if(t==='')return [];const a=t.split('\n');if(a[a.length-1]==='')a.pop();return a;}
+function vis(el,t){t.split('\r').forEach((parte,i)=>{if(i>0){const s=document.createElement('span');s.className='cr';s.textContent='␍';el.appendChild(s);}el.appendChild(document.createTextNode(parte));});}
+function listar(pre,texto,max,numeros){
+  pre.textContent='';pre.classList.remove('err');
+  const ls=lineasDe(texto);
+  if(!ls.length){pre.textContent='(sin salida)';return ls.length;}
+  ls.slice(0,max).forEach((l,i)=>{
+    if(numeros){const n=document.createElement('span');n.className='num';n.textContent=String(i+1).padStart(3,' ')+'  ';pre.appendChild(n);}
+    vis(pre,l);pre.appendChild(document.createTextNode('\n'));
+  });
+  if(ls.length>max){const m=document.createElement('span');m.className='mas';m.textContent='… y '+(ls.length-max)+' líneas más';pre.appendChild(m);}
+  return ls.length;
+}
+function contenido(i){const b=ARCH[i].base;const e=datos.entradas.find(x=>x.ruta===b);return e&&e.contenido!=null?e.contenido:'';}
+function comillas(s){return "'"+s.replace(/'/g,"'\\''")+"'";}
+function post(texto,orden){
+  if(!orden)return texto;
+  orden.split(' | ').forEach(p=>{
+    const m=p.split(' ');
+    if(m[0]==='sort'){
+      const o={n:false,r:false,k:0};
+      for(let i=1;i<m.length;i++){
+        if(/^-[nr]+$/.test(m[i])){if(m[i].indexOf('n')>=0)o.n=true;if(m[i].indexOf('r')>=0)o.r=true;}
+        else if(/^-k\d+$/.test(m[i]))o.k=parseInt(m[i].slice(2),10);
+      }
+      texto=Interp.ordenar(texto,o);
+    }else if(m[0]==='head'){texto=Interp.primeras(texto,Math.abs(parseInt(m[1],10)));}
+  });
+  return texto;
+}
+function ejecutar(){
+  if(!datos)return;
+  const herr=sel.herr.value,fi=+sel.arch.value,texto=contenido(fi),prog=sel.prog.value;
+  // pantalla según herramienta
+  $('#c7l2-lfs').style.display=herr==='awk'?'':'none';
+  $('#c7l2-ln').style.display=herr==='sed'?'':'none';
+  $('#c7l2-le').style.display=herr==='sed'?'':'none';
+  // comando equivalente
+  const t=$('#c7l2-term');t.textContent='';
+  const p=document.createElement('span');p.className='p';p.textContent='usuario@oficina-pc:~/oficina$ ';t.appendChild(p);
+  let cmd=herr==='awk'?'awk'+(sel.fs.value?' -F'+(/^[A-Za-z0-9,;:]$/.test(sel.fs.value)?sel.fs.value:comillas(sel.fs.value)):''):'sed'+(sel.n.checked?' -n':'')+(sel.E.checked?' -E':'');
+  cmd+=' '+comillas(prog)+' '+ARCH[fi].ruta+(sel.post.value?' | '+sel.post.value.split(' | ').join(' | '):'');
+  const e=document.createElement('span');e.className='e';e.textContent=cmd;t.appendChild(e);
+  // entrada
+  const nin=listar($('#c7l2-ent'),texto,10,true);
+  let r;
+  try{
+    r=herr==='awk'?Interp.awk({programa:prog,fs:sel.fs.value,texto:texto,archivo:ARCH[fi].ruta}):Interp.sed({n:sel.n.checked,E:sel.E.checked,script:prog,texto:texto});
+  }catch(er){r={salida:'',error:'Error interno del laboratorio: '+er.message};}
+  const sal=$('#c7l2-sal');
+  const out=$('#c7l2-out');out.textContent='';const sp=document.createElement('span');
+  if(r.error){
+    sal.textContent=r.error;sal.classList.add('err');
+    sp.textContent=r.error+'. Corrige el programa y la salida se actualiza sola.';
+  }else{
+    const fin=post(r.salida,sel.post.value);
+    const nout=listar(sal,fin,60,false);
+    const ej=EJ[+sel.ej.value];
+    let m=nin+' líneas de entrada'+(nin>10?' (se muestran 10)':'')+', '+nout+(nout===1?' línea de salida.':' líneas de salida.');
+    if(herr==='awk'&&/for\s*\(\s*\w+\s+in\s/.test(prog)&&!/sort/.test(sel.post.value))m+=' El orden de for (… in …) lo decide cada awk (aquí, el de aparición); añade sort para fijarlo.';
+    if(fin.indexOf('\r')>=0)m+=' Los ␍ que ves son los finales de línea de Windows de septiembre.';
+    if(ej&&ej.prog===prog&&ej.f===fi&&ej.h===herr&&ej.nota)m+=' '+ej.nota;
+    sp.textContent=m;
+  }
+  out.appendChild(sp);
+}
+function cargaEjemplo(i){
+  const e=EJ[i];
+  sel.herr.value=e.h;sel.arch.value=e.f;sel.fs.value=e.fs||'';sel.n.checked=!!e.n;sel.E.checked=!!e.E;sel.post.value=e.post||'';sel.prog.value=e.prog;
+  ejecutar();
+}
+sel.ej.addEventListener('change',()=>cargaEjemplo(+sel.ej.value));
+[sel.arch,sel.herr,sel.n,sel.E,sel.post].forEach(c=>c.addEventListener('change',ejecutar));
+[sel.fs,sel.prog].forEach(c=>c.addEventListener('input',ejecutar));
+oficinaLista().then(d=>{datos=d;cargaEjemplo(0);}).catch(e=>{
+  const out=$('#c7l2-out');out.textContent='';const sp=document.createElement('span');
+  sp.textContent='No se pudo cargar la carpeta de práctica ('+e.message+'). Revisa tu conexión y vuelve a intentar.';out.appendChild(sp);
+});
+})();
+</script>
+</body>
+</html>

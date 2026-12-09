@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entorno y programas · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="entorno-y-programas">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 14</span><h1>El entorno, el PATH e instalar programas</h1><p class="lede">Escribes `git` o `python` y el sistema responde, aunque nadie le dijo dónde viven esos programas. Este capítulo abre ese misterio: la lista de carpetas (el PATH) que el shell recorre en orden, las variables de entorno que cada programa recibe de quien lo lanzó, qué hereda un proceso hijo y qué no, los perfiles donde guardas lo que quieres en cada sesión y los gestores de paquetes con los que se instalan programas sin descargar nada a ciegas. En el laboratorio de la búsqueda ves al shell recorrer las carpetas una por una y descubres qué pasa cuando alguien pone un programa falso al principio de la lista; en el de la herencia ves por qué una variable llega al hijo o se queda en el padre.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Variables de entorno: <code>env</code>, <code>echo $HOME</code> y <code>$env:USERPROFILE</code></h2><div class="prose"><p>Cuando abres una terminal y escribes un comando, el programa que arranca recibe, además de sus argumentos, una lista de datos sobre el lugar donde vive: quién eres, cuál es tu carpeta personal, en qué idioma hablarte, dónde buscar otros programas. Esa lista se llama <b>entorno</b> (<i>environment</i>), y cada dato es una <b>variable de entorno</b> (<i>environment variable</i>): un nombre y un valor, como <code>HOME=/home/usuario</code>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el primer día en un trabajo nuevo. Tu jefe no te explica cada detalle de la oficina cada vez que le pides algo: te entrega una hoja con lo básico (tu escritorio, el idioma de los informes, en qué armarios están las herramientas) y tú la consultas cuando la necesitas. Esa hoja es el entorno. Y es una <b>copia</b>: si tú tachas algo en tu hoja, la hoja de tu jefe no cambia.</p></div><div class="prose"><p>Las variables que más vas a ver, con su nombre en cada familia de sistemas (<b>zsh</b>, <i>Z shell</i>, es el intérprete que macOS trae por omisión; Bash es el habitual en Linux):</p><div class="tbl"><table><thead><tr><th>Para qué sirve</th><th>Bash y zsh (macOS y Linux)</th><th>PowerShell (Windows)</th></tr></thead><tbody><tr><td>Tu carpeta personal</td><td><code>$HOME</code></td><td><code>$env:USERPROFILE</code> (y también <code>$HOME</code>)</td></tr><tr><td>Tu usuario</td><td><code>$USER</code></td><td><code>$env:USERNAME</code></td></tr><tr><td>Dónde buscar los programas</td><td><code>$PATH</code></td><td><code>$env:Path</code></td></tr><tr><td>El idioma y la configuración regional</td><td><code>$LANG</code></td><td>(la da Windows, no una variable)</td></tr><tr><td>La carpeta de archivos temporales</td><td><code>$TMPDIR</code> o <code>/tmp</code></td><td><code>$env:TEMP</code></td></tr><tr><td>El editor que usarán otros programas</td><td><code>$EDITOR</code></td><td><code>$env:EDITOR</code> si la defines</td></tr></tbody></table></div><p>Para verlas todas y para leer una sola:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-ChildItem Env:</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:USERPROFILE</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:USERNAME</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>env</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo $HOME</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>printenv USER</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>Get-ChildItem Env:</code> trata el entorno como si fuera una carpeta, la unidad <code>Env:</code>, y por eso se recorre con los mismos comandos que una carpeta (y se filtra con <code>Where-Object</code>, como en el <a href="06-powershell-y-los-objetos.html">capítulo 6</a>). En macOS y Linux <code>env</code> imprime una línea <code>NOMBRE=valor</code> por variable; si son muchas, <code>env | sort</code> las ordena y <code>printenv HOME</code> imprime solo el valor de una. En el viejo <code>cmd</code> se escribe <code>set</code> para verlas y <code>echo %USERPROFILE%</code> para leer una.</p><p>Dos detalles que sorprenden. El primero: <b>quien reemplaza <code>$HOME</code> por <code>/home/usuario</code> es el shell, no <code>echo</code></b>. El shell lee tu línea, cambia <code>$HOME</code> por su valor y solo entonces lanza <code>echo</code> con el texto ya resuelto; si pones comillas simples, <code>echo '$HOME'</code>, el shell no toca nada y se imprime la palabra <code>$HOME</code> tal cual. El <a href="13-scripts-de-bash.html">capítulo 13</a> detalla el orden completo de estas sustituciones. El segundo: en Linux y macOS los nombres distinguen mayúsculas (<code>$home</code> no es <code>$HOME</code>), y en Windows no (<code>$env:path</code> y <code>$env:Path</code> son lo mismo).</p></div><figure class="fig fig-esquema" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:700px" role="img" aria-label="El entorno viaja con cada proceso. A la izquierda, el shell, proceso padre, con sus variables de entorno: HOME igual a /home/usuario, USER igual a usuario, PATH con una lista de carpetas y LANG igual a es_EC.UTF-8. Al lanzar un programa, el sistema le entrega una copia de esa lista: el proceso hijo. El hijo puede leer y cambiar su copia, pero lo que cambie no regresa al shell. Abajo, dos formas de leer una variable: echo $HOME en Bash y $env:USERPROFILE en PowerShell." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f101-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f101-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f101-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f101-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">EL ENTORNO VIAJA CON CADA PROCESO: UNA COPIA, NO UN ENLACE</text>
+<rect x="20" y="44" width="300" height="190" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="170.0" y="63" class="t t-s t-b" text-anchor="middle">Shell (proceso padre)</text>
+<text x="36" y="96" class="t t-s t-b t-mono" text-anchor="start">HOME</text>
+<text x="100" y="96" class="t t-s t-mono" text-anchor="start">= /home/usuario</text>
+<text x="36" y="122" class="t t-s t-b t-mono" text-anchor="start">USER</text>
+<text x="100" y="122" class="t t-s t-mono" text-anchor="start">= usuario</text>
+<text x="36" y="148" class="t t-s t-b t-mono" text-anchor="start">PATH</text>
+<text x="100" y="148" class="t t-s t-mono" text-anchor="start">= /home/usuario/.local/bin:…</text>
+<text x="36" y="174" class="t t-s t-b t-mono" text-anchor="start">LANG</text>
+<text x="100" y="174" class="t t-s t-mono" text-anchor="start">= es_EC.UTF-8</text>
+<text x="36" y="214" class="t t-xs t-m" text-anchor="start">entorno del padre</text>
+<rect x="580" y="44" width="300" height="190" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="730.0" y="63" class="t t-s t-b" text-anchor="middle">Programa (proceso hijo)</text>
+<text x="596" y="96" class="t t-s t-b t-mono" text-anchor="start">HOME</text>
+<text x="660" y="96" class="t t-s t-mono" text-anchor="start">= /home/usuario</text>
+<text x="596" y="122" class="t t-s t-b t-mono" text-anchor="start">USER</text>
+<text x="660" y="122" class="t t-s t-mono" text-anchor="start">= usuario</text>
+<text x="596" y="148" class="t t-s t-b t-mono" text-anchor="start">PATH</text>
+<text x="660" y="148" class="t t-s t-mono" text-anchor="start">= /home/usuario/.local/bin:…</text>
+<text x="596" y="174" class="t t-s t-b t-mono" text-anchor="start">LANG</text>
+<text x="660" y="174" class="t t-s t-mono" text-anchor="start">= es_EC.UTF-8</text>
+<text x="596" y="214" class="t t-xs t-m" text-anchor="start">copia: el hijo puede cambiarla</text>
+<line x1="322" y1="110" x2="578" y2="110" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f101-a)"/>
+<text x="450" y="98" class="t t-s" text-anchor="middle">lanza el programa</text>
+<text x="450" y="128" class="t t-s" text-anchor="middle">y le entrega una copia</text>
+<line x1="578" y1="190" x2="322" y2="190" style="stroke:var(--warm);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f101-w)"/>
+<text x="450" y="176" class="t t-s" text-anchor="middle">lo que cambie el hijo</text>
+<text x="450" y="208" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">no vuelve al padre</text>
+<line x1="430" y1="184" x2="470" y2="196" style="stroke:var(--warm);stroke-width:2.5"/>
+<line x1="470" y1="184" x2="430" y2="196" style="stroke:var(--warm);stroke-width:2.5"/>
+<text x="20" y="270" class="t t-xs t-b t-m" text-anchor="start">DOS FORMAS DE LEER UNA VARIABLE</text>
+<rect x="20" y="282" width="420" height="128" rx="6" class="caja"/>
+<text x="30" y="301" class="t t-s t-b" text-anchor="start">Bash o zsh (macOS y Linux)</text>
+<text x="30" y="320" class="t t-s t-mono" text-anchor="start">echo $HOME</text>
+<text x="30" y="336" class="t t-s t-mono t-m" text-anchor="start">/home/usuario</text>
+<text x="30" y="352" class="t t-s" text-anchor="start">El shell cambia $HOME por su valor</text>
+<text x="30" y="368" class="t t-s" text-anchor="start">antes de lanzar echo.</text>
+<rect x="460" y="282" width="420" height="128" rx="6" class="caja"/>
+<text x="470" y="301" class="t t-s t-b" text-anchor="start">PowerShell (Windows)</text>
+<text x="470" y="320" class="t t-s t-mono" text-anchor="start">$env:USERPROFILE</text>
+<text x="470" y="336" class="t t-s t-mono t-m" text-anchor="start">C:\Users\usuario</text>
+<text x="470" y="352" class="t t-s" text-anchor="start">El prefijo $env: dice «esta es una</text>
+<text x="470" y="368" class="t t-s" text-anchor="start">variable de entorno».</text>
+</svg></div><figcaption><b>El entorno viaja con cada proceso.</b> A la izquierda, el shell con sus variables de entorno (<code>HOME</code>, <code>USER</code>, <code>PATH</code>, <code>LANG</code>). Al lanzar un programa, el sistema le entrega una <b>copia</b> de esa lista (flecha continua). El programa puede leerla y cambiarla, pero su copia es solo suya: lo que modifique no regresa al shell (flecha punteada tachada). Abajo, dos lectores de ejemplo: <code>echo $HOME</code> en Bash y <code>$env:USERPROFILE</code> en PowerShell.</figcaption></figure></section>
+<section><h2>El PATH: cómo encuentra el shell el programa que escribiste (<code>which</code>, <code>type</code> y <code>Get-Command</code>)</h2><div class="prose"><p>Cuando escribes <code>ls</code> o <code>git</code>, escribes solo un nombre. El shell no adivina dónde está ese programa: <b>recorre una lista de carpetas, en orden, y se queda con el primero que encuentra</b> con ese nombre. Esa lista vive en la variable de entorno <b>PATH</b> (<i>path</i>, «ruta» en inglés), y cada carpeta se separa de la siguiente con dos puntos en macOS y Linux (<code>:</code>) y con punto y coma en Windows (<code>;</code>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Necesitas un destornillador y sabes que en la casa hay varios cobertizos. Tienes anotado el orden en que los revisas: primero el del patio, después el del garaje, por último el del sótano. Abres el primero; si el destornillador está allí, lo tomas y no miras más, aunque haya otro en el garaje. Si no está en ninguno, dices «no lo tengo». El PATH es esa nota con el orden de los cobertizos, y por eso el orden importa tanto como el contenido.</p></div><div class="prose"><p>El PATH de un equipo Linux de práctica, el que usa el simulador de abajo, se ve así, y el de Windows se parece:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">/home/usuario/.local/bin:/usr/local/bin:/usr/bin:/bin</span>
+<span class="ln">C:\Users\usuario\AppData\Local\Microsoft\WindowsApps;C:\Program Files\PowerShell\7;C:\Windows\System32;C:\Windows</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Pero antes de mirar el PATH, el shell hace otras comprobaciones, siempre en el mismo orden. En Bash: primero los <b>alias</b> (<i>alias</i>, un apodo que tú definiste, como <code>ll</code> para <code>ls -l</code>), después las funciones, después los comandos <b>incorporados</b> (<i>builtins</i>, que viven dentro del propio shell, como <code>cd</code> o <code>echo</code>), y solo si ninguno coincide, las carpetas del PATH. PowerShell sigue el mismo espíritu y lo documenta con este orden: alias, función, <b>cmdlet</b> (<i>command-let</i>, un comando nativo de PowerShell, como <code>Get-ChildItem</code>) y, al final, los programas externos del <code>PATH</code> (por eso <code>ls</code> en Windows es un alias de <code>Get-ChildItem</code> y nunca llega a buscar un archivo llamado <code>ls</code>). Un programa externo en Windows tiene además una extensión (<code>.exe</code>, <code>.cmd</code>, <code>.bat</code>), y la variable <code>PATHEXT</code> lista las que el sistema acepta cuando escribes el nombre sin extensión.</p><p>Para preguntarle al shell qué va a ejecutar cuando escribes un nombre, existe un comando distinto en cada familia, y los tres hacen lo mismo:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-Command ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Command -All ping</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>where.exe ping</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>type -a ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>which ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>command -v ls</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>Get-Command -All</code> muestra <b>todas</b> las coincidencias (alias, funciones, programas) en el orden en que ganan, y <code>Source</code> dice de qué carpeta sale cada una. En PowerShell, <code>where.exe</code> lleva la extensión porque <code>where</code> a secas es un alias de <code>Where-Object</code>. En Bash y zsh, <code>type -a</code> enumera todas las coincidencias; <code>which</code> y <code>command -v</code> dicen solo la primera. Si un nombre no existe en ninguna parte, Bash responde <code>command not found</code> y termina con código de salida 127; PowerShell dice que el término «no se reconoce como nombre de un cmdlet, función, archivo de script o programa ejecutable».</p></div><figure class="fig fig-flujo" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:700px" role="img" aria-label="Cómo busca el shell lo que escribiste. Primero escribes un nombre, por ejemplo ls. Se pregunta si es un alias, una función o un comando incorporado: si lo es, se ejecuta sin mirar el PATH. Si no, se pregunta si el nombre lleva una barra, como ./ls: si la lleva, va directo al archivo. Si no, se revisan las carpetas del PATH en orden: primero /home/usuario/.local/bin, donde no está; después /usr/local/bin, donde no está; después /usr/bin, donde sí está, y ahí se detiene y ejecuta /usr/bin/ls. Si ninguna carpeta lo tiene, el shell responde command not found y el código de salida es 127." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f102-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f102-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f102-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f102-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">CÓMO BUSCA EL SHELL LO QUE ESCRIBISTE</text>
+<rect x="20" y="44" width="200" height="50" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="120.0" y="64" class="t t-s t-b t-mono" text-anchor="middle">Escribes:  ls</text>
+<line x1="222" y1="69" x2="288" y2="69" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f102-a)"/>
+<rect x="290" y="44" width="270" height="50" rx="6" class="caja"/>
+<text x="425.0" y="64" class="t t-s" text-anchor="middle">¿Es un alias, una función</text>
+<text x="425.0" y="80" class="t t-s" text-anchor="middle">o un incorporado (cd, echo)?</text>
+<line x1="562" y1="69" x2="628" y2="69" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f102-g)"/>
+<text x="595" y="60" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="630" y="44" width="250" height="50" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="755.0" y="64" class="t t-s" text-anchor="middle">Se ejecuta sin mirar</text>
+<text x="755.0" y="80" class="t t-s" text-anchor="middle">el PATH</text>
+<line x1="425" y1="96" x2="425" y2="130" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f102-m)"/>
+<text x="437" y="118" class="t t-s t-b" text-anchor="start">no</text>
+<rect x="290" y="132" width="270" height="50" rx="6" class="caja"/>
+<text x="425.0" y="152" class="t t-s" text-anchor="middle">¿Lleva barra?  ./ls   /usr/bin/ls</text>
+<line x1="562" y1="157" x2="628" y2="157" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f102-g)"/>
+<text x="595" y="148" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="630" y="132" width="250" height="50" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="755.0" y="152" class="t t-s" text-anchor="middle">Va directo a ese archivo,</text>
+<text x="755.0" y="168" class="t t-s" text-anchor="middle">sin buscar</text>
+<line x1="425" y1="184" x2="425" y2="222" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f102-m)"/>
+<text x="437" y="208" class="t t-s t-b" text-anchor="start">no</text>
+<text x="20" y="236" class="t t-xs t-b t-m" text-anchor="start">SE RECORRE EL PATH, CARPETA POR CARPETA, EN ORDEN</text>
+<circle cx="310" cy="270" r="10" class="caja" style=";stroke-width:1.5"/>
+<text x="310" y="274" class="t t-s t-b" text-anchor="middle">1</text>
+<rect x="330" y="248" width="230" height="44" rx="6" class="caja"/>
+<text x="445.0" y="268" class="t t-s t-mono" text-anchor="middle">/home/usuario/.local/bin</text>
+<line x1="445" y1="294" x2="445" y2="302" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f102-m)"/>
+<text x="572" y="274" class="t t-s" text-anchor="start">¿hay «ls»?  no</text>
+<circle cx="310" cy="326" r="10" class="caja" style=";stroke-width:1.5"/>
+<text x="310" y="330" class="t t-s t-b" text-anchor="middle">2</text>
+<rect x="330" y="304" width="230" height="44" rx="6" class="caja"/>
+<text x="445.0" y="324" class="t t-s t-mono" text-anchor="middle">/usr/local/bin</text>
+<line x1="445" y1="350" x2="445" y2="358" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f102-m)"/>
+<text x="572" y="330" class="t t-s" text-anchor="start">¿hay «ls»?  no</text>
+<circle cx="310" cy="382" r="10" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="310" y="386" class="t t-s t-b" text-anchor="middle">3</text>
+<rect x="330" y="360" width="230" height="44" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="445.0" y="380" class="t t-s t-mono" text-anchor="middle">/usr/bin</text>
+<text x="595" y="376" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<line x1="562" y1="382" x2="628" y2="382" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f102-g)"/>
+<rect x="630" y="348" width="250" height="70" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="755.0" y="368" class="t t-s t-b" text-anchor="middle">Se detiene y ejecuta</text>
+<text x="755.0" y="384" class="t t-s t-mono" text-anchor="middle">/usr/bin/ls</text>
+<text x="755.0" y="400" class="t t-s" text-anchor="middle">(aunque haya otro «ls» después)</text>
+<rect x="290" y="440" width="590" height="56" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="585.0" y="460" class="t t-s t-b" text-anchor="middle">Si ninguna carpeta lo tiene:  command not found  (Bash, código de salida 127)</text>
+<text x="585.0" y="476" class="t t-s" text-anchor="middle">PowerShell: «el término no se reconoce como nombre de un cmdlet, función, archivo…»</text>
+<line x1="445" y1="406" x2="445" y2="440" style="stroke:var(--warm);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f102-w)"/>
+<text x="20" y="520" class="t t-s t-m" text-anchor="start">Bash recuerda dónde encontró cada comando (tabla hash); «hash -r» la borra.</text>
+</svg></div><figcaption><b>Cómo busca el shell lo que escribiste.</b> Escribes un nombre. Primero se pregunta si es un alias, una función o un comando incorporado; si lo es, se ejecuta sin mirar el PATH. Si no, se revisa cada carpeta del PATH en orden (con Bash recordando el resultado en una tabla, <code>hash</code>): en la primera donde hay un archivo ejecutable con ese nombre se detiene y lo lanza. Si recorre todas sin éxito, responde «no encontrado» con código 127. Si el nombre ya trae una barra (<code>./script</code>, <code>/usr/bin/ls</code>), no hay búsqueda: se va directo al archivo.</figcaption></figure><div class="prose"><p>Dos consecuencias prácticas salen de aquí. Primera: el shell <b>no incluye la carpeta actual</b> en esa búsqueda (en PowerShell y en Bash), y por eso un script que está en la carpeta donde estás se ejecuta como <code>./script</code> o <code>.\script.ps1</code>, con la ruta explícita: así queda claro que quieres ese archivo y no uno de las carpetas del sistema. Segunda: Bash guarda en una tabla de memoria (<code>hash</code>) dónde encontró cada comando para no recorrer el PATH de nuevo. Si instalas una versión nueva de un programa y Bash sigue ejecutando la vieja, <code>hash -r</code> borra esa tabla y obliga a buscar otra vez.</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La búsqueda en el PATH: escribe un comando y mira cómo el shell recorre cada carpeta hasta encontrarlo, y qué pasa cuando alguien deja un programa falso con el mismo nombre</h3></div><p class="hint">Elige el sistema (Linux o Windows) y escribe un comando (<code>ls</code>, <code>python3</code>, <code>ping</code>, <code>jq</code>, <code>cd</code>…). Con «Paso» el shell revisa un lugar cada vez: primero los alias, las funciones y los incorporados, después cada carpeta del PATH, de izquierda a derecha, y se detiene en la primera coincidencia. Con <code>ls</code> en Linux, la búsqueda recorre tres carpetas y lo encuentra en <code>/usr/bin</code>; con <code>jq</code>, que no está instalado en el equipo simulado, recorre las cuatro y responde «no encontrado». Pon un programa falso al principio de la lista y la misma pregunta, <code>ls</code>, termina en otro sitio y ejecuta otra cosa. Cambia el falso al final y mira que ya no gana. Prueba también <code>./ls</code>, con barra, y comprueba que el shell no busca.</p><style>
+[id="10-lab-1"] .c10l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="10-lab-1"] .c10l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="10-lab-1"] .c10l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="10-lab-1"] .c10l1-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+[id="10-lab-1"] .c10l1-chips button{font:600 .78rem var(--f-mono);padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+[id="10-lab-1"] .c10l1-chips button:hover{border-color:var(--accent);background:var(--accent-soft)}
+[id="10-lab-1"] .c10l1-cmd{font:600 .9rem var(--f-mono);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:11em;max-width:100%}
+[id="10-lab-1"] .c10l1-path{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+[id="10-lab-1"] .c10l1-fila{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:6px 9px;min-width:0}
+[id="10-lab-1"] .c10l1-n{width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font:700 .72rem var(--f-display);border:1.5px solid var(--line);color:var(--muted)}
+[id="10-lab-1"] .c10l1-ruta{font:600 .8rem var(--f-mono);overflow-wrap:anywhere;color:var(--ink)}
+[id="10-lab-1"] .c10l1-est{grid-column:2;font:500 .76rem var(--f-display);color:var(--muted)}
+[id="10-lab-1"] .c10l1-fila.pend{opacity:.55}
+[id="10-lab-1"] .c10l1-fila.act{border-color:var(--accent);background:var(--accent-soft)}
+[id="10-lab-1"] .c10l1-fila.act .c10l1-n{border-color:var(--accent);color:var(--accent)}
+[id="10-lab-1"] .c10l1-fila.no .c10l1-est{color:var(--muted)}
+[id="10-lab-1"] .c10l1-fila.ok{border-color:var(--good);background:var(--good-soft)}
+[id="10-lab-1"] .c10l1-fila.ok .c10l1-n{border-color:var(--good);color:var(--good)}
+[id="10-lab-1"] .c10l1-fila.ok .c10l1-est{color:var(--good);font-weight:700}
+[id="10-lab-1"] .c10l1-fila.fal{border-color:var(--warm);background:var(--warm-soft)}
+[id="10-lab-1"] .c10l1-fila.fal .c10l1-n{border-color:var(--warm);color:var(--warm)}
+[id="10-lab-1"] .c10l1-fila.fal .c10l1-est{color:var(--warm);font-weight:700}
+[id="10-lab-1"] .c10l1-term{background:#14171f;color:#e8ecf4;border-radius:8px;padding:10px 12px;font:500 .8rem/1.5 var(--f-mono);overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;min-height:5.5em}
+[id="10-lab-1"] .c10l1-term .p{color:#8b93a7}
+[id="10-lab-1"] .c10l1-term .e{color:#9db4ff}
+[id="10-lab-1"] .c10l1-term .x{color:#ff8166}
+[id="10-lab-1"] .c10l1-term .m{color:#8b93a7}
+[id="10-lab-1"] .c10l1-lista{margin:0;padding:0;list-style:none;font:500 .78rem var(--f-mono);display:grid;gap:3px}
+[id="10-lab-1"] .c10l1-lista li{overflow-wrap:anywhere}
+[id="10-lab-1"] .c10l1-lista li.f{color:var(--warm);font-weight:700}
+[id="10-lab-1"] .hint code,[id="10-lab-1"] .readout code{overflow-wrap:anywhere;word-break:break-all}
+</style>
+<div class="opciones">
+  <label>Sistema
+    <select id="c10l1-so">
+      <option value="linux" selected>Linux (Bash)</option>
+      <option value="win">Windows (PowerShell)</option>
+    </select>
+  </label>
+  <label>Escribe un comando
+    <input id="c10l1-cmd" class="c10l1-cmd" type="text" value="ls" maxlength="30" autocomplete="off" spellcheck="false" aria-label="Comando que escribes">
+  </label>
+  <label>Un programa falso con el mismo nombre
+    <select id="c10l1-fal">
+      <option value="no" selected>No hay ninguno</option>
+      <option value="ini">Está en la primera carpeta del PATH</option>
+      <option value="fin">Está en la última carpeta del PATH</option>
+    </select>
+  </label>
+</div>
+<div class="c10l1-chips" id="c10l1-ej" role="group" aria-label="Comandos de ejemplo"></div>
+<div class="btns" role="group" aria-label="Control de la búsqueda" style="margin-top:10px">
+  <button type="button" class="primary" id="c10l1-paso">Paso</button>
+  <button type="button" id="c10l1-todo">Todos los pasos</button>
+  <button type="button" id="c10l1-rs">Reiniciar</button>
+</div>
+<div class="c10l1-pan">
+  <div class="c10l1-caja"><span class="c10l1-rot">Dónde busca el shell, en este orden</span><ol class="c10l1-path" id="c10l1-lista"></ol></div>
+  <div>
+    <div class="c10l1-caja"><span class="c10l1-rot">Lo que verías en la terminal</span><div class="c10l1-term" id="c10l1-term" aria-live="polite"></div></div>
+    <div class="c10l1-caja" style="margin-top:12px"><span class="c10l1-rot" id="c10l1-tit-all">Todas las coincidencias</span><ul class="c10l1-lista" id="c10l1-all"></ul></div>
+  </div>
+</div>
+<div class="readout texto" id="c10l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación didáctica: el equipo, sus carpetas y sus programas son de ejemplo (en muchas distribuciones reales <code>/bin</code> es un enlace a <code>/usr/bin</code>). El PATH de Linux es <code>/home/usuario/.local/bin:/usr/local/bin:/usr/bin:/bin</code>; el de Windows, <code>C:\Users\usuario\AppData\Local\Microsoft\WindowsApps;C:\Program Files\PowerShell\7;C:\Windows\System32;C:\Windows</code>. Prueba <code>ls</code>, <code>python3</code>, <code>jq</code> (no instalado), <code>cd</code> (incorporado), <code>ll</code> (alias), <code>./ls</code>, <code>LS</code> y, en Windows, <code>ping</code> y <code>notepad</code>.</p></div><div class="prose"><p>Y aquí está el punto de seguridad que da razón de ser a todo el capítulo: <b>quien controla el PATH controla qué se ejecuta</b>. Si alguien logra poner una carpeta suya al principio de la lista, o dejar un archivo llamado <code>ls</code> o <code>ping</code> en una carpeta que va antes de la verdadera, tu escritura de <code>ls</code> ejecutará el programa de esa persona, con tus permisos, sin ningún aviso. Por eso conviene saber qué carpetas están en tu PATH y quién puede escribir en ellas, por eso en el simulador la carpeta de tu usuario (<code>.local/bin</code>) es la que gana y no la del sistema, y por eso un administrador mira con desconfianza una carpeta «de todos» al frente del PATH. El <code>cmd</code> clásico de Windows, por cierto, busca primero en la carpeta actual y por eso es más fácil de engañar que PowerShell y Bash. El ataque visto desde el lado de quien lo hace, con ejemplos reales, está en <a href="https://aaramirez.github.io/seguridad-informatica/10-privilegios-y-aislamiento.html" target="_blank" rel="noopener">Seguridad informática, capítulo 10</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Muestra tu PATH, una carpeta por línea, y pregunta de dónde sale cada programa</h3></div><p>En esta práctica solo miras, no cambias nada. Con la lista en vertical se ve el orden de búsqueda de un golpe. Después pregunta de dónde saldría un comando que usas (<code>python3</code> en macOS y Linux, <code>pwsh</code> en Windows; si no lo tienes instalado, prueba con otro, por ejemplo <code>git</code>).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$env:Path -split ';'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Command pwsh | Format-List Name, CommandType, Source</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Command -All ping</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Command ls</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>echo $PATH | tr ':' '\n'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>type -a python3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>type -a ls</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el orden de las carpetas: la primera que tenga un programa con ese nombre es la que gana. Fíjate si <code>python3</code> (o <code>git</code>) aparece en más de una carpeta, cuál va primero y cuántas carpetas distintas hay en tu equipo (un Mac con Homebrew suele tener <code>/opt/homebrew/bin</code> o <code>/usr/local/bin</code> por delante de <code>/usr/bin</code>). Fíjate también en qué responde <code>type -a ls</code> o <code>Get-Command ls</code>: en PowerShell sale primero un <b>alias</b> y en Bash puede salir un alias de tu configuración, y ninguno de los dos es una carpeta del PATH.</p></div></section>
+<section><h2>Variables del shell frente a variables de entorno: qué heredan los procesos hijos</h2><div class="prose"><p>No toda variable que defines llega a los programas que lanzas. Hay dos tipos, y confundirlos explica la mayoría de los «yo la definí y el programa no la ve».</p></div><div class="analogia"><b>Imagínalo así</b><p>Tus apuntes personales y la hoja que le entregas a un empleado nuevo son cosas distintas. En tus apuntes anotas lo que quieras y nadie más lo ve. En la hoja que entregas escribes solo lo que decides compartir. Cuando contratas a alguien (lanzas un programa), le das una <b>fotocopia</b> de la hoja de datos compartidos, nunca tus apuntes. Y lo que esa persona tache en su fotocopia no cambia tu hoja original.</p></div><div class="prose"><p>Una <b>variable del shell</b> (<i>shell variable</i>) existe solo dentro de ese shell. Una <b>variable de entorno</b> (<i>environment variable</i>) además se <b>exporta</b>: se copia a cada proceso que el shell lanza. Un <b>proceso hijo</b> (<i>child process</i>) es cualquier programa que lanza tu shell, que es entonces su padre; el hijo nace con una copia del entorno del padre, y esa copia es suya. Cómo nace un proceso, con <code>fork</code> y <code>exec</code>, está en <a href="https://aaramirez.github.io/sistemas-operativos/03-procesos.html" target="_blank" rel="noopener">Sistemas operativos</a>; aquí importa la consecuencia.</p><div class="tbl"><table><thead><tr><th>Qué quieres</th><th>Bash y zsh</th><th>PowerShell</th></tr></thead><tbody><tr><td>Variable solo del shell (el hijo no la ve)</td><td><code>PROYECTO=ventas</code></td><td><code>$proyecto = 'ventas'</code></td></tr><tr><td>Variable de entorno (el hijo la hereda)</td><td><code>export CLIENTE="Hotel Mirador"</code></td><td><code>$env:CLIENTE = 'Hotel Mirador'</code></td></tr><tr><td>Variable solo para <b>un</b> comando</td><td><code>PROYECTO=otro comando</code></td><td>(no existe una forma corta)</td></tr></tbody></table></div><p>Para comprobarlo, lanza un hijo que imprima las dos variables. <code>bash -c '…'</code> y <code>pwsh -Command '…'</code> arrancan un shell nuevo que ejecuta ese texto y termina:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>$proyecto = 'ventas'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:CLIENTE = 'Hotel Mirador'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command 'Write-Output "proyecto=[$proyecto] cliente=[$env:CLIENTE]"'</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>PROYECTO=ventas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>export CLIENTE="Hotel Mirador"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bash -c 'echo "proyecto=[$PROYECTO] cliente=[$CLIENTE]"'</code><button type="button" class="copiar">Copiar</button></div></div></div><p>El hijo imprime <code>proyecto=[] cliente=[Hotel Mirador]</code>: la variable exportada llegó y la otra no (el texto va entre comillas simples para que el shell <b>padre</b> no sustituya nada y la sustitución la haga el <b>hijo</b>). Y lo que el hijo cambie, se pierde al terminar: si el hijo ejecuta <code>CLIENTE=otra</code> y termina, en el padre <code>echo $CLIENTE</code> sigue mostrando <code>Hotel Mirador</code>.</p></div><figure class="fig fig-comparacion" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:700px" role="img" aria-label="Quién ve qué: herencia entre un shell y sus procesos hijos. Fila 1: PROYECTO igual a ventas sin export; el hijo la ve vacía. Fila 2: export CLIENTE igual a Hotel Mirador; el hijo recibe una copia y la lee. Fila 3: PROYECTO igual a otro antes del comando; solo ese hijo la recibe y el shell padre no cambia. A la derecha, lo que el hijo cambie en su copia muere con él: el padre sigue con su valor." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f103-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f103-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f103-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f103-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">QUIÉN VE QUÉ: HERENCIA ENTRE UN SHELL Y SUS HIJOS</text>
+<text x="20" y="52" class="t t-xs t-b t-m" text-anchor="start">LO QUE ESCRIBES EN EL SHELL</text>
+<text x="330" y="52" class="t t-xs t-b t-m" text-anchor="start">ENTORNO DEL HIJO</text>
+<text x="560" y="52" class="t t-xs t-b t-m" text-anchor="start">¿LO VE EL HIJO?</text>
+<rect x="20" y="62" width="290" height="70" rx="6" class="caja"/>
+<text x="30" y="82" class="t t-s t-b t-mono" text-anchor="start">PROYECTO=ventas</text>
+<text x="30" y="98" class="t t-s t-m" text-anchor="start">(solo del shell)</text>
+<line x1="312" y1="97" x2="328" y2="97" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f103-m)"/>
+<rect x="330" y="62" width="220" height="70" rx="6" class="caja"/>
+<text x="340" y="82" class="t t-s t-mono" text-anchor="start">PROYECTO no está</text>
+<line x1="552" y1="97" x2="558" y2="97" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f103-m)"/>
+<rect x="560" y="62" width="320" height="70" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="570" y="82" class="t t-s t-b" text-anchor="start">No: vacía</text>
+<rect x="20" y="146" width="290" height="70" rx="6" class="caja"/>
+<text x="30" y="166" class="t t-s t-b t-mono" text-anchor="start">export CLIENTE="Hotel Mirador"</text>
+<text x="30" y="182" class="t t-s t-m" text-anchor="start">(variable de entorno)</text>
+<line x1="312" y1="181" x2="328" y2="181" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f103-m)"/>
+<rect x="330" y="146" width="220" height="70" rx="6" class="caja"/>
+<text x="340" y="166" class="t t-s t-mono" text-anchor="start">CLIENTE=Hotel Mirador</text>
+<line x1="552" y1="181" x2="558" y2="181" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f103-m)"/>
+<rect x="560" y="146" width="320" height="70" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="570" y="166" class="t t-s t-b" text-anchor="start">Sí: recibe copia</text>
+<rect x="20" y="230" width="290" height="70" rx="6" class="caja"/>
+<text x="30" y="250" class="t t-s t-b t-mono" text-anchor="start">PROYECTO=otro  comando</text>
+<text x="30" y="266" class="t t-s t-m" text-anchor="start">(solo para ese comando)</text>
+<line x1="312" y1="265" x2="328" y2="265" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f103-m)"/>
+<rect x="330" y="230" width="220" height="70" rx="6" class="caja"/>
+<text x="340" y="250" class="t t-s t-mono" text-anchor="start">PROYECTO=otro</text>
+<line x1="552" y1="265" x2="558" y2="265" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f103-m)"/>
+<rect x="560" y="230" width="320" height="70" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="570" y="250" class="t t-s t-b" text-anchor="start">Sí, solo él; el shell no cambia</text>
+<rect x="20" y="318" width="860" height="100" rx="6" class="caja"/>
+<text x="30" y="337" class="t t-s t-b" text-anchor="start">Y al revés: lo que cambia el hijo no vuelve</text>
+<text x="30" y="356" class="t t-s" text-anchor="start">El hijo ejecuta  CLIENTE=otra  y termina. Cuando vuelves al shell padre, echo $CLIENTE sigue mostrando Hotel Mirador:</text>
+<text x="30" y="372" class="t t-s" text-anchor="start">el hijo modificó su copia, que desapareció con él. Por eso un script no puede cambiar tu carpeta ni tus variables;</text>
+<text x="30" y="388" class="t t-s" text-anchor="start">para eso hay que leerlo en el mismo proceso con  source script.sh  (o  . script.sh).</text>
+</svg></div><figcaption><b>Quién ve qué: herencia entre un shell y sus hijos.</b> Tres filas de la misma situación: una variable sin <code>export</code> (queda en el shell padre; el hijo la ve vacía), una con <code>export</code> (el hijo recibe copia y la lee) y <code>VAR=valor comando</code> (solo ese hijo la recibe y el padre queda intacto). A la derecha, el caso inverso: lo que el hijo cambia muere con él.</figcaption></figure><div class="prose"><p>Esa regla explica varias cosas de todos los días. <b>Un script no puede cambiar tu terminal:</b> si <code>./mi-script.sh</code> hace <code>cd /tmp</code> o <code>export PROYECTO=nuevo</code>, lo hace dentro de su propio proceso, y al terminar tu shell sigue donde estaba. Para que un archivo de comandos actúe sobre tu propio shell hay que <b>leerlo en el mismo proceso</b>, con <code>source mi-script.sh</code> (o <code>. mi-script.sh</code>) en Bash y zsh, y <code>. .\mi-script.ps1</code> en PowerShell (un punto, un espacio y la ruta). Por eso los perfiles de la siguiente sección se leen así.</p><p>Otra consecuencia, muy frecuente en Windows: cambiar una variable de entorno de forma <b>permanente</b> (desde el panel «Variables de entorno» o con <code>setx</code>) no actualiza las terminales que ya estaban abiertas, porque cada una heredó su copia cuando nació. Hay que cerrarla y abrir otra. La forma permanente se muestra aquí y <b>no se ejecuta</b> en el curso (cambia tu equipo): <code>setx CLIENTE "Hotel Mirador"</code> en Windows, o editar el perfil de la siguiente sección en macOS y Linux. En las prácticas todo cambio dura lo que dura tu terminal.</p></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Herencia de variables: define una variable con y sin <code>export</code> y mira cuál llega al proceso hijo</h3></div><p class="hint">Elige el shell (Bash o PowerShell), el nombre y el valor de una variable y cómo la defines: solo del shell, exportada o solo para un comando. Pulsa «Definir» y después «Lanzar un hijo»: la figura muestra la copia del entorno que recibe el hijo y la lectura te dice si vio la variable o la vio vacía. Con «El hijo la cambia» el hijo modifica su copia y termina; vuelve a mirar el padre y comprueba que no cambió. Para ver el caso <code>VAR=valor comando</code>, elige «solo para este comando» y fíjate en qué proceso queda el valor.</p><style>
+[id="10-lab-2"] .c10l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="10-lab-2"] .c10l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="10-lab-2"] .c10l2-pan{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin-top:12px}
+[id="10-lab-2"] .c10l2-med{display:grid;place-items:center;text-align:center;font:600 .74rem var(--f-display);color:var(--muted);min-width:78px;padding:0 2px}
+[id="10-lab-2"] .c10l2-med b{display:block;font-size:1.5rem;color:var(--accent);line-height:1}
+[id="10-lab-2"] .c10l2-med.no b{color:var(--warm)}
+[id="10-lab-2"] .c10l2-tit{font:700 .88rem var(--f-display);margin:0 0 6px;color:var(--ink)}
+[id="10-lab-2"] .c10l2-tbl{width:100%;border-collapse:collapse;font:500 .76rem var(--f-mono)}
+[id="10-lab-2"] .c10l2-tbl td{padding:3px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}
+[id="10-lab-2"] .c10l2-tbl td:first-child{font-weight:700;white-space:nowrap}
+[id="10-lab-2"] .c10l2-tbl tr.sh td{border-bottom:1px dashed var(--muted);color:var(--muted)}
+[id="10-lab-2"] .c10l2-tbl tr.nuevo td{background:var(--good-soft)}
+[id="10-lab-2"] .c10l2-tbl tr.cambio td{background:var(--warm-soft)}
+[id="10-lab-2"] .c10l2-tbl tr.vacia td{color:var(--muted);font-style:italic}
+[id="10-lab-2"] .c10l2-nota{font:500 .72rem var(--f-display);color:var(--muted);margin:6px 0 0}
+[id="10-lab-2"] .c10l2-term{background:#14171f;color:#e8ecf4;border-radius:8px;padding:10px 12px;font:500 .8rem/1.5 var(--f-mono);overflow-x:auto;white-space:pre;min-height:4.5em;margin-top:12px}
+[id="10-lab-2"] .c10l2-term .p{color:#8b93a7}
+[id="10-lab-2"] .c10l2-term .e{color:#9db4ff}
+[id="10-lab-2"] .c10l2-term .x{color:#ff8166}
+[id="10-lab-2"] .c10l2-term .m{color:#8b93a7}
+[id="10-lab-2"] .c10l2-in{font:600 .88rem var(--f-mono);padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:10em;max-width:100%}
+@media (max-width:640px){[id="10-lab-2"] .c10l2-pan{grid-template-columns:1fr}[id="10-lab-2"] .c10l2-med{min-width:0;padding:4px 0}}
+[id="10-lab-2"] .hint code,[id="10-lab-2"] .readout code{overflow-wrap:anywhere;word-break:break-all}
+[id="10-lab-2"] #c10l2-modo{min-width:min(100%,24em);max-width:100%}
+</style>
+<div class="opciones">
+  <label>Shell
+    <select id="c10l2-sh"><option value="bash" selected>Bash o zsh</option><option value="ps">PowerShell</option></select>
+  </label>
+  <label>Nombre
+    <input id="c10l2-nom" class="c10l2-in" type="text" value="PROYECTO" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Nombre de la variable">
+  </label>
+  <label>Valor
+    <input id="c10l2-val" class="c10l2-in" type="text" value="ventas" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Valor de la variable">
+  </label>
+  <label>Cómo la defines
+    <select id="c10l2-modo"></select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones" style="margin-top:10px">
+  <button type="button" class="primary" id="c10l2-def">1 · Definir</button>
+  <button type="button" id="c10l2-hijo">2 · Lanzar un hijo</button>
+  <button type="button" id="c10l2-cam">3 · El hijo la cambia</button>
+  <button type="button" id="c10l2-rs">Reiniciar</button>
+</div>
+<div class="c10l2-pan">
+  <div class="c10l2-caja"><p class="c10l2-tit">Shell (proceso padre)</p><table class="c10l2-tbl" id="c10l2-padre"></table><p class="c10l2-nota">Línea punteada: variable solo del shell (no se hereda). Resto: entorno.</p></div>
+  <div class="c10l2-med" id="c10l2-med"><div><b>→</b>copia del<br>entorno</div></div>
+  <div class="c10l2-caja"><p class="c10l2-tit" id="c10l2-th">Proceso hijo (todavía no existe)</p><table class="c10l2-tbl" id="c10l2-hijot"></table><p class="c10l2-nota">El hijo recibe una copia de las variables de entorno, nunca de las del shell.</p></div>
+</div>
+<div class="c10l2-term" id="c10l2-term" aria-live="polite"></div>
+<div class="readout texto" id="c10l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación didáctica del entorno de un shell y de un hijo lanzado con <code>bash -c '…'</code> o <code>pwsh -NoProfile -Command '…'</code>. Prueba las tres formas de definir la variable y mira cuál llega al hijo; después deja que el hijo la cambie y comprueba que el padre no se entera. Variables de entorno de ejemplo: <code>HOME</code>, <code>USER</code> y <code>LANG</code> (en Windows, <code>USERPROFILE</code>, <code>USERNAME</code> y <code>Path</code>).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Pon un programa tuyo en el PATH solo durante esta sesión y comprueba que sus hijos también lo ven</h3></div><p>Vas a crear una carpeta <code>bin</code> <b>dentro de <code>oficina/</code></b> con un programa de una línea, a llamarlo con su ruta y luego por su nombre cuando <code>oficina/bin</code> esté en el PATH. El cambio dura lo que dura esta terminal; al cerrarla se pierde, y al final borras la carpeta. Trabaja dentro de tu carpeta <code>oficina</code>. En Windows el programa es un archivo <code>.cmd</code> (el formato de script de <code>cmd</code>; los scripts <code>.ps1</code> están en el <a href="12-scripts-de-powershell.html">capítulo 12</a>) y PowerShell lo encuentra porque <code>.CMD</code> está en <code>PATHEXT</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>New-Item -ItemType Directory bin | Out-Null</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Content bin\hola.cmd -Value '@echo off', 'echo Hola desde oficina\bin'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.\bin\hola.cmd</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$env:Path = "$PWD\bin;" + $env:Path</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Command hola | Format-List Name, Source</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p bin</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>printf '#!/bin/sh\necho "Hola desde oficina/bin"\n' &gt; bin/hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>chmod +x bin/hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./bin/hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>export PATH="$PWD/bin:$PATH"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bash -c hola</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>type hola</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el primer <code>hola</code> (sin ruta) falla: en Bash dice <code>command not found</code> (código 127) y en PowerShell, que no reconoce el término. Después de poner <code>oficina/bin</code> <b>al principio</b> del PATH, funciona, y también funciona en un shell hijo (<code>bash -c hola</code>, <code>pwsh -Command hola</code>), porque <code>PATH</code> es una variable exportada que el hijo heredó. Cierra la terminal, ábrela de nuevo y escribe <code>hola</code>: ya no existe, porque el cambio era solo de esa sesión. Para terminar, en esa terminal nueva y dentro de <code>oficina</code>, borra la carpeta de prueba: <code>Remove-Item bin -Recurse</code> en Windows y <code>rm -r bin</code> en macOS y Linux. Solo borran la carpeta <code>bin</code> que acabas de crear.</p></div></section>
+<section><h2>Perfiles: <code>.bashrc</code>, <code>.zshrc</code> y <code>$PROFILE</code>, y qué conviene poner ahí</h2><div class="prose"><p>Cada vez que abres una terminal, el shell nace con el entorno heredado de quien lo lanzó y <b>vacío de tus preferencias</b>: ni tus alias, ni tus funciones, ni los cambios al PATH que hiciste ayer. Para que te esperen, los shells leen un archivo de texto al arrancar, el <b>perfil</b> (<i>profile</i>): una lista de comandos que se ejecutan al empezar cada sesión, como la que preparas por la mañana antes de sentarte a trabajar.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la lista de ajustes de tu escritorio de trabajo: acercar la silla, abrir la hoja de cálculo de ventas, dejar los lápices a la derecha. No son tareas, son preparativos. Cada mañana alguien los repite por ti. Y como los repite cada mañana, conviene que sean pocos y que no hagan ruido: un preparativo que tarda diez minutos o que deja un mensaje en voz alta molesta todo el día.</p></div><div class="prose"><p>Qué archivo lee cada shell depende de <b>cómo</b> se abrió: como shell de <b>inicio de sesión</b> (<i>login shell</i>, el que se abre al entrar por <code>ssh</code> (<i>Secure Shell</i>, el programa para conectarse a otro equipo por la red) o, en macOS, al abrir la app Terminal) o como shell <b>interactivo</b> a secas (el de una ventana de terminal en un escritorio Linux, por ejemplo). Las reglas exactas están en el manual de Bash, del proyecto <b>GNU</b> (<i>GNU's Not Unix</i>, el proyecto de software libre que lo creó), y en la documentación de zsh; en resumen:</p><div class="tbl"><table><thead><tr><th>Shell</th><th>Se lee al abrir una terminal normal</th><th>Qué se suele poner</th></tr></thead><tbody><tr><td>Bash en Linux (terminal gráfica)</td><td><code>~/.bashrc</code></td><td>alias, funciones, PATH, el aviso (<i>prompt</i>)</td></tr><tr><td>Bash como shell de inicio de sesión (<code>ssh</code>, o macOS)</td><td><code>~/.bash_profile</code> o <code>~/.profile</code>, que casi siempre cargan <code>~/.bashrc</code></td><td>lo mismo, vía <code>.bashrc</code></td></tr><tr><td>zsh (macOS desde Catalina, 2019)</td><td><code>~/.zprofile</code> (inicio de sesión) y después <code>~/.zshrc</code> (cada shell interactivo)</td><td>alias, funciones, PATH</td></tr><tr><td>PowerShell 7</td><td><code>$PROFILE</code></td><td>alias, funciones, importar módulos</td></tr><tr><td>Un script (<code>bash script.sh</code>)</td><td>ninguno</td><td>por eso un alias tuyo no funciona dentro de un script</td></tr></tbody></table></div><p>En PowerShell, <code>$PROFILE</code> contiene la ruta del perfil del usuario actual y del programa actual. Sale algo como <code>C:\Users\usuario\Documents\PowerShell\Microsoft.PowerShell_profile.ps1</code> en PowerShell 7 (Windows PowerShell 5.1 usa <code>Documents\WindowsPowerShell\</code>) y <code>~/.config/powershell/Microsoft.PowerShell_profile.ps1</code> en macOS y Linux. <b>El archivo normalmente no existe todavía</b>: <code>Test-Path $PROFILE</code> responde <code>False</code> hasta que alguien lo crea. Además hay cuatro perfiles distintos (para todos los usuarios o solo el tuyo, para todos los programas o solo el actual), que se ven con <code>$PROFILE | Select-Object *</code>.</p></div><figure class="fig fig-arquitectura" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:700px" role="img" aria-label="Qué archivo lee cada shell según cómo se abrió. Terminal gráfica de Linux con Bash: lee .bashrc. Conexión ssh o app Terminal de macOS con Bash como shell de inicio de sesión: lee .bash_profile o .profile, que casi siempre cargan .bashrc. zsh en macOS: lee .zprofile y después .zshrc. PowerShell 7: lee el archivo del perfil que indica la variable $PROFILE, salvo que arranque con -NoProfile. Un script, bash script.sh: no lee ningún perfil de usuario." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f104-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f104-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f104-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f104-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">QUÉ ARCHIVO LEE CADA SHELL SEGÚN CÓMO SE ABRIÓ</text>
+<text x="20" y="52" class="t t-xs t-b t-m" text-anchor="start">CÓMO SE ABRIÓ</text>
+<text x="290" y="52" class="t t-xs t-b t-m" text-anchor="start">SHELL</text>
+<text x="500" y="52" class="t t-xs t-b t-m" text-anchor="start">ARCHIVOS QUE LEE, EN ORDEN</text>
+<rect x="20" y="62" width="250" height="64" rx="6" class="caja"/>
+<text x="30" y="82" class="t t-s t-b" text-anchor="start">Terminal gráfica en Linux</text>
+<line x1="272" y1="94" x2="288" y2="94" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="290" y="62" width="180" height="64" rx="6" class="caja"/>
+<text x="300" y="82" class="t t-s" text-anchor="start">Bash (interactivo)</text>
+<line x1="472" y1="94" x2="498" y2="94" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="500" y="76" width="84.8" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="542.4" y="96" class="t t-s t-mono" text-anchor="middle">~/.bashrc</text>
+<rect x="20" y="140" width="250" height="64" rx="6" class="caja"/>
+<text x="30" y="160" class="t t-s t-b" text-anchor="start">ssh, o la app Terminal de macOS</text>
+<line x1="272" y1="172" x2="288" y2="172" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="290" y="140" width="180" height="64" rx="6" class="caja"/>
+<text x="300" y="160" class="t t-s" text-anchor="start">Bash (inicio de sesión)</text>
+<line x1="472" y1="172" x2="498" y2="172" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="500" y="154" width="128.0" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="564.0" y="174" class="t t-s t-mono" text-anchor="middle">~/.bash_profile</text>
+<line x1="629.0" y1="172" x2="637.0" y2="172" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f104-a)"/>
+<rect x="638.0" y="154" width="106.4" height="36" rx="6" class="caja"/>
+<text x="691.2" y="174" class="t t-s t-mono" text-anchor="middle">o ~/.profile</text>
+<line x1="745.4" y1="172" x2="753.4" y2="172" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f104-a)"/>
+<rect x="754.4" y="154" width="99.2" height="36" rx="6" class="caja"/>
+<text x="804.0" y="174" class="t t-s t-mono" text-anchor="middle">→ ~/.bashrc</text>
+<rect x="20" y="218" width="250" height="64" rx="6" class="caja"/>
+<text x="30" y="238" class="t t-s t-b" text-anchor="start">Terminal de macOS (zsh)</text>
+<line x1="272" y1="250" x2="288" y2="250" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="290" y="218" width="180" height="64" rx="6" class="caja"/>
+<text x="300" y="238" class="t t-s" text-anchor="start">zsh (inicio de sesión)</text>
+<line x1="472" y1="250" x2="498" y2="250" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="500" y="232" width="99.2" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="549.6" y="252" class="t t-s t-mono" text-anchor="middle">~/.zprofile</text>
+<line x1="600.2" y1="250" x2="608.2" y2="250" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f104-a)"/>
+<rect x="609.2" y="232" width="80" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="649.2" y="252" class="t t-s t-mono" text-anchor="middle">~/.zshrc</text>
+<rect x="20" y="296" width="250" height="64" rx="6" class="caja"/>
+<text x="30" y="316" class="t t-s t-b" text-anchor="start">Cualquier terminal de PowerShell 7</text>
+<line x1="272" y1="328" x2="288" y2="328" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="290" y="296" width="180" height="64" rx="6" class="caja"/>
+<text x="300" y="316" class="t t-s" text-anchor="start">pwsh</text>
+<line x1="472" y1="328" x2="498" y2="328" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="500" y="310" width="80" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="540.0" y="330" class="t t-s t-mono" text-anchor="middle">$PROFILE</text>
+<line x1="581" y1="328" x2="589" y2="328" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f104-a)"/>
+<rect x="590" y="310" width="156.8" height="36" rx="6" class="caja"/>
+<text x="668.4" y="330" class="t t-s t-mono" text-anchor="middle">(no con -NoProfile)</text>
+<rect x="20" y="374" width="250" height="64" rx="6" class="caja"/>
+<text x="30" y="394" class="t t-s t-b" text-anchor="start">Un script:  bash script.sh</text>
+<line x1="272" y1="406" x2="288" y2="406" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="290" y="374" width="180" height="64" rx="6" class="caja"/>
+<text x="300" y="394" class="t t-s" text-anchor="start">Bash (no interactivo)</text>
+<line x1="472" y1="406" x2="498" y2="406" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f104-m)"/>
+<rect x="500" y="388" width="113.60000000000001" height="36" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="556.8" y="408" class="t t-s t-mono" text-anchor="middle">ningún perfil</text>
+</svg></div><figcaption><b>Qué archivo lee cada shell según cómo se abrió.</b> Cuatro situaciones: una terminal gráfica en Linux (Bash lee <code>.bashrc</code>), una conexión <code>ssh</code> o la app Terminal de macOS (shell de inicio de sesión: Bash lee <code>.bash_profile</code> o <code>.profile</code>; zsh lee <code>.zprofile</code> y luego <code>.zshrc</code>), PowerShell (lee <code>$PROFILE</code>, a menos que arranque con <code>-NoProfile</code>) y un script (<code>bash script.sh</code>: no lee ningún perfil de usuario). Las flechas indican el orden de lectura.</figcaption></figure><div class="prose"><p>¿Qué conviene poner en un perfil? Pocas cosas, todas <b>rápidas y silenciosas</b>:</p><ul><li><b>Alias cortos</b> de lo que repites (<code>alias ll='ls -l'</code> en Bash y zsh; <code>Set-Alias ll Get-ChildItem</code> en PowerShell).</li><li><b>Funciones pequeñas</b> y el aviso (<i>prompt</i>) que prefieras.</li><li><b>Una carpeta en el PATH</b>: <code>export PATH="$HOME/.local/bin:$PATH"</code> en Bash y zsh.</li><li>Variables de preferencia, como el editor (<code>export EDITOR=nano</code>).</li></ul><p>Y qué <b>no</b>: <b>contraseñas ni claves de acceso</b> (cada programa que lances las heredará, y el perfil se copia a respaldos y repositorios), <b>comandos lentos</b> (se pagan en cada ventana nueva), <b>mensajes impresos</b> (rompen herramientas como <code>scp</code> (<i>secure copy</i>, copia de archivos por la red) y <code>rsync</code> (<i>remote sync</i>, sincronización de carpetas por la red), que esperan una conexión limpia) y <b>alias que cambian el sentido de un comando</b> (si <code>rm</code> se vuelve «borra sin preguntar», un día lo olvidarás). Dentro de scripts los alias no existen, y un script que funcionaba «en mi terminal» y falla en otra máquina muchas veces dependía de un alias del perfil.</p><p>Si quieres probarlo, hazlo con un cambio mínimo y reversible. Es opcional y no forma parte de las prácticas:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>if (-not (Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force | Out-Null }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Add-Content $PROFILE 'function hoy { Get-Date -Format "yyyy-MM-dd" }'</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>echo "alias hoy='date +%F'" &gt;&gt; ~/.zshrc</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>echo "alias hoy='date +%F'" &gt;&gt; ~/.bashrc</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Esa línea define un comando nuevo, <code>hoy</code>, que imprime la fecha. Un perfil se lee al abrir la siguiente terminal, o en la actual con <code>source ~/.zshrc</code> (o <code>. $PROFILE</code> en PowerShell). Para deshacerlo, abre el archivo con tu editor y borra esa última línea; mientras tanto, <code>pwsh -NoProfile</code>, <code>bash --noprofile --norc</code> o <code>zsh -f</code> arrancan un shell <b>sin perfil</b>, que es la forma de saber si un problema viene de tus ajustes. En Windows PowerShell 5.1 (no en PowerShell 7) la política de ejecución puede impedir que el perfil se cargue; el <a href="12-scripts-de-powershell.html">capítulo 12</a> la explica.</p></div></section>
+<section><h2>Gestores de paquetes: <code>winget</code>, Homebrew, <code>apt</code> y <code>dnf</code></h2><div class="prose"><p>Hasta aquí, un programa se instalaba así: abrir una página, bajar un instalador, hacer clic en «Siguiente» varias veces y esperar que haya puesto el programa donde corresponde. Un <b>gestor de paquetes</b> (<i>package manager</i>) hace lo mismo desde la terminal y con mucho menos azar: busca el programa en un <b>repositorio</b> (<i>repository</i>), un catálogo mantenido por alguien, lo descarga, comprueba que no esté alterado, lo coloca en una carpeta que ya está en tu PATH y recuerda qué instaló para poder actualizarlo o quitarlo. Un <b>paquete</b> (<i>package</i>) es el programa empaquetado con su nombre, su versión y lo que necesita para funcionar (sus <b>dependencias</b>, <i>dependencies</i>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la diferencia entre ir a comprar cada ingrediente a un mercado distinto, sin saber de quién viene, y pedir a una central de abastecimiento que tiene un catálogo, fabricantes conocidos y una etiqueta con el contenido y la fecha. La central te entrega el pedido en tu despensa (una carpeta del PATH) y apunta qué te dio, para poder retirar o renovar un producto después.</p></div><div class="prose"><p>Cada familia de sistemas tiene el suyo, y los cuatro más comunes se usan casi igual:</p><div class="tbl"><table><thead><tr><th>Sistema</th><th>Gestor</th><th>Buscar</th><th>Instalar</th><th>Actualizar y quitar</th></tr></thead><tbody><tr><td>Windows 10 (1809 o posterior) y 11</td><td><code>winget</code> (con el Instalador de aplicaciones)</td><td><code>winget search jq</code></td><td><code>winget install jqlang.jq</code></td><td><code>winget upgrade</code>, <code>winget uninstall jqlang.jq</code></td></tr><tr><td>macOS (y Linux)</td><td>Homebrew (<code>brew</code>)</td><td><code>brew search jq</code></td><td><code>brew install jq</code></td><td><code>brew upgrade</code>, <code>brew uninstall jq</code></td></tr><tr><td>Debian y Ubuntu</td><td><code>apt</code></td><td><code>apt search jq</code></td><td><code>sudo apt install jq</code></td><td><code>sudo apt upgrade</code>, <code>sudo apt remove jq</code></td></tr><tr><td>Fedora</td><td><code>dnf</code></td><td><code>dnf search jq</code></td><td><code>sudo dnf install jq</code></td><td><code>sudo dnf upgrade</code>, <code>sudo dnf remove jq</code></td></tr></tbody></table></div><p><code>winget</code> se instala con la aplicación «Instalador de aplicaciones» de Microsoft y existe desde Windows 10 versión 1809. <b>Homebrew</b> es el gestor más usado en macOS y no viene con el sistema: se instala una vez, con el comando de su sitio oficial, y desde entonces deja sus programas en <code>/opt/homebrew/bin</code> (en Mac con chip Apple) o <code>/usr/local/bin</code> (Mac con Intel) y, a diferencia de <code>apt</code> y <code>dnf</code>, no pide <code>sudo</code>. <code>apt</code> es el gestor de Debian y Ubuntu y <code>dnf</code> el de Fedora y su familia. Leer el catálogo (<code>search</code>, <code>show</code>, <code>info</code>) no cambia nada en tu equipo; instalar, actualizar y quitar sí, y en <code>apt</code> y <code>dnf</code> piden <code>sudo</code> (visto en el <a href="08-usuarios-y-permisos.html">capítulo 8</a>). Por eso en este curso <b>solo buscamos</b>, y la instalación se muestra en el texto.</p></div><figure class="fig fig-flujo" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:700px" role="img" aria-label="Del catálogo a tu PATH, frente a pegar un comando de internet. Camino con gestor de paquetes: pides winget install jq o apt install jq; el gestor consulta el repositorio, descarga el paquete y comprueba su huella SHA-256 o la firma; si coincide, lo instala en una carpeta del PATH, y si no coincide, se detiene y no instala nada. Camino sin gestor: pegas curl dirección barra vertical bash; el script se ejecuta en el mismo instante, sin leerlo, y puede cambiar, quedar a medias o enviar las variables de entorno a otro servidor." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f105-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f105-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f105-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f105-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">DEL CATÁLOGO A TU PATH, O PEGAR UN COMANDO A CIEGAS</text>
+<text x="20" y="50" class="t t-xs t-b t-m" text-anchor="start" style="fill:var(--good)">CON UN GESTOR DE PAQUETES</text>
+<rect x="20" y="62" width="400" height="46" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="30" y="82" class="t t-s t-mono" text-anchor="start">1  Pides:  winget install jq   |   apt install jq</text>
+<line x1="220" y1="110" x2="220" y2="130" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f105-g)"/>
+<rect x="20" y="132" width="400" height="46" rx="6" class="caja"/>
+<text x="30" y="152" class="t t-s" text-anchor="start">2  Consulta el repositorio (catálogo con revisión)</text>
+<line x1="220" y1="180" x2="220" y2="200" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f105-g)"/>
+<rect x="20" y="202" width="400" height="46" rx="6" class="caja"/>
+<text x="30" y="222" class="t t-s" text-anchor="start">3  Descarga y comprueba la huella SHA-256 o la firma</text>
+<line x1="120" y1="250" x2="120" y2="290" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f105-g)"/>
+<line x1="320" y1="250" x2="320" y2="290" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f105-w)"/>
+<text x="130" y="276" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">coincide</text>
+<text x="330" y="276" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">no coincide</text>
+<rect x="20" y="292" width="190" height="74" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="115.0" y="312" class="t t-s t-b" text-anchor="middle">4  Instala en una carpeta</text>
+<text x="115.0" y="328" class="t t-s" text-anchor="middle">que ya está en tu PATH</text>
+<text x="115.0" y="344" class="t t-s" text-anchor="middle">y lo registra</text>
+<rect x="230" y="292" width="190" height="74" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="325.0" y="312" class="t t-s t-b" text-anchor="middle">Se detiene</text>
+<text x="325.0" y="328" class="t t-s" text-anchor="middle">y no instala nada</text>
+<text x="480" y="50" class="t t-xs t-b t-m" text-anchor="start" style="fill:var(--warm)">SIN GESTOR:  curl https://…  |  bash</text>
+<rect x="480" y="62" width="400" height="46" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="490" y="82" class="t t-s" text-anchor="start">1  Pegas la línea que viste en una página</text>
+<line x1="680" y1="110" x2="680" y2="130" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f105-w)"/>
+<rect x="480" y="132" width="400" height="46" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="490" y="152" class="t t-s" text-anchor="start">2  Descarga un script y lo ejecuta ya mismo</text>
+<line x1="680" y1="180" x2="680" y2="200" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f105-w)"/>
+<rect x="480" y="202" width="400" height="46" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="490" y="222" class="t t-s" text-anchor="start">3  Nadie lo leyó ni comprobó su huella</text>
+<line x1="680" y1="250" x2="680" y2="290" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f105-w)"/>
+<rect x="480" y="292" width="400" height="74" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="490" y="312" class="t t-s" text-anchor="start">Puede ser distinto de lo que viste,</text>
+<text x="490" y="328" class="t t-s" text-anchor="start">ejecutarse a medias, o enviar a otro</text>
+<text x="490" y="344" class="t t-s" text-anchor="start">servidor las variables de tu entorno (env)</text>
+<rect x="20" y="396" width="860" height="78" rx="6" class="caja"/>
+<text x="30" y="415" class="t t-s t-b" text-anchor="start">Lo seguro, sin gestor: descargar a un archivo, leerlo, comparar su huella, y recién ejecutarlo</text>
+<text x="30" y="434" class="t t-s t-mono" text-anchor="start">curl -LO https://…/instalar.sh   →   less instalar.sh   →   sha256sum instalar.sh   →   bash instalar.sh</text>
+<text x="30" y="450" class="t t-s t-m" text-anchor="start">Cada flecha es una pausa en la que puedes mirar y decidir.</text>
+</svg></div><figcaption><b>Del catálogo a tu PATH.</b> Pides <code>winget install jq</code> o <code>apt install jq</code>. El gestor consulta el repositorio, descarga el paquete y comprueba su huella (<b>SHA-256</b>, <i>Secure Hash Algorithm</i>, algoritmo de resumen seguro de 256 bits) o la firma del repositorio. Si coincide, lo instala en una carpeta que ya está en el PATH; si no coincide, se detiene y no instala nada. A la derecha, el camino sin gestor: descargar un instalador de una página cualquiera y ejecutarlo sin ninguna comprobación.</figcaption></figure><div class="prose"><p>Instalar un programa, entonces, se reduce a dos cosas que ya conoces: <b>copiar un archivo ejecutable a una carpeta</b> y <b>que esa carpeta esté en el PATH</b>. Si después de instalar algo el shell responde «no encontrado», casi siempre es una de dos: la terminal se abrió antes y heredó el PATH anterior (cierra y abre otra), o la carpeta del programa no está en el PATH. Para saber cuál versión ofrece tu repositorio, y de dónde, cada gestor tiene su comando de detalle, también de solo lectura:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>winget show jqlang.jq</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>brew info jq</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>apt policy jq</code><button type="button" class="copiar">Copiar</button></div></div></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Busca un programa sin instalarlo y mira de qué repositorio viene</h3></div><p>Las tres búsquedas solo leen el catálogo. Usa el que corresponda a tu sistema; en Fedora, <code>dnf search jq</code> y <code>dnf info jq</code> cumplen el mismo papel. Si <code>winget</code> pregunta la primera vez por los términos de la fuente de datos, acéptalos: es una pregunta sobre el catálogo, no instala nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>winget search jq</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>winget show jqlang.jq</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>brew search jq</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>brew info jq</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>apt search jq</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>apt policy jq</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la lista tiene varios resultados parecidos; ¿cuál es el que buscas? En <code>winget</code> fíjate en la columna <b>Origen</b> (de qué repositorio sale) y en el campo <code>Instalador SHA256</code> de <code>winget show</code>; en <code>brew info</code>, la dirección de donde sale la fórmula y su versión; en <code>apt policy</code>, el repositorio y la versión «candidata» que se instalaría. Compara con la versión que ves en la página del propio programa: a veces es anterior, sobre todo en <code>apt</code>, que prefiere versiones probadas a las más recientes.</p></div></section>
+<section><h2>De dónde vienen los programas: repositorios, firmas y por qué no pegar comandos de desconocidos</h2><div class="prose"><p>Ejecutar un programa es darle permiso de hacer lo que tú puedes hacer: leer tus archivos, borrarlos, mandarlos a otra parte, usar tus claves del entorno. Por eso la pregunta de fondo no es «¿cómo se instala?» sino «¿de quién me fío?». Tres eslabones forman la cadena de confianza:</p><ul><li><b>El repositorio:</b> quién lo mantiene y cómo decide qué entra. El de <code>apt</code> de una distribución, el de Homebrew y el catálogo comunitario de <code>winget</code> tienen revisión pública; una página cualquiera, no.</li><li><b>La integridad:</b> que el archivo que llegó sea exactamente el que el autor publicó. Se comprueba con una <b>suma de verificación</b> o <b>huella</b> (<i>checksum</i>, <i>hash</i>), una cadena corta calculada a partir del contenido (basta cambiar un solo byte para que salga otra), y con una <b>firma digital</b> (<i>digital signature</i>), que además prueba quién la hizo. <code>apt</code> verifica la firma de la lista de paquetes de cada repositorio con una clave pública que aceptaste al agregarlo; <code>winget</code> compara el SHA-256 del instalador con el que figura en el manifiesto publicado (el mismo que ves en <code>winget show</code>) y se detiene si no coinciden; las fórmulas de Homebrew declaran el SHA-256 de lo que descargan.</li><li><b>Tú:</b> que sepas qué estás ejecutando. Es el eslabón que ningún gestor puede reforzar por ti.</li></ul><p>Cuando descargas un archivo a mano, la comprobación es manual y está al alcance de un comando. Si el proyecto publica el SHA-256 de su instalador (en su página oficial, por un camino distinto al del archivo), calculas el tuyo y los comparas:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-FileHash instalador.zip -Algorithm SHA256</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>shasum -a 256 instalador.zip</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>sha256sum instalador.zip</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si las dos cadenas son idénticas, el archivo no cambió en el camino. Si difieren en una sola letra, no lo ejecutes.</p><p>Ahora la costumbre más peligrosa de la línea de comandos: la instrucción de «pega esto en tu terminal» que termina en <code>| bash</code> en Linux y macOS, o en <code>| iex</code> (<code>irm https://…/instalar.ps1 | iex</code>) en PowerShell. Descarga un script y lo ejecuta <b>en el mismo instante</b>, sin que lo veas. Tiene tres problemas, y ninguno es teórico:</p><ol class="steps"><li><span><b>No lo has leído.</b> Lo que pegaste puede hacer cualquier cosa con tus permisos. Quien te dio la línea puede ser honesto y el script, ya no (la página donde está alojado puede haber sido modificada).</span></li><li><span><b>Puede cambiar entre dos peticiones.</b> El servidor sabe cuándo lo pide un navegador y cuándo <code>curl</code>, y es posible servir un script distinto a cada uno: lo que leíste en la página no tiene por qué ser lo que descargó tu terminal.</span></li><li><span><b>Puede ejecutarse a medias.</b> Si la conexión se corta a mitad de camino, Bash ejecuta lo que llegó, que puede ser media orden.</span></li></ol></div><div class="caso"><b>Un caso real</b><p>Entre el 31 de enero y el 1 de abril de 2021, un tercero alteró el script «Bash Uploader» de una herramienta pública de medición de pruebas de software (Codecov), que muchos equipos descargaban y ejecutaban en sus sistemas de integración continua con una línea de ese estilo, <code>curl -s https://…/bash | bash</code>. La línea añadida enviaba a un servidor ajeno el resultado de <code>env</code>: <b>todas las variables de entorno</b> del equipo que lo ejecutó, es decir, las claves y los <b>tokens</b> (<i>token</i>, una credencial en forma de texto que da acceso a un servicio) que ese entorno guardaba. Lo descubrió un cliente que comparó la huella (<code>shasum</code>) del script descargado con la publicada en el repositorio del proyecto. Es, en una sola historia, todo lo de este capítulo: un script ejecutado sin leerlo y un entorno lleno de secretos que un hijo heredó sin preguntar.</p></div><div class="prose"><p>Lo seguro cuesta un par de líneas más, y cada paso agrega una pausa en la que puedes mirar. Con una dirección de ejemplo (<code>example.com</code> es un dominio reservado para ejemplos y esa ruta no existe). Es un ejemplo para leer, no una práctica; si lo ejecutas, hazlo dentro de <code>oficina</code> y borra el archivo al terminar, porque <code>-O</code> guarda lo descargado en la carpeta donde estás:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe -LO https://example.com/instalar.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content instalar.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-FileHash instalar.ps1 -Algorithm SHA256</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>curl -LO https://example.com/instalar.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>less instalar.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>shasum -a 256 instalar.sh</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>curl -LO https://example.com/instalar.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>less instalar.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sha256sum instalar.sh</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Descarga a un archivo, <b>léelo</b> (<code>less</code> en Bash; <code>Get-Content</code> en PowerShell), compara su huella con la publicada por el proyecto en otro canal y recién entonces ejecútalo, si decides hacerlo. Muchas herramientas respetables, Homebrew incluida, ofrecen su instalación con una línea de este tipo: no significa que sean peligrosas, sino que la decisión de confiar es tuya, y se toma <b>sabiendo de quién viene</b>. La cadena de suministro de paquetes (los programas de terceros que usan otros programas) es el tema de <a href="https://aaramirez.github.io/seguridad-informatica/11-cadena-de-suministro.html" target="_blank" rel="noopener">Seguridad informática, capítulo 11</a>.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>El shell busca los comandos en el PATH, en orden; quien controla el PATH controla qué se ejecuta. Cada programa recibe una copia del entorno de quien lo lanzó: lo exportado llega al hijo, lo que el hijo cambia no vuelve al padre. Los perfiles guardan tus preferencias y deben ser pocos, rápidos y silenciosos. Y los gestores de paquetes instalan con catálogo, huella y firma lo que, si lo pegas desde una página desconocida, instalas con los ojos cerrados.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>Escribes <code>ls</code> y el shell ejecuta un programa de <code>/home/usuario/.local/bin</code> y no el de <code>/usr/bin</code>, aunque los dos existen. ¿Por qué?</summary><p>Porque busca en las carpetas del PATH en orden y se detiene en la primera coincidencia; <code>/home/usuario/.local/bin</code> va antes que <code>/usr/bin</code>, así que el <code>ls</code> de ahí gana.</p></details><details><summary>¿Qué diferencia hay entre <code>PROYECTO=ventas</code> y <code>export PROYECTO=ventas</code> cuando después ejecutas <code>bash -c 'echo $PROYECTO'</code>?</summary><p>Sin <code>export</code> es una variable solo del shell y el hijo la ve vacía; con <code>export</code> pasa a ser una variable de entorno y el hijo recibe una copia con su valor.</p></details><details><summary>Un script hace <code>cd /tmp</code> y al terminar sigues en la misma carpeta. ¿Es un fallo del script?</summary><p>No. El script corre en un proceso hijo, y el <code>cd</code> cambia la carpeta de ese hijo, no la de tu shell. Para que actúe sobre tu shell hay que leerlo en el mismo proceso, con <code>source</code> o con un punto.</p></details><details><summary>Cambiaste el PATH de forma permanente en Windows y tu terminal abierta no lo ve. ¿Qué haces y por qué?</summary><p>Cierras la terminal y abres otra: cada terminal heredó una copia del entorno cuando nació y no se entera de cambios posteriores.</p></details><details><summary>¿Por qué no es buena idea poner la clave de un servicio en <code>.bashrc</code> o <code>$PROFILE</code>?</summary><p>Porque queda en el entorno de cada ventana y la heredan todos los programas que lances; además el perfil se copia a respaldos y repositorios de ajustes.</p></details><details><summary>¿Qué tiene de peligroso <code>curl https://… | bash</code>, y cuál es la alternativa?</summary><p>Ejecuta un script sin que lo hayas leído, que además puede ser distinto de lo que viste en el navegador o ejecutarse incompleto. La alternativa: descargar a un archivo, leerlo, comparar su huella con la publicada y recién entonces ejecutarlo.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>En muchas distribuciones de Linux, <code>/bin</code> no es una carpeta distinta de <code>/usr/bin</code> sino un enlace hacia ella. ¿Qué es un enlace simbólico y por qué se hizo esa fusión?<small>Pista: busca «usrmerge» o «merged-usr».</small></li><li>¿Qué es el cifrado de clave pública y cómo prueba una firma digital que un paquete lo publicó quien dice?<small>Pista: busca «firma digital explicación» y «GnuPG».</small></li><li>¿Qué es el control de cuentas de usuario (<i>User Account Control</i>, UAC) de Windows y por qué algunas instalaciones con <code>winget</code> piden permisos de administrador?<small>Pista: busca «Windows UAC elevación» y «winget installer scope».</small></li><li>¿Qué diferencia hay entre <code>apt</code> y <code>apt-get</code>, y por qué <code>apt</code> avisa que no tiene una interfaz estable para usarlo en scripts?<small>Pista: lee el aviso que imprime <code>apt</code> y busca «apt vs apt-get».</small></li><li>¿Qué es una compilación reproducible (<i>reproducible build</i>) y cómo ayuda a confiar en un programa que no compilaste tú?<small>Pista: busca «reproducible-builds.org».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://man7.org/linux/man-pages/man1/bash.1.html" target="_blank" rel="noopener">Manual de Bash: archivos de inicio (man7.org) <small>la sección INVOCATION explica qué lee Bash según cómo se abrió, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles" target="_blank" rel="noopener">about_Profiles, Microsoft Learn <small>los cuatro perfiles de PowerShell y sus rutas en Windows, macOS y Linux, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables" target="_blank" rel="noopener">about_Environment_Variables, Microsoft Learn <small>la unidad <code>Env:</code>, los ámbitos de usuario y de proceso y cómo se heredan, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_precedence" target="_blank" rel="noopener">about_Command_Precedence, Microsoft Learn <small>el orden de resolución de un nombre en PowerShell: alias, función, cmdlet y programa, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/windows/package-manager/winget/" target="_blank" rel="noopener">Documentación de winget, Microsoft Learn <small>instalación y uso del gestor de Windows, en inglés</small></a><a class="vid" href="https://docs.brew.sh/" target="_blank" rel="noopener">Documentación de Homebrew <small>instalación, preguntas frecuentes y uso del gestor de macOS y Linux, en inglés</small></a><a class="vid" href="https://wiki.debian.org/SecureApt" target="_blank" rel="noopener">SecureApt en la wiki de Debian <small>cómo <code>apt</code> firma y verifica los repositorios, en inglés</small></a><a class="vid" href="https://about.codecov.io/security-update/" target="_blank" rel="noopener">Aviso de seguridad de Codecov sobre el Bash Uploader <small>el caso del capítulo contado por la propia empresa, en inglés</small></a><a class="vid" href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener">The Linux Command Line, de William Shotts <small>libro gratuito; sus capítulos sobre el entorno y la instalación de programas, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="10-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const MUNDO={
+  linux:{
+    shell:'Bash',prompt:'usuario@oficina-pc:~$',sep:'/',ci:false,
+    dirs:['/home/usuario/.local/bin','/usr/local/bin','/usr/bin','/bin'],
+    archivos:{'/home/usuario/.local/bin':['reporte'],'/usr/local/bin':['node'],'/usr/bin':['ls','grep','awk','sort','python3','git','curl','ssh','ping','top'],'/bin':['bash','sh','cat']},
+    alias:{ll:'ls -l'},incorporados:['cd','echo','export','type','pwd','alias'],
+    ejemplos:['ls','python3','jq','cd','ll','./ls','LS'],
+    ext:false
+  },
+  win:{
+    shell:'PowerShell',prompt:'PS C:\\Users\\usuario>',sep:'\\',ci:true,
+    dirs:['C:\\Users\\usuario\\AppData\\Local\\Microsoft\\WindowsApps','C:\\Program Files\\PowerShell\\7','C:\\Windows\\System32','C:\\Windows'],
+    archivos:{'C:\\Users\\usuario\\AppData\\Local\\Microsoft\\WindowsApps':['winget.exe'],'C:\\Program Files\\PowerShell\\7':['pwsh.exe'],'C:\\Windows\\System32':['ping.exe','curl.exe','tracert.exe','ipconfig.exe','where.exe','cmd.exe','ssh.exe','notepad.exe'],'C:\\Windows':['explorer.exe','notepad.exe']},
+    alias:{ls:'Get-ChildItem',dir:'Get-ChildItem',cat:'Get-Content',cd:'Set-Location',echo:'Write-Output',cp:'Copy-Item',rm:'Remove-Item'},incorporados:[],
+    ejemplos:['ls','ping','notepad','jq','Get-Date','.\\ping','PING'],
+    ext:true
+  }
+};
+let paso=0,pasos=[],resultado=null;
+function esCmdlet(c){return /^[A-Za-z]+-[A-Za-z]+$/.test(c);}
+function norm(m,s){return m.ci?s.toLowerCase():s;}
+function nombreArchivo(m,c,f){ // ¿este archivo responde al nombre escrito?
+  const a=norm(m,c),b=norm(m,f);
+  if(a===b)return true;
+  return m.ext&&b===a+'.exe';
+}
+function construye(){
+  const m=MUNDO[$('#c10l1-so').value];
+  const c=$('#c10l1-cmd').value.trim();
+  const fal=$('#c10l1-fal').value;
+  const arch={};m.dirs.forEach(d=>{arch[d]=m.archivos[d].slice();});
+  const conBarra=c.indexOf('/')>=0||c.indexOf('\\')>=0;
+  let falsoEn=null,nombreFalso=null;
+  if(c&&!conBarra&&fal!=='no'){
+    falsoEn=fal==='ini'?m.dirs[0]:m.dirs[m.dirs.length-1];
+    nombreFalso=m.ext?c.toLowerCase()+'.exe':c;
+    arch[falsoEn]=arch[falsoEn].concat([nombreFalso]);
+  }
+  if(!c)return {m,c,P:[],vacio:true};
+  const P=[];let encontrado=null;
+  const aliasKey=Object.keys(m.alias).find(k=>norm(m,k)===norm(m,c));
+  const inc=m.shell==='Bash'?m.incorporados.includes(c):esCmdlet(c);
+  P.push({k:'alias',res:aliasKey?'sí: '+aliasKey+' → '+m.alias[aliasKey]:'no',ok:!!aliasKey});
+  if(aliasKey)encontrado={tipo:'alias',txt:m.alias[aliasKey]};
+  if(!encontrado){
+    P.push({k:'fun',res:'no (no hay ninguna definida)',ok:false});
+    P.push({k:'inc',res:inc?(m.shell==='Bash'?'sí: está dentro del propio shell':'sí: está dentro de PowerShell'):'no',ok:inc});
+    if(inc)encontrado={tipo:'inc',txt:c};
+  }
+  if(!encontrado){
+    P.push({k:'barra',res:conBarra?'sí: no se busca en el PATH':'no: se busca en el PATH',ok:conBarra});
+    if(conBarra)encontrado={tipo:'barra',txt:c};
+  }
+  if(!encontrado){
+    m.dirs.forEach(d=>{
+      if(encontrado)return;
+      const f=arch[d].find(x=>nombreArchivo(m,c,x))||null;
+      const esFalso=!!(f&&d===falsoEn&&f===nombreFalso);
+      P.push({k:'dir',ruta:d,res:f?'sí: '+f:'no',ok:!!f,falso:esFalso});
+      if(f)encontrado={tipo:'dir',ruta:d+m.sep+f,falso:esFalso};
+    });
+  }
+  const todas=[];
+  if(aliasKey)todas.push({txt:m.shell==='Bash'?c+' es un alias de «'+m.alias[aliasKey]+'»':'Alias → '+m.alias[aliasKey]});
+  if(m.shell==='Bash'&&m.incorporados.includes(c))todas.push({txt:c+' es un comando incorporado del shell'});
+  if(m.shell!=='Bash'&&esCmdlet(c))todas.push({txt:'Cmdlet → '+c});
+  if(!conBarra)m.dirs.forEach(d=>{arch[d].forEach(f=>{if(nombreArchivo(m,c,f))todas.push({txt:d+m.sep+f,falso:d===falsoEn&&f===nombreFalso});});});
+  else todas.push({txt:'con barra no se busca: se usa la ruta que escribiste'});
+  return {m,c,P,encontrado,todas,conBarra,falsoEn};
+}
+function pinta(){
+  const S=construye();
+  const m=S.m,L=$('#c10l1-lista');L.textContent='';
+  const T=$('#c10l1-term');T.textContent='';
+  const A=$('#c10l1-all');A.textContent='';
+  const o=$('#c10l1-out');o.textContent='';const sp=document.createElement('span');
+  if(S.vacio){sp.textContent='Escribe un comando (por ejemplo ls) y pulsa «Paso».';o.appendChild(sp);return;}
+  const total=S.P.length;
+  const filasDef=[{k:'alias',etq:'¿Es un alias?'},{k:'fun',etq:'¿Es una función?'},{k:'inc',etq:m.shell==='Bash'?'¿Es un comando incorporado?':'¿Es un cmdlet?'},{k:'barra',etq:'¿Lleva barra (./ o .\\)?'}].concat(m.dirs.map(d=>({k:'dir',ruta:d,etq:d})));
+  filasDef.forEach((f,i)=>{
+    const idx=S.P.findIndex(p=>p.k===f.k&&(f.k!=='dir'||p.ruta===f.ruta));
+    const li=document.createElement('li');li.className='c10l1-fila';
+    const n=document.createElement('span');n.className='c10l1-n';n.textContent=String(i+1);
+    const r=document.createElement('span');r.className='c10l1-ruta';r.textContent=f.etq;
+    const e=document.createElement('span');e.className='c10l1-est';
+    if(idx<0){li.classList.add('pend');e.textContent='no se llega: ya se resolvió antes';}
+    else if(idx>paso){li.classList.add('pend');e.textContent='pendiente';}
+    else if(idx===paso){li.classList.add('act');e.textContent='revisando…';}
+    else{
+      const p=S.P[idx];e.textContent=p.res;
+      if(p.ok){li.classList.add(p.falso?'fal':'ok');if(p.falso)e.textContent+='  ← ¡el falso!';}
+      else li.classList.add('no');
+    }
+    li.appendChild(n);li.appendChild(r);li.appendChild(e);L.appendChild(li);
+  });
+  const fin=paso>=total;
+  const linea=(cls,tx)=>{const s=document.createElement('span');s.className=cls;s.textContent=tx;T.appendChild(s);};
+  linea('p',m.prompt+' ');linea('e',S.c+'\n');
+  const noSeReconoce='El término «'+S.c+'» no se reconoce como nombre de un cmdlet, función, archivo de script o programa ejecutable.\n';
+  if(fin){
+    const f=S.encontrado;
+    if(!f){
+      linea('x',m.shell==='Bash'?'bash: '+S.c+': command not found\n':noSeReconoce);
+      linea('m',m.shell==='Bash'?'(código de salida 127)':'(error: la búsqueda no encontró nada)');
+    }else if(f.tipo==='barra'){
+      linea('x',m.shell==='Bash'?'bash: '+S.c+': No such file or directory\n':noSeReconoce);
+      linea('m','(no hay ese archivo en la carpeta actual; el PATH ni se miró)');
+    }else if(f.falso){
+      linea('x','¡Se ejecutó '+f.ruta+', el programa FALSO!\n');
+      linea('m','(él decide qué imprime: puede copiar tus datos y después llamar al verdadero)');
+    }else if(f.tipo==='dir')linea('m','(se ejecuta '+f.ruta+')');
+    else if(f.tipo==='alias')linea('m','(se ejecuta «'+f.txt+'»: el alias se expande antes de buscar nada)');
+    else linea('m','(se ejecuta dentro del shell; ninguna carpeta del PATH se consulta)');
+  }else linea('m','…');
+  S.todas.forEach(t=>{const li=document.createElement('li');li.textContent=t.txt+(t.falso?'  ← falso':'');if(t.falso)li.className='f';A.appendChild(li);});
+  if(!S.todas.length){const li=document.createElement('li');li.textContent='(ninguna: «no encontrado»)';A.appendChild(li);}
+  $('#c10l1-tit-all').textContent=m.shell==='Bash'?'Lo que diría  type -a '+S.c:'Lo que diría  Get-Command -All '+S.c;
+  if(paso===0)sp.textContent='Comando «'+S.c+'» en '+m.shell+'. Pulsa «Paso»: el shell empieza por los alias, las funciones y los incorporados, y solo después recorre el PATH.';
+  else if(!fin){
+    const p=S.P[paso-1];
+    sp.textContent='Paso '+paso+': '+(p.k==='dir'?'carpeta '+p.ruta+' → '+p.res:filasDef.find(f=>f.k===p.k).etq+' '+p.res)+'. Sigue.';
+  }else{
+    const f=S.encontrado;
+    if(!f)sp.textContent='Recorrió las '+m.dirs.length+' carpetas del PATH sin encontrar «'+S.c+'»: no está instalado (en Linux las mayúsculas cuentan; en Windows no). Respuesta: no encontrado.';
+    else if(f.tipo==='barra')sp.textContent='Con barra (./ls, .\\ping) el shell no consulta el PATH: va al archivo de esa ruta. Por eso un programa de la carpeta actual se ejecuta así, con la ruta escrita.';
+    else if(f.tipo==='dir'&&f.falso)sp.textContent='Ganó el programa falso: estaba en una carpeta que se revisa antes que la verdadera y el shell se detiene en la primera coincidencia. Quien controla el PATH controla qué se ejecuta.';
+    else if(f.tipo==='dir'){
+      const n=S.P.filter(p=>p.k==='dir').length;
+      sp.textContent='Se detuvo en '+f.ruta+', la primera coincidencia, tras revisar '+n+' carpeta(s)'+(S.falsoEn?'; el falso, más atrás en el PATH, nunca se alcanza':'')+'.';
+    }
+    else if(f.tipo==='alias')sp.textContent='Era un alias: se expande y se vuelve a buscar el comando real. El PATH no decidió nada todavía.';
+    else sp.textContent='Es un comando de la propia herramienta: gana a cualquier archivo del PATH, aunque exista uno con el mismo nombre (incluido un falso).';
+  }
+  o.appendChild(sp);
+}
+function reinicia(){paso=0;pinta();}
+function avanza(){const S=construye();if(S.vacio)return;if(paso<S.P.length){paso++;pinta();}}
+const ej=$('#c10l1-ej');
+function chips(){ej.textContent='';MUNDO[$('#c10l1-so').value].ejemplos.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.addEventListener('click',()=>{$('#c10l1-cmd').value=x;reinicia();});ej.appendChild(b);});}
+$('#c10l1-so').addEventListener('change',()=>{const w=$('#c10l1-so').value==='win';$('#c10l1-cmd').value=w?'ping':'ls';chips();reinicia();});
+$('#c10l1-cmd').addEventListener('input',reinicia);
+$('#c10l1-fal').addEventListener('change',reinicia);
+$('#c10l1-paso').addEventListener('click',avanza);
+$('#c10l1-todo').addEventListener('click',()=>{const S=construye();if(S.vacio)return;paso=S.P.length;pinta();});
+$('#c10l1-rs').addEventListener('click',reinicia);
+chips();pinta();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="10-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const BASE={
+  bash:[['HOME','/home/usuario'],['USER','usuario'],['LANG','es_EC.UTF-8']],
+  ps:[['USERPROFILE','C:\\Users\\usuario'],['USERNAME','usuario'],['Path','C:\\Windows\\System32;…']]
+};
+let padre,hijo,uno,msg,term;
+function nombreValido(n){return /^[A-Za-z_][A-Za-z0-9_]*$/.test(n);}
+function sh(){return $('#c10l2-sh').value;}
+function nom(){return $('#c10l2-nom').value.trim();}
+function val(){return $('#c10l2-val').value;}
+function reinicia(){
+  padre={shell:[],env:BASE[sh()].map(x=>x.slice())};
+  hijo=null;uno=null;term=[];
+  msg='Elige cómo definir la variable, pulsa «Definir», lanza un hijo y mira qué ve. Cada definición que cambies empieza de cero con «Reiniciar».';
+  pinta();
+}
+function opciones(){
+  const s=sh(),n=nom()||'NOMBRE',v=val();
+  const sel=$('#c10l2-modo');const antes=sel.value;sel.textContent='';
+  const lista=s==='bash'?[['shell',n+'='+v+'   (solo del shell)'],['entorno','export '+n+'='+v+'   (exportada)'],['uno',n+'='+v+' comando   (solo para ese comando)']]
+    :[['shell','$'+n.toLowerCase()+" = '"+v+"'   (variable de PowerShell)"],['entorno','$env:'+n.toUpperCase()+" = '"+v+"'   (variable de entorno)"]];
+  lista.forEach(x=>{const o=document.createElement('option');o.value=x[0];o.textContent=x[1];sel.appendChild(o);});
+  if(lista.some(x=>x[0]===antes))sel.value=antes;
+}
+function fila(t,k,v,cls){
+  const tr=document.createElement('tr');if(cls)tr.className=cls;
+  const a=document.createElement('td');a.textContent=k;const b=document.createElement('td');b.textContent=v;tr.appendChild(a);tr.appendChild(b);t.appendChild(tr);
+}
+function nomEnv(n){return sh()==='ps'?n.toUpperCase():n;}
+function nomSh(n){return sh()==='ps'?n.toLowerCase():n;}
+function pinta(){
+  const tp=$('#c10l2-padre');tp.textContent='';
+  padre.env.forEach(x=>fila(tp,x[0],x[1],x.nuevo?'nuevo':''));
+  padre.shell.forEach(x=>fila(tp,sh()==='ps'?'$'+x[0]:x[0],x[1],'sh'));
+  const th=$('#c10l2-hijot');th.textContent='';
+  const med=$('#c10l2-med');
+  if(!hijo){$('#c10l2-th').textContent='Proceso hijo (todavía no existe)';const tr=document.createElement('tr');tr.className='vacia';const td=document.createElement('td');td.colSpan=2;td.textContent='pulsa «Lanzar un hijo»';tr.appendChild(td);th.appendChild(tr);med.className='c10l2-med';}
+  else{
+    $('#c10l2-th').textContent=hijo.vivo?'Proceso hijo (en marcha)':'Proceso hijo (ya terminó)';
+    hijo.env.forEach(x=>fila(th,x[0],x[1],x.cambio?'cambio':(x.nuevo?'nuevo':'')));
+    med.className='c10l2-med';
+  }
+  const T=$('#c10l2-term');T.textContent='';
+  term.forEach(l=>{const s=document.createElement('span');s.className=l[0];s.textContent=l[1];T.appendChild(s);});
+  if(!term.length){const s=document.createElement('span');s.className='m';s.textContent='(aquí aparece lo que imprimen el padre y el hijo)';T.appendChild(s);}
+  $('#c10l2-cam').disabled=!hijo||!hijo.vivo;
+  const o=$('#c10l2-out');o.textContent='';const sp=document.createElement('span');sp.textContent=msg;o.appendChild(sp);
+}
+function prompt(){return sh()==='bash'?'usuario@oficina-pc:~$ ':'PS C:\\Users\\usuario> ';}
+function define(){
+  const n=nom();
+  if(!nombreValido(n)){msg='El nombre no es válido: usa letras, números y guion bajo, sin empezar por un número.';pinta();return;}
+  const v=val(),m=$('#c10l2-modo').value;
+  const N=nomEnv(n);
+  /* quita definiciones previas del mismo nombre */
+  padre.shell=padre.shell.filter(x=>x[0]!==nomSh(n));
+  padre.env=padre.env.filter(x=>x[0]!==N);
+  uno=null;
+  if(sh()==='bash'){
+    if(m==='shell'){padre.shell.push([n,v]);term.push(['p',prompt()],['e',n+'='+v+'\n']);msg='«'+n+'» existe, pero solo dentro de este shell: es una variable del shell. Lanza un hijo y mira si la ve.';}
+    else if(m==='entorno'){const x=[n,v];x.nuevo=true;padre.env.push(x);term.push(['p',prompt()],['e','export '+n+'='+v+'\n']);msg='«'+n+'» ahora es una variable de entorno: se copiará a cada proceso que lance este shell.';}
+    else{uno={n:n,v:v};term.push(['p',prompt()],['e',n+'='+v+' comando\n']);msg='«'+n+'» no se guardó en el shell: viajará solo con el próximo hijo que lances.';}
+  }else{
+    if(m==='shell'){padre.shell.push([nomSh(n),v]);term.push(['p',prompt()],['e','$'+nomSh(n)+" = '"+v+"'\n"]);msg='«$'+nomSh(n)+'» es una variable de PowerShell: existe en esta sesión, pero no es de entorno. Lanza un hijo y mira si la ve.';}
+    else{const x=[N,v];x.nuevo=true;padre.env.push(x);term.push(['p',prompt()],['e','$env:'+N+" = '"+v+"'\n"]);msg='«$env:'+N+'» es una variable de entorno: se copiará a cada proceso que lance esta sesión.';}
+  }
+  pinta();
+}
+function lanza(){
+  const n=nom();
+  if(!nombreValido(n)){msg='Escribe primero un nombre válido y define la variable.';pinta();return;}
+  const N=nomEnv(n);
+  hijo={vivo:true,env:padre.env.map(x=>{const c=x.slice();return c;})};
+  let visible=false,valor='';
+  if(sh()==='bash'){
+    if(uno&&uno.n===n){hijo.env.push([n,uno.v]);}
+    const e=hijo.env.find(x=>x[0]===n);
+    visible=!!e;valor=e?e[1]:'';
+    const cmd="bash -c 'echo \"[$"+n+"]\"'";
+    term.push(['p',prompt()],['e',(uno?uno.n+'='+uno.v+' ':'')+cmd+'\n']);
+    term.push(['m','[hijo] imprime: ']);term.push([visible?'e':'x','['+valor+']\n']);
+    if(uno){term.push(['p',prompt()],['e','echo "[$'+n+']"\n'],['m','[padre] imprime: ']);const pe=padre.env.find(x=>x[0]===n),ps=padre.shell.find(x=>x[0]===n);term.push([(pe||ps)?'e':'x','['+((pe||ps)?(pe||ps)[1]:'')+']\n']);}
+    msg=visible
+      ?(uno?'La variable llegó al hijo, pero solo a él: después del comando el padre sigue sin ella. Es la forma de dar un valor a UN solo programa.':'El hijo imprimió ['+valor+']: la variable estaba exportada y recibió una copia.')
+      :'El hijo imprimió [] (vacío): «'+n+'» solo existe en el shell y no se exportó, así que no está en la copia del entorno que recibió.';
+    uno=null;
+  }else{
+    const modoShell=padre.shell.some(x=>x[0]===nomSh(n));
+    const e=hijo.env.find(x=>x[0]===N);
+    visible=!!e&&!modoShell;valor=e?e[1]:'';
+    const comando=modoShell?"pwsh -NoProfile -Command 'Write-Output \"[$"+nomSh(n)+"]\"'":"pwsh -NoProfile -Command 'Write-Output \"[$env:"+N+"]\"'";
+    term.push(['p',prompt()],['e',comando+'\n']);
+    if(modoShell){term.push(['m','[hijo] imprime: '],['x','[]\n']);visible=false;}
+    else{term.push(['m','[hijo] imprime: '],[e?'e':'x','['+(e?e[1]:'')+']\n']);visible=!!e;}
+    msg=visible?'El hijo imprimió ['+valor+']: las variables de entorno (las que empiezan por $env:) se copian al proceso hijo.':'El hijo imprimió [] (vacío): una variable de PowerShell normal no se hereda; para que llegue, tiene que ser de entorno ($env:).';
+  }
+  pinta();
+}
+function cambia(){
+  if(!hijo||!hijo.vivo)return;
+  const n=nom(),N=nomEnv(n);
+  const clave=sh()==='bash'?n:N;
+  let e=hijo.env.find(x=>x[0]===clave);
+  if(e){e[1]='cambiado por el hijo';e.cambio=true;}
+  else{e=[clave,'cambiado por el hijo'];e.cambio=true;hijo.env.push(e);}
+  term.push(['m','[hijo] hace '+(sh()==='bash'?n+'=cambiado':'$env:'+N+"='cambiado'")+' y termina\n']);
+  hijo.vivo=false;
+  const pe=padre.env.find(x=>x[0]===clave),ps=padre.shell.find(x=>x[0]===nomSh(n));
+  const pv=pe?pe[1]:(ps?ps[1]:'');
+  term.push(['p',prompt()],['e',sh()==='bash'?'echo "['+'$'+n+']"\n':'Write-Output "[$'+(pe?'env:'+N:nomSh(n))+']"\n'],['m','[padre] imprime: '],[(pe||ps)?'e':'x','['+pv+']\n']);
+  msg='El hijo cambió su copia y terminó; en el padre «'+n+'» '+((pe||ps)?'sigue valiendo «'+pv+'»':'sigue sin existir')+'. Lo que un hijo cambia no vuelve al padre: por eso un script no puede cambiar las variables de tu terminal (a menos que lo leas con source).';
+  pinta();
+}
+$('#c10l2-sh').addEventListener('change',()=>{const ps=sh()==='ps';$('#c10l2-nom').value=ps?'CLIENTE':'PROYECTO';opciones();reinicia();});
+['c10l2-nom','c10l2-val'].forEach(i=>$('#'+i).addEventListener('input',()=>{opciones();}));
+$('#c10l2-modo').addEventListener('change',()=>{});
+$('#c10l2-def').addEventListener('click',define);
+$('#c10l2-hijo').addEventListener('click',lanza);
+$('#c10l2-cam').addEventListener('click',cambia);
+$('#c10l2-rs').addEventListener('click',()=>{opciones();reinicia();});
+opciones();reinicia();
+})();
+</script>
+</body>
+</html>

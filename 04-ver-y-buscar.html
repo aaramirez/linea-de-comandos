@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ver y buscar · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="ver-y-buscar">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 14</span><h1>Ver archivos y buscar dentro de ellos</h1><p class="lede">Un archivo de 1.200 líneas no se lee: se interroga. Este capítulo te enseña a mirar solo el principio o el final de un archivo, a seguir un registro mientras crece, a encontrar archivos por su nombre, su fecha o su tamaño, y a encontrar texto dentro de ellos con `grep` y `Select-String`, incluso con patrones (las expresiones regulares). Todo sobre `servidor.log`, el registro de un sitio web de ejemplo que está en tu carpeta `oficina`. Un simulador te deja probar patrones en vivo, y otro, las opciones de `grep` una por una.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Leer un archivo: <code>cat</code>, <code>less</code>, <code>head</code>, <code>tail</code> y <code>Get-Content</code></h2><div class="prose"><p>Los programas que atienden a muchas personas, como un sitio web, anotan cada cosa que hacen en un archivo de texto que se llama <b>registro</b> (<i>log</i>). Cada visita agrega una línea. En tu carpeta <code>oficina</code> hay uno: <code>servidor.log</code>, con 1.200 líneas de un solo día del sitio de ejemplo.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un registro es como el <b>cuaderno de visitas</b> de la recepción de un edificio. Nadie lo lee entero: lo normal es abrir la primera página para ver cómo se anota (<b>el principio</b>), abrir la última para ver quién llegó hace un momento (<b>el final</b>), o pasar las hojas de a poco (<b>hojear</b>). Y si buscas a una persona, no lees todo el cuaderno: buscas su nombre. Eso hacen los comandos de este capítulo.</p></div><div class="prose"><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Content LEEME.txt -Encoding UTF8</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content servidor.log -TotalCount 3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content servidor.log -Tail 3</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>more servidor.log</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cat LEEME.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>head -n 3 servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tail -n 3 servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>less servidor.log</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b><code>cat</code></b> (de <i>concatenate</i>, «encadenar») muestra un archivo entero. En PowerShell, <code>Get-Content</code> («obtener contenido») hace lo mismo, y <code>cat</code> también funciona porque es un <b>alias</b> (un nombre alternativo para el mismo comando). <code>cat</code> y <code>Get-Content</code> sirven para archivos <b>cortos</b>: con <code>servidor.log</code> verías pasar 1.200 líneas en un instante.</li><li><b><code>-Encoding UTF8</code></b> (en el primer comando de Windows) le dice a PowerShell cómo están guardadas las letras. UTF-8 (<i>Unicode Transformation Format</i>) es la forma más común de guardar texto con tildes. Windows PowerShell 5.1 (la versión que trae Windows 10) lee por omisión con la codificación local de Windows y deforma las tildes: sin la opción, <code>LEEME.txt</code> mostraría «prÃ¡ctica» en vez de «práctica». PowerShell 7, que presentó el primer capítulo, ya lee UTF-8 sin pedirlo, pero acepta la opción. Con <code>servidor.log</code> no hace falta: no tiene tildes.</li><li><b><code>head</code></b> («cabeza») muestra el <b>principio</b>. <b><code>-n 3</code></b> (<i>number</i>) pide tres líneas; sin él, son diez. En PowerShell se pide con <code>-TotalCount 3</code> («cantidad total»).</li><li><b><code>tail</code></b> («cola») muestra el <b>final</b>: <code>-n 3</code> son las tres últimas. En PowerShell, <code>-Tail 3</code>.</li><li><b><code>less</code></b> («menos») abre el archivo en una <b>vista que puedes recorrer</b>: espacio avanza una pantalla, <code>b</code> retrocede, las flechas mueven línea por línea, <code>/404</code> busca el texto «404» (y <code>n</code> salta a la siguiente coincidencia), <code>G</code> va al final, <code>g</code> al principio y <b><code>q</code> sale</b>. Es la forma de leer archivos grandes con comodidad. Windows trae <code>more</code>, más simple: espacio avanza y <code>q</code> sale. Git Bash (un Bash para Windows que se instala junto con Git) y WSL (<i>Windows Subsystem for Linux</i>, la forma de tener Bash dentro de Windows) traen <code>less</code>.</li></ul></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:780px" role="img" aria-label="Qué parte de servidor.log muestra cada comando de lectura. El archivo tiene 1.200 líneas. cat o Get-Content sin opciones muestra todas, de golpe. head -n 3 o Get-Content -TotalCount 3 muestra solo las tres primeras. tail -n 3 o Get-Content -Tail 3 muestra solo las tres últimas. less en macOS y Linux, o more en Windows, muestra una pantalla a la vez: espacio avanza una página, b retrocede, una barra diagonal busca y q sale." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f41-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f41-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f41-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f41-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f41-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">UN ARCHIVO DE 1.200 LÍNEAS, VISTO DE CUATRO MANERAS</text>
+<rect x="20" y="44" width="860" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.0;"/>
+<text x="34" y="68" class="t t-s t-mono t-b" text-anchor="start">cat servidor.log</text>
+<text x="34" y="86" class="t t-s t-mono t-m" text-anchor="start" style="font-size:9.5px">Get-Content servidor.log</text>
+<rect x="330" y="56" width="530" height="24" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<rect x="330" y="56" width="530" height="24" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="330" y="100" class="t t-xs t-m" text-anchor="start">línea 1</text>
+<text x="860" y="100" class="t t-xs t-m" text-anchor="end">línea 1200</text>
+<text x="595.0" y="100" class="t t-s" text-anchor="middle">Las 1.200 líneas de golpe: solo para archivos cortos.</text>
+<rect x="20" y="126" width="860" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.0;"/>
+<text x="34" y="150" class="t t-s t-mono t-b" text-anchor="start">head -n 3 servidor.log</text>
+<text x="34" y="168" class="t t-s t-mono t-m" text-anchor="start" style="font-size:9.5px">Get-Content servidor.log -TotalCount 3</text>
+<rect x="330" y="138" width="530" height="24" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<rect x="330" y="138" width="22" height="24" rx="4" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="330" y="182" class="t t-xs t-m" text-anchor="start">línea 1</text>
+<text x="860" y="182" class="t t-xs t-m" text-anchor="end">línea 1200</text>
+<text x="595.0" y="182" class="t t-s" text-anchor="middle">Las 3 primeras: para ver el formato.</text>
+<rect x="20" y="208" width="860" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.0;"/>
+<text x="34" y="232" class="t t-s t-mono t-b" text-anchor="start">tail -n 3 servidor.log</text>
+<text x="34" y="250" class="t t-s t-mono t-m" text-anchor="start" style="font-size:9.5px">Get-Content servidor.log -Tail 3</text>
+<rect x="330" y="220" width="530" height="24" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<rect x="838" y="220" width="22" height="24" rx="4" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="330" y="264" class="t t-xs t-m" text-anchor="start">línea 1</text>
+<text x="860" y="264" class="t t-xs t-m" text-anchor="end">línea 1200</text>
+<text x="595.0" y="264" class="t t-s" text-anchor="middle">Las 3 últimas: para ver lo más reciente.</text>
+<rect x="20" y="290" width="860" height="72" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.0;"/>
+<text x="34" y="314" class="t t-s t-mono t-b" text-anchor="start">less servidor.log</text>
+<text x="34" y="332" class="t t-s t-mono t-m" text-anchor="start" style="font-size:9.5px">more servidor.log</text>
+<rect x="330" y="302" width="530" height="24" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<rect x="540" y="302" width="70" height="24" rx="4" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<line x1="520" y1="314" x2="535" y2="314" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f41-muted)"/>
+<line x1="615" y1="314" x2="630" y2="314" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f41-muted)"/>
+<text x="330" y="346" class="t t-xs t-m" text-anchor="start">línea 1</text>
+<text x="860" y="346" class="t t-xs t-m" text-anchor="end">línea 1200</text>
+<text x="595.0" y="346" class="t t-s" text-anchor="middle">Una pantalla a la vez; q para salir.</text>
+</svg></div><figcaption><b>Qué parte del archivo ves.</b> Cuatro comandos sobre el mismo archivo de 1.200 líneas: <code>cat</code> lo muestra todo; <code>head</code> solo el principio; <code>tail</code> solo el final; <code>less</code> una pantalla a la vez, en la parte que tú elijas. En cada fila, arriba el comando de Bash y abajo el de PowerShell.</figcaption></figure><div class="prose"><p>Mira la primera línea del registro:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">198.51.100.35 - - [30/Nov/2026:08:00:32 -0500] "GET /producto/SKU-00088 HTTP/1.1" 200 1464 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las peticiones viajan por HTTP (<i>Hypertext Transfer Protocol</i>, el idioma de la web). Cada línea sigue el mismo formato, llamado «combinado» (lo usan servidores web, los programas que atienden páginas, como Apache y nginx). Se lee de izquierda a derecha: la <b>dirección IP</b> (<i>Internet Protocol</i>, el número que identifica a un equipo en la red) de quien visita (<code>198.51.100.35</code>), dos guiones que casi nunca se usan, la <b>fecha y hora</b> entre corchetes, la <b>petición</b> entre comillas (el método <code>GET</code>, «dame», la página <code>/producto/SKU-00088</code>, donde SKU, <i>stock keeping unit</i>, es el código de un producto), el <b>código de respuesta</b> (<code>200</code>, que significa «todo bien»), los <b>bytes</b> que se enviaron (<code>1464</code>), de qué página venía (un guion, si no se sabe) y el <b>navegador</b>. Los códigos que más verás: <code>200</code> bien, <code>302</code> «te redirijo a otra página», <code>404</code> «esa página no existe» y <code>500</code> «el servidor falló». Los registros de otros programas se ven distintos, pero casi siempre es <b>una línea por suceso</b>.</p></div></section>
+<section><h2>Seguir un registro mientras crece: <code>tail -f</code> y <code>Get-Content -Wait</code></h2><div class="prose"><p>Un registro no es un archivo quieto: el servidor sigue agregándole líneas. A veces no quieres leer lo que pasó, sino <b>ver lo que está pasando</b>, por ejemplo mientras publicas una página y quieres saber si alguien recibe un error. Para eso <code>tail</code> y <code>Get-Content</code> tienen un modo «en vivo»:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Content servidor.log -Tail 5 -Wait</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>tail -n 5 -f servidor.log</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b><code>-f</code></b> viene de <i>follow</i> («seguir») y <b><code>-Wait</code></b> significa «esperar»: el comando muestra las cinco últimas líneas y <b>no termina</b>: se queda esperando y copia en tu pantalla cada línea nueva apenas se escribe. Para salir se pulsa <b>Ctrl+C</b>.</p></div><figure class="fig fig-flujo" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:780px" role="img" aria-label="Cómo sigue un registro que crece. El servidor web escribe una línea nueva al final de servidor.log cada vez que alguien pide una página. tail -f en macOS y Linux, o Get-Content -Wait en PowerShell, se queda abierto y copia en la pantalla cada línea nueva apenas aparece. Se detiene con Ctrl+C. Con la opción -n 5 o -Tail 5 empieza mostrando las cinco últimas líneas." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f42-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f42-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f42-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f42-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f42-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">SEGUIR UN REGISTRO MIENTRAS CRECE</text>
+<rect x="20" y="44" width="210" height="120" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="125" y="72" class="t t-b" text-anchor="middle">Servidor web</text>
+<text x="125" y="96" class="t t-s" text-anchor="middle">cada visita agrega</text>
+<text x="125" y="112" class="t t-s" text-anchor="middle">una línea al final</text>
+<text x="125" y="140" class="t t-s t-m" text-anchor="middle">(solo escribe)</text>
+<line x1="230" y1="104" x2="290" y2="104" style="stroke:var(--accent);stroke-width:2.2" marker-end="url(#f42-acc)"/>
+<rect x="290" y="44" width="330" height="190" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="305" y="66" class="t t-s t-b t-mono" text-anchor="start">servidor.log</text>
+<text x="306" y="95" class="t t-s t-mono" text-anchor="start" style="font-size:9.5px">… 198.51.100.35 GET /producto/SKU-00088  200</text>
+<text x="306" y="125" class="t t-s t-mono" text-anchor="start" style="font-size:9.5px">… 198.51.100.45 GET /producto/SKU-00088  200</text>
+<text x="306" y="155" class="t t-s t-mono" text-anchor="start" style="font-size:9.5px">… 198.51.100.23 GET /promo-navidad       404</text>
+<rect x="298" y="168" width="314" height="25" rx="4" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="306" y="185" class="t t-s t-mono" text-anchor="start" style="font-size:9.5px">… 198.51.100.11 GET /carrito             200</text>
+<rect x="298" y="198" width="314" height="25" rx="4" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="306" y="215" class="t t-s t-mono" text-anchor="start" style="font-size:9.5px">… 198.51.100.37 POST /pagar              500</text>
+<text x="455" y="242" class="t t-s t-m" text-anchor="middle">las verdes llegaron después de abrir el comando</text>
+<line x1="620" y1="104" x2="680" y2="104" style="stroke:var(--good);stroke-width:2.2" marker-end="url(#f42-good)"/>
+<rect x="680" y="44" width="200" height="120" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="780" y="70" class="t t-s t-mono t-b" text-anchor="middle">tail -f</text>
+<text x="780" y="88" class="t t-s t-mono t-b" text-anchor="middle">Get-Content -Wait</text>
+<text x="780" y="114" class="t t-s" text-anchor="middle">se queda esperando y</text>
+<text x="780" y="130" class="t t-s" text-anchor="middle">copia cada línea nueva</text>
+<text x="780" y="148" class="t t-s" text-anchor="middle">a tu pantalla</text>
+<line x1="780" y1="164" x2="780" y2="196" style="stroke:var(--good);stroke-width:2.2" marker-end="url(#f42-good)"/>
+<rect x="680" y="196" width="200" height="38" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="780" y="220" class="t t-s t-b" text-anchor="middle">Tu pantalla</text>
+<rect x="20" y="266" width="860" height="72" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="450" y="290" class="t t-s" text-anchor="middle">Para salir: Ctrl+C.  Para empezar con contexto: tail -n 5 -f servidor.log  (PowerShell: -Tail 5 -Wait).</text>
+<text x="450" y="311" class="t t-s t-m" text-anchor="middle">tail -F (con F mayúscula) además sigue al archivo si el servidor lo rota: lo guarda con otro nombre y crea uno nuevo.</text>
+<text x="450" y="328" class="t t-s t-m" text-anchor="middle">Cuándo sirve: miras el registro en vivo mientras haces algo (publicar una página, repetir un error) y ves qué ocurre.</text>
+</svg></div><figcaption><b>Seguir un registro.</b> El servidor web agrega una línea al final de <code>servidor.log</code> por cada visita. <code>tail -f</code> (o <code>Get-Content -Wait</code>) se queda abierto sobre el archivo y copia a tu pantalla cada línea nueva. Se detiene con Ctrl+C.</figcaption></figure><div class="analogia"><b>Imagínalo así</b><p>Es como la diferencia entre <b>leer el acta de una reunión</b> y <b>escuchar la reunión en vivo</b>: con <code>cat</code> o <code>less</code> lees lo que ya pasó; con <code>tail -f</code> te quedas en la sala y oyes lo que se dice ahora.</p></div><div class="prose"><p>Los servidores reales rotan los registros: cada cierto tiempo guardan el archivo con otro nombre (<code>servidor.log.1</code>) y empiezan uno nuevo. <code>tail -F</code> (con F mayúscula) lo sigue a través de esa rotación; el <code>-f</code> común se queda mirando el archivo viejo. En sistemas con <b>systemd</b> (el sistema que arranca y vigila los servicios en casi todas las distribuciones de Linux) existe también <code>journalctl -f</code> para seguir el registro central del sistema. Cómo se usan los registros para vigilar un servicio completo está en <a href="https://aaramirez.github.io/devops/09-observabilidad.html" target="_blank" rel="noopener">DevOps</a>.</p><p>Para verlo funcionar, esta práctica usa dos terminales a la vez:</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Sigue un registro que crece, con dos terminales (opcional)</h3></div><p>Esta práctica usa un archivo de juguete, <code>prueba.log</code>, en <code>oficina</code>, que tú creas y tú borras. Abre <b>dos</b> terminales en la carpeta <code>oficina</code>. En la primera, se crea el archivo y se queda esperando. En macOS y Linux, <code>&gt;</code> manda lo que escribe <code>echo</code> a un archivo (lo crea, o lo reemplaza si ya existía); en PowerShell lo hace <code>Set-Content</code>. Es la <b>redirección</b>, tema del capítulo de <a href="05-tuberias-y-redireccion.html">tuberías y redirección</a>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Set-Content prueba.log "inicio"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content prueba.log -Tail 3 -Wait</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>echo "inicio" &gt; prueba.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tail -n 3 -f prueba.log</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En la segunda, agrega líneas, una por una (<code>&gt;&gt;</code> en macOS y Linux y <code>Add-Content</code> en PowerShell agregan al final <b>sin borrar</b> lo anterior):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Add-Content prueba.log "llego una visita"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Add-Content prueba.log "llego otra visita"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>echo "llego una visita" &gt;&gt; prueba.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo "llego otra visita" &gt;&gt; prueba.log</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Cuando termines, pulsa <b>Ctrl+C</b> en la primera terminal y borra el archivo de juguete:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Remove-Item prueba.log</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>rm prueba.log</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> que cada línea que agregaste desde la segunda terminal aparece en la primera, sin que hagas nada, y que el comando no termina solo: sigue esperando hasta que lo detienes. Así se mira, en vivo, el registro de un servidor.</p></div></section>
+<section><h2>Encontrar archivos por nombre, fecha y tamaño: <code>find</code> y <code>Get-ChildItem -Recurse</code></h2><div class="prose"><p>Antes de buscar <b>dentro</b> de los archivos, a veces hay que encontrar <b>cuáles</b> son. La forma de preguntar es acotar: dónde buscar y qué criterios debe cumplir un archivo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-ChildItem -Recurse -Filter *.csv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Recurse -File | Where-Object Name -like '*.txt'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Recurse -File | Where-Object Length -gt 100KB</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Recurse -File | Where-Object LastWriteTime -gt (Get-Date).AddDays(-7)</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>find . -name "*.csv"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find . -iname "*.txt"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find . -type f -size +100k</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find . -type f -mtime -7</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Palabra por palabra, en PowerShell.</b> No hace falta dominarlo ahora; es para que la línea no sea un jeroglífico. Se retoma en los capítulos de <a href="05-tuberias-y-redireccion.html">tuberías y redirección</a> y de <a href="06-powershell-y-los-objetos.html">PowerShell y los objetos</a>.</p><ul><li><b><code>|</code></b> (la barra vertical; en inglés <i>pipe</i>, «tubería») toma lo que produjo el comando de su izquierda y se lo pasa al de su derecha. Aquí, <code>Get-ChildItem</code> lista los archivos y el comando siguiente filtra esa lista.</li><li><b><code>Where-Object</code></b> («dónde el objeto») se queda solo con los elementos que cumplen una condición. Cada archivo es un <i>objeto</i> con propiedades como <code>Name</code> (nombre), <code>Length</code> (tamaño en bytes) y <code>LastWriteTime</code> (fecha de la última modificación).</li><li><b><code>-like</code></b> («se parece a») compara un texto con un patrón con comodines: <code>Name -like '*.txt'</code> es «el nombre termina en <code>.txt</code>».</li><li><b><code>-gt</code></b> (<i>greater than</i>, «mayor que») compara cantidades: <code>Length -gt 100KB</code> es «tamaño mayor que 100 KB». Su pareja es <code>-lt</code> (<i>less than</i>, «menor que»).</li><li><b><code>100KB</code></b>: PowerShell entiende <code>KB</code>, <code>MB</code> y <code>GB</code> como cifras, con 1 KB = 1.024 bytes; <code>100KB</code> vale 102.400.</li><li><b><code>(Get-Date).AddDays(-7)</code></b>: <code>Get-Date</code> da la fecha y hora de ahora; los paréntesis hacen que se calcule primero, y <code>.AddDays(-7)</code> le resta siete días. Es «hace una semana».</li><li><b><code>.Count</code></b> («cuenta») da cuántos elementos tiene un resultado: <code>(…).Count</code> lo usarás más abajo para contar coincidencias.</li></ul><p>Todos parten desde la carpeta donde estás. En <code>find</code>, el primer argumento es <b>dónde buscar</b> (<code>.</code> es «aquí», y <code>find</code> entra en todas las subcarpetas), y lo que sigue son <b>criterios</b> que el archivo debe cumplir a la vez:</p><div class="tbl"><table><thead><tr><th>Criterio</th><th><code>find</code></th><th>PowerShell</th></tr></thead><tbody><tr><td>Por nombre</td><td><code>-name "*.csv"</code> (distingue mayúsculas); <code>-iname</code> (no las distingue)</td><td><code>-Filter *.csv</code>, o <code>Where-Object Name -like '*.csv'</code></td></tr><tr><td>Solo archivos o solo carpetas</td><td><code>-type f</code> o <code>-type d</code></td><td><code>-File</code> o <code>-Directory</code></td></tr><tr><td>Por tamaño</td><td><code>-size +100k</code> (más de 100 KB); <code>-size -1024k</code> (menos de 1024 KB, o sea, menos de 1 MB)</td><td><code>Where-Object Length -gt 100KB</code></td></tr><tr><td>Por fecha de modificación</td><td><code>-mtime -7</code> (hace menos de 7 días); <code>-mtime +30</code> (hace más de 30)</td><td><code>Where-Object LastWriteTime -gt (Get-Date).AddDays(-7)</code></td></tr><tr><td>Por minutos</td><td><code>-mmin -60</code> (en la última hora)</td><td><code>(Get-Date).AddMinutes(-60)</code></td></tr></tbody></table></div><p>Cuatro detalles que evitan confusión:</p><ul><li><b>Las comillas en <code>-name "*.csv"</code> son obligatorias.</b> Si escribes <code>-name *.csv</code> sin ellas, el shell <b>expande el comodín antes</b> de que <code>find</code> lo vea (lo que viste en el capítulo anterior): si hay un <code>.csv</code> en la carpeta, <code>find</code> recibe su nombre en lugar del patrón y busca otra cosa. Las comillas hacen que el asterisco llegue intacto a <code>find</code>.</li><li><b><code>find</code> redondea los tamaños hacia arriba</b>, a unidades enteras. Por eso <code>-size -1M</code> <b>no</b> significa «menos de 1 MB»: significa «menos de una unidad de megabyte después de redondear hacia arriba», es decir, 0 unidades, y solo encuentra archivos <b>vacíos</b> (en <code>oficina</code> no devuelve nada). Para «menos de 1 MB» se pide <code>-size -1024k</code>: 1.024 KB son 1 MB, contados en una unidad más fina.</li><li><b><code>-mtime -7</code> cuenta en días completos de 24 horas.</b> <code>-mtime -7</code> es «modificado hace menos de 7 días»; <code>-mtime +7</code>, «hace más de 7 días»; <code>-mtime 7</code>, «hace exactamente 7 días». Los criterios se suman: <code>find . -name "*.csv" -mtime -7</code> es «archivos CSV (<i>comma-separated values</i>, «valores separados por comas»: tablas escritas como texto) de la última semana».</li><li><b>En PowerShell, <code>-Filter</code> es más rápido que <code>Where-Object</code></b> porque el sistema de archivos hace el filtro; pero solo entiende comodines simples. <code>Where-Object</code> filtra por cualquier propiedad (tamaño, fecha, nombre) porque cada archivo es un <b>objeto</b> con propiedades; eso es el tema del capítulo de <a href="06-powershell-y-los-objetos.html">PowerShell y los objetos</a>.</li></ul><p>Con tu carpeta <code>oficina</code> (después de mover los CSV en el capítulo anterior), <code>find . -name "*.csv"</code> responde con cuatro archivos, en cualquier orden:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">./ventas/ventas-2026-09.csv</span>
+<span class="ln">./ventas/ventas-2026-10.csv</span>
+<span class="ln">./ventas/ventas-2026-11.csv</span>
+<span class="ln">./respaldo/ventas-2026-08.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Y <code>find . -type f -size +100k</code> responde con uno: <code>./servidor.log</code> (pesa unos 160 KB). La figura muestra la lógica completa: de los 18 archivos de <code>oficina</code> y sus subcarpetas, cada criterio deja pasar un grupo, y varios criterios juntos dejan solo los que cumplen todos.</p></div><figure class="fig fig-esquema" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:780px" role="img" aria-label="Encontrar archivos acotando por nombre, tamaño y fecha. De los 18 archivos de oficina y sus subcarpetas, buscar por nombre con find -name '*.csv' o Get-ChildItem -Recurse -Filter *.csv deja 4: los de ventas y el de respaldo. Buscar por tamaño, con -size +100k o Length -gt 100KB, deja 1: servidor.log. Buscar por fecha, con -mtime -7 o LastWriteTime mayor que hace siete días, deja 4 en el día del ejemplo: notas.txt, pedidos.json, servidor.log y ventas-2026-11.csv. Combinar criterios los suma: .csv y de la última semana deja solo ventas-2026-11.csv." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f43-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f43-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f43-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f43-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f43-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">PRIMERO SE ACOTA DÓNDE (POR NOMBRE, TAMAÑO O FECHA); DESPUÉS, QUÉ</text>
+<rect x="250" y="38" width="400" height="50" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="450" y="60" class="t t-b" text-anchor="middle">oficina/ y todas sus subcarpetas</text>
+<text x="450" y="78" class="t t-s t-m" text-anchor="middle">18 archivos</text>
+<line x1="450" y1="88" x2="150" y2="112" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f43-muted)"/>
+<rect x="20" y="114" width="260" height="150" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="150" y="136" class="t t-xs t-b" text-anchor="middle">POR NOMBRE</text>
+<text x="150" y="162" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">find . -name "*.csv"</text>
+<text x="150" y="180" class="t t-s t-mono t-m" text-anchor="middle" style="font-size:9px">Get-ChildItem -Recurse -Filter *.csv</text>
+<text x="150" y="214" class="t t-b" text-anchor="middle" style="font-size:16px">4 archivos</text>
+<text x="150" y="236" class="t t-s" text-anchor="middle">los tres de ventas y el de respaldo</text>
+<line x1="450" y1="88" x2="440" y2="112" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f43-muted)"/>
+<rect x="310" y="114" width="260" height="150" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="440" y="136" class="t t-xs t-b" text-anchor="middle">POR TAMAÑO</text>
+<text x="440" y="162" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">find . -type f -size +100k</text>
+<text x="440" y="180" class="t t-s t-mono t-m" text-anchor="middle" style="font-size:9px">… | Where-Object Length -gt 100KB</text>
+<text x="440" y="214" class="t t-b" text-anchor="middle" style="font-size:16px">1 archivo</text>
+<text x="440" y="236" class="t t-s" text-anchor="middle">servidor.log (160 KB)</text>
+<line x1="450" y1="88" x2="730" y2="112" style="stroke:var(--muted);stroke-width:1.4" marker-end="url(#f43-muted)"/>
+<rect x="600" y="114" width="260" height="150" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="730" y="136" class="t t-xs t-b" text-anchor="middle">POR FECHA</text>
+<text x="730" y="162" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">find . -type f -mtime -7</text>
+<text x="730" y="180" class="t t-s t-mono t-m" text-anchor="middle" style="font-size:9px">… | Where-Object LastWriteTime -gt …</text>
+<text x="730" y="214" class="t t-b" text-anchor="middle" style="font-size:16px">4 archivos</text>
+<text x="730" y="236" class="t t-s" text-anchor="middle">los de los últimos 7 días</text>
+<line x1="150" y1="264" x2="450" y2="296" style="stroke:var(--muted);stroke-width:1.4"/>
+<line x1="440" y1="264" x2="450" y2="296" style="stroke:var(--muted);stroke-width:1.4"/>
+<line x1="730" y1="264" x2="450" y2="296" style="stroke:var(--muted);stroke-width:1.4"/>
+<line x1="450" y1="296" x2="450" y2="316" style="stroke:var(--ink);stroke-width:2" marker-end="url(#f43-ink)"/>
+<rect x="210" y="318" width="480" height="72" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="450" y="342" class="t t-s t-b" text-anchor="middle">Criterios juntos (todos a la vez):  nombre *.csv  Y  últimos 7 días</text>
+<text x="450" y="362" class="t t-s t-mono" text-anchor="middle">find . -name "*.csv" -mtime -7</text>
+<text x="450" y="380" class="t t-s t-b" text-anchor="middle">→ 1 archivo: ventas-2026-11.csv</text>
+<text x="450" y="420" class="t t-s t-m" text-anchor="middle">Con la fecha de «hoy» del simulador (01-12-2026); en tu terminal real el resultado depende del día en que lo ejecutes.</text>
+</svg></div><figcaption><b>Acotar dónde buscar.</b> Los 18 archivos de <code>oficina/</code> pasan por tres filtros: por nombre (<code>*.csv</code>) quedan 4; por tamaño (más de 100 KB) queda 1; por fecha (últimos 7 días, contados desde el 01-12-2026) quedan 4. Con varios criterios a la vez, quedan solo los que cumplen todos: <code>*.csv</code> y de la última semana deja únicamente <code>ventas-2026-11.csv</code>.</figcaption></figure><div class="prose"><p>Una precaución: <code>find</code> también puede <b>actuar</b> sobre lo que encuentra: <code>find . -name "*.tmp" -delete</code> borra cada archivo hallado. Como en la terminal no hay papelera, <b>ensaya siempre sin <code>-delete</code></b> y lee la lista antes de agregarlo: es la regla del capítulo anterior aplicada a la búsqueda.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Encuentra los archivos de <code>oficina/</code> modificados en los últimos 7 días</h3></div><p>Los archivos de <code>oficina</code> traen fechas de noviembre de 2026, así que, si hoy es otro día, ninguno es «reciente». Para que la búsqueda tenga algo que encontrar, primero creas un archivo desechable, <code>reciente.txt</code>, que nace con la fecha de ahora, y al final lo borras. Trabajas dentro de <code>oficina</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>New-Item -ItemType File reciente.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Recurse -File | Where-Object LastWriteTime -gt (Get-Date).AddDays(-7)</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item reciente.txt</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>touch reciente.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find . -type f -mtime -7</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm reciente.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> que la misma pregunta se escribe distinto en cada sistema, pero la respuesta es la misma: aparece <code>reciente.txt</code> (y cualquier archivo que hayas creado tú en los últimos días, como los de las prácticas del capítulo anterior). Los demás conservan sus fechas de noviembre. Sin el primer comando, la búsqueda habría respondido con una lista vacía, y esa respuesta también es válida: «no hay ninguno» es una respuesta, no un error. En la terminal simulada, donde «hoy» es el 01-12-2026, aparecen cuatro archivos desde el principio.</p></div></section>
+<section><h2>Encontrar texto: <code>grep</code>, <code>Select-String</code> y <code>findstr</code></h2><div class="prose"><p>Ya sabes cuál es el archivo. Ahora, ¿qué dice? Imagina que el equipo del sitio te pregunta: «¿cuántas visitas terminaron en el error 404, página no encontrada?». No vas a leer 1.200 líneas. Le pides al computador que <b>filtre</b> las que contienen «404».</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Select-String ' 404 ' servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String ' 404 ' servidor.log).Count</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>grep ' 404 ' servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -c ' 404 ' servidor.log</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b><code>grep</code></b> busca texto dentro de archivos y muestra las <b>líneas</b> que lo contienen. Su nombre viene de un comando de un editor antiguo (<code>g/re/p</code>: <i>global / regular expression / print</i>, «buscar globalmente la expresión regular e imprimir»). Se escribe así: <code>grep</code> + el <b>patrón</b> (<i>pattern</i>, lo que buscas) entre comillas simples + el archivo. Las comillas simples evitan que el shell reinterprete caracteres especiales; úsalas siempre.</li><li><b><code>Select-String</code></b> («seleccionar cadena») es el equivalente de PowerShell. Devuelve objetos con la línea, el número de línea y el archivo, y por eso <code>(…).Count</code> cuenta cuántas coincidencias hubo.</li><li><b><code>findstr</code></b> es el primo antiguo de <code>cmd</code>: lo verás en guías viejas de Windows. Tiene una trampa: <code>findstr " 404 "</code> (con espacios, entre comillas) <b>busca las palabras sueltas</b> como alternativas y por eso da 63 líneas, no 54. Para buscar un texto con espacios hay que escribir <code>findstr /C:" 404 " servidor.log</code>.</li></ul><p>¿Por qué <code> 404 </code> lleva un espacio antes y otro después? Porque el número 404 puede aparecer en otros sitios de la línea (en una cantidad de bytes, por ejemplo). Los espacios lo aíslan: es el campo del código de respuesta. Sin los espacios hay 63 coincidencias; con ellos, las 54 correctas. Elegir un patrón ni demasiado ancho ni demasiado estrecho es la mitad del oficio.</p></div><figure class="fig fig-esquema" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:780px" role="img" aria-label="Anatomía de una línea del registro y cómo la usa grep. Una línea de servidor.log se compone de: la dirección del visitante 198.51.100.23; dos guiones sin uso; la fecha y la hora entre corchetes; la petición entre comillas, GET /promo-navidad HTTP/1.1; el código de respuesta 404; los bytes enviados 512; la página de origen, un guion; y el navegador. Debajo, grep lee el archivo línea por línea y deja pasar solo las que contienen el patrón: de las 1.200 líneas, ' 404 ' deja 54." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f44-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f44-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f44-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f44-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f44-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">UNA LÍNEA DEL REGISTRO, CAMPO POR CAMPO</text>
+<rect x="20" y="52" width="98" height="36" rx="4" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.3;"/>
+<text x="69.0" y="75" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">198.51.100.23</text>
+<text x="69.0" y="104" class="t t-s t-m" text-anchor="middle" style="font-size:10px">quién pide</text>
+<rect x="124" y="52" width="32" height="36" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.3;"/>
+<text x="140.0" y="75" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">- -</text>
+<text x="140.0" y="104" class="t t-s t-m" text-anchor="middle" style="font-size:10px">sin uso</text>
+<rect x="162" y="52" width="190" height="36" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.3;"/>
+<text x="257.0" y="75" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">[30/Nov/2026:08:08:44 -0500]</text>
+<text x="257.0" y="104" class="t t-s t-m" text-anchor="middle" style="font-size:10px">cuándo</text>
+<rect x="358" y="52" width="200" height="36" rx="4" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.3;"/>
+<text x="458.0" y="75" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">"GET /promo-navidad HTTP/1.1"</text>
+<text x="458.0" y="104" class="t t-s t-m" text-anchor="middle" style="font-size:10px">qué pide</text>
+<rect x="564" y="52" width="34" height="36" rx="4" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.3;"/>
+<text x="581.0" y="75" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">404</text>
+<text x="581.0" y="104" class="t t-s t-m" text-anchor="middle" style="font-size:10px">código</text>
+<rect x="604" y="52" width="34" height="36" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.3;"/>
+<text x="621.0" y="75" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">512</text>
+<text x="621.0" y="104" class="t t-s t-m" text-anchor="middle" style="font-size:10px">bytes</text>
+<rect x="644" y="52" width="28" height="36" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.3;"/>
+<text x="658.0" y="75" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">"-"</text>
+<text x="658.0" y="104" class="t t-s t-m" text-anchor="middle" style="font-size:10px">origen</text>
+<rect x="678" y="52" width="180" height="36" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.3;"/>
+<text x="768.0" y="75" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">"Mozilla/5.0 (Macintosh…"</text>
+<text x="768.0" y="104" class="t t-s t-m" text-anchor="middle" style="font-size:10px">navegador</text>
+<text x="20" y="128" class="t t-s t-m" text-anchor="start">Separado por espacios, campo 1: dirección IP; 7: ruta pedida; 9: código.</text>
+<rect x="20" y="150" width="240" height="100" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="140" y="176" class="t t-s t-mono t-b" text-anchor="middle">servidor.log</text>
+<text x="140" y="196" class="t t-b" text-anchor="middle">1.200 líneas</text>
+<text x="140" y="216" class="t t-s t-m" text-anchor="middle">se leen una por una</text>
+<text x="140" y="236" class="t t-s t-m" text-anchor="middle">(grep no cambia el archivo)</text>
+<line x1="260" y1="200" x2="340" y2="200" style="stroke:var(--accent);stroke-width:2.2" marker-end="url(#f44-acc)"/>
+<rect x="340" y="150" width="220" height="100" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="450" y="176" class="t t-mono t-b" text-anchor="middle">grep ' 404 '</text>
+<text x="450" y="196" class="t t-s t-mono" text-anchor="middle">Select-String ' 404 '</text>
+<text x="450" y="220" class="t t-s" text-anchor="middle">¿la línea contiene</text>
+<text x="450" y="236" class="t t-s" text-anchor="middle">estas letras?</text>
+<line x1="560" y1="200" x2="640" y2="200" style="stroke:var(--accent);stroke-width:2.2" marker-end="url(#f44-acc)"/>
+<rect x="640" y="150" width="240" height="100" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="760" y="176" class="t t-b" text-anchor="middle" style="font-size:16px">54 líneas</text>
+<text x="760" y="198" class="t t-s" text-anchor="middle">las que sí contienen</text>
+<text x="760" y="214" class="t t-s" text-anchor="middle">el patrón pasan;</text>
+<text x="760" y="230" class="t t-s" text-anchor="middle">las otras 1.146 se descartan</text>
+<rect x="20" y="272" width="860" height="140" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.2;"/>
+<text x="36" y="296" class="t t-b" text-anchor="start">Lo que enseña este patrón</text>
+<text x="36" y="320" class="t t-s" text-anchor="start">1.  Con los espacios, ' 404 ' encuentra el código de respuesta (54 líneas).</text>
+<text x="36" y="340" class="t t-s" text-anchor="start">2.  Sin los espacios, 404 también coincide con otros números (63 líneas): el patrón era demasiado ancho.</text>
+<text x="36" y="360" class="t t-s" text-anchor="start">3.  Con -w (palabra completa), 404 vuelve a dar 54: encuentra «404» solo como palabra aparte.</text>
+<text x="36" y="380" class="t t-s" text-anchor="start">4.  Entre las 54 aparecen las páginas que no existen: /promo-navidad, /favicon.ico, /wp-login.php…</text>
+</svg></div><figcaption><b>Una línea del registro y cómo la filtra <code>grep</code>.</b> Arriba, los campos de una línea: la dirección, la fecha, la petición, el código (<code>404</code>), los bytes y el navegador. Abajo, <code>grep ' 404 '</code> lee las 1.200 líneas de <code>servidor.log</code> una por una y deja pasar solo las 54 que contienen ese texto. Las otras 1.146 se descartan y el archivo no cambia.</figcaption></figure><div class="prose"><p>Las <b>opciones</b> más útiles de <code>grep</code>, con su equivalente en PowerShell y en <code>findstr</code>:</p><div class="tbl"><table><thead><tr><th>Qué quieres</th><th><code>grep</code></th><th><code>Select-String</code></th><th><code>findstr</code></th></tr></thead><tbody><tr><td>Ignorar mayúsculas</td><td><code>-i</code></td><td>ya lo hace por omisión (<code>-CaseSensitive</code> las distingue)</td><td><code>/I</code></td></tr><tr><td>Las líneas que <b>no</b> coinciden</td><td><code>-v</code></td><td><code>-NotMatch</code></td><td><code>/V</code></td></tr><tr><td>Contar las líneas</td><td><code>-c</code></td><td><code>(…).Count</code></td><td>`… \</td><td>find /c /v ""`</td></tr><tr><td>Mostrar el número de línea</td><td><code>-n</code></td><td>ya sale en la salida (<code>archivo:25:texto</code>)</td><td><code>/N</code></td></tr><tr><td>Buscar en subcarpetas</td><td><code>-r</code></td><td>`Get-ChildItem -Recurse \</td><td>Select-String …`</td><td><code>/S</code></td></tr><tr><td>Solo los nombres de archivo</td><td><code>-l</code></td><td><code>-List</code> (una línea por archivo; ver abajo)</td><td><code>/M</code></td></tr><tr><td>Palabra completa</td><td><code>-w</code></td><td><code>\b404\b</code> (expresión regular)</td><td><code>/R</code> y <code>\&lt;404\&gt;</code></td></tr><tr><td>Texto literal, sin patrones</td><td><code>-F</code></td><td><code>-SimpleMatch</code></td><td><code>/C:</code></td></tr><tr><td>Líneas de contexto</td><td><code>-C 2</code> (o <code>-A</code>, <code>-B</code>)</td><td><code>-Context 2,2</code></td><td>no tiene</td></tr></tbody></table></div><p>Hay una diferencia que sorprende y que conviene recordar: <b><code>grep</code> distingue mayúsculas y <code>Select-String</code> no.</b> <code>grep 'iphone' servidor.log</code> da 0 líneas, porque el registro dice <code>iPhone</code>; <code>grep -i 'iphone' servidor.log</code> da 305. En PowerShell, <code>Select-String 'iphone' servidor.log</code> ya da 305.</p><p>Otro detalle que verás en el capítulo siguiente: <code>grep</code> termina con un <b>código de salida</b> (<i>exit status</i>: el número que todo comando deja al terminar, y que otros programas pueden leer): 0 si encontró algo, 1 si no encontró nada y 2 si hubo un error (por ejemplo, un archivo que no existe). Por eso <code>grep</code> sirve para tomar decisiones en un <b>script</b> (un archivo con una lista de comandos que se ejecutan de corrido).</p><p>Para buscar en <b>todos</b> los archivos de una carpeta, como en «¿en qué documentos se menciona <code>/promo-navidad</code>?»:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-ChildItem -Recurse -File | Select-String 'promo-navidad' -List | ForEach-Object Path</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>grep -rl 'promo-navidad' .</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>-r</code> es recursivo (entra en las subcarpetas) y <code>-l</code> muestra solo los nombres de los archivos que coinciden. En PowerShell, <code>-List</code> pide <b>una sola coincidencia por archivo</b> y muestra esa línea (con el nombre del archivo delante), no solo el nombre; por eso se agrega <code>| ForEach-Object Path</code> (la tubería otra vez: <code>ForEach-Object</code> repite algo con cada resultado y <code>Path</code> es la propiedad con la ruta del archivo), que deja solo las rutas. La respuesta son dos: <code>acta reunion 10-nov.TXT</code> y <code>servidor.log</code>. El laboratorio de más abajo te deja probar cada opción sobre el mismo archivo y ver su efecto.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Las opciones de <code>grep</code> (<code>-i</code>, <code>-v</code>, <code>-c</code>, <code>-n</code>, <code>-r</code>) aplicadas al mismo archivo, una por una</h3></div><p class="hint">Marca opciones de <code>grep</code> y escribe un patrón: la terminal simulada ejecuta la orden sobre <code>servidor.log</code> y te muestra qué líneas devuelve, cuántas son y dónde caen dentro del archivo. Prueba los ejemplos para ver el efecto de cada opción: <code>iphone</code> con y sin <code>-i</code>, <code>404</code> con y sin <code>-w</code>, <code>-v</code> para quedarte con lo que no coincide y <code>-r</code> para buscar en toda la carpeta.</p><style>
+[id="04-lab-2"] .c4l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="04-lab-2"] .c4l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="04-lab-2"] .c4l2-pat{font:600 1rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:min(100%,260px);box-sizing:border-box}
+[id="04-lab-2"] .c4l2-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px;margin-top:10px}
+[id="04-lab-2"] .c4l2-op{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer;font:500 .85rem var(--f-display)}
+[id="04-lab-2"] .c4l2-op.on{border-color:var(--accent);background:var(--accent-soft)}
+[id="04-lab-2"] .c4l2-op input{margin-top:3px;accent-color:var(--accent)}
+[id="04-lab-2"] .c4l2-op code{font:700 .9rem var(--f-mono);display:block}
+[id="04-lab-2"] .c4l2-op small{color:var(--muted);font:500 .78rem var(--f-display);display:block}
+[id="04-lab-2"] .c4l2-op:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+[id="04-lab-2"] .c4l2-pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+[id="04-lab-2"] .c4l2-term{background:#0e1422;color:#e5eaf6;border-radius:8px;padding:8px 10px;font:500 .8rem/1.5 var(--f-mono);overflow:auto;max-height:17rem}
+[id="04-lab-2"] .c4l2-term .p{color:#9ba6c3;white-space:pre}
+[id="04-lab-2"] .c4l2-term .c{color:#8aa4ff;white-space:pre-wrap;overflow-wrap:anywhere}
+[id="04-lab-2"] .c4l2-term .o{display:block;white-space:pre}
+[id="04-lab-2"] .c4l2-term .e{color:#ff8166;display:block;white-space:pre}
+[id="04-lab-2"] .c4l2-term .m{color:#9ba6c3;display:block;white-space:pre}
+[id="04-lab-2"] .c4l2-res{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin:10px 0 4px;font:600 .88rem var(--f-display)}
+[id="04-lab-2"] .c4l2-res b{font:700 1.1rem var(--f-mono)}
+[id="04-lab-2"] .c4l2-mapa{width:100%;height:auto;display:block}
+[id="04-lab-2"] .c4l2-eje{stroke:var(--line);stroke-width:1}
+[id="04-lab-2"] .c4l2-tk{stroke:var(--accent);stroke-width:1.2}
+[id="04-lab-2"] .c4l2-tx{fill:var(--muted);font:500 10px var(--f-display)}
+[id="04-lab-2"] table.c4l2-eq{border-collapse:collapse;width:100%;font:500 .8rem var(--f-mono)}
+[id="04-lab-2"] table.c4l2-eq td,[id="04-lab-2"] table.c4l2-eq th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+[id="04-lab-2"] table.c4l2-eq th{font:700 .68rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="04-lab-2"] .c4l2-sc{overflow-x:auto}
+</style>
+<div class="opciones">
+  <label>Patrón
+    <input type="text" id="c4l2-pat" class="c4l2-pat" value=" 404 " spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Patrón de búsqueda">
+  </label>
+  <label>Dónde
+    <select id="c4l2-dnd"><option value="servidor.log" selected>servidor.log (un archivo)</option><option value=".">. (toda la carpeta oficina)</option></select>
+  </label>
+</div>
+<div class="c4l2-ops" id="c4l2-ops" role="group" aria-label="Opciones de grep"></div>
+<div class="c4l2-pre" id="c4l2-pre" role="group" aria-label="Ejemplos"></div>
+<div class="c4l2-caja" style="margin-top:12px">
+  <span class="c4l2-rot">Lo que respondería la terminal (Bash)</span>
+  <div class="c4l2-term" id="c4l2-term" aria-live="polite"></div>
+  <div class="c4l2-res" id="c4l2-res"></div>
+  <div id="c4l2-mapa"></div>
+</div>
+<div class="readout texto" id="c4l2-out" aria-live="polite"><span>Cargando…</span></div>
+<div class="c4l2-caja" style="margin-top:12px">
+  <span class="c4l2-rot">Las mismas ideas en PowerShell</span>
+  <div class="c4l2-sc"><table class="c4l2-eq" id="c4l2-eq" aria-label="Equivalencias con PowerShell"></table></div>
+</div>
+<p class="hint">Todo es simulado sobre el <code>servidor.log</code> de <code>oficina</code>. Los espacios del patrón cuentan (<code> 404 </code> lleva uno a cada lado). Cuidado con <code>-w</code>: pide que la coincidencia sea una palabra completa, y un patrón que empieza o termina en espacio no siempre la cumple. Para buscar en toda la carpeta hace falta <code>-r</code>: sin él, <code>grep</code> responde que es un directorio.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Busca en el registro las peticiones que terminaron en error 404</h3></div><p>Solo lees: <code>servidor.log</code> no cambia. Trabajas dentro de <code>oficina</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>(Select-String ' 404 ' servidor.log).Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Select-String ' 404 ' servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String 404 servidor.log).Count</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>grep -c ' 404 ' servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep ' 404 ' servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -c 404 servidor.log</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el primer comando responde <code>54</code>: esas son las peticiones de páginas que no existen. El segundo las lista; mira la parte entre comillas de cada línea, <code>"GET …"</code>: pedían siempre unas pocas páginas, entre ellas <code>/promo-navidad</code> (16 veces), <code>/favicon.ico</code> (14) y <code>/wp-login.php</code> (6). El tercero, sin los espacios, responde <code>63</code>: un patrón más ancho coincide con más cosas de las que querías. Contar cuántas veces aparece cada ruta es un trabajo de tuberías, que verás en los capítulos de <a href="05-tuberias-y-redireccion.html">tuberías y redirección</a> y de <a href="07-procesar-texto.html">procesar texto</a>.</p></div></section>
+<section><h2>Expresiones regulares para el trabajo diario: clases, repeticiones, anclas y grupos</h2><div class="prose"><p>A veces lo que buscas no es un texto fijo sino una <b>forma</b>: «una dirección que empiece con 198.51.100.1 y una cifra más», «una página de producto con su código de cinco cifras», «un 404 o un 500». Para describir formas existe un pequeño lenguaje: las <b>expresiones regulares</b> (<i>regular expressions</i>, abreviado <i>regex</i>). Es el mismo <code>grep</code> de antes, pero con un patrón que usa símbolos con significado especial.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un <b>formulario con casillas</b>: «tres letras, un guion, cinco cifras». No dice qué letras ni qué cifras, solo la forma. Un comodín de carpeta (<code>*.csv</code>) ya era una forma sencilla; una expresión regular es un formulario con muchas más reglas, y se aplica al <b>contenido</b> de las líneas en vez de a los nombres de archivo.</p></div><div class="prose"><p>Las piezas se agrupan en cuatro familias:</p><ul><li><b>Un carácter.</b> El texto normal se busca tal cual (<code>SKU</code> encuentra el texto SKU). <code>.</code> (el punto) es <b>cualquier</b> carácter. Entre corchetes se lista lo que vale en esa posición: <code>[abc]</code> es una <code>a</code>, una <code>b</code> o una <code>c</code>; <code>[0-9]</code> es una cifra; <code>[^0-9]</code> es cualquier cosa <b>menos</b> una cifra. Para buscar un punto de verdad, se escapa con barra invertida: <code>\.</code>.</li><li><b>Cuántas veces.</b> Después de una pieza van los <b>cuantificadores</b> (<i>quantifiers</i>): <code>*</code> cero o más, <code>+</code> una o más, <code>?</code> cero o una, <code>{5}</code> exactamente cinco, <code>{2,4}</code> de dos a cuatro. <code>[0-9]{5}</code> son cinco cifras seguidas.</li><li><b>Dónde.</b> Las <b>anclas</b> (<i>anchors</i>): <code>^</code> es el principio de la línea y <code>$</code> el final. <code>^198</code> encuentra las líneas que <b>empiezan</b> con 198.</li><li><b>Agrupar.</b> Los paréntesis forman un <b>grupo</b> (<i>group</i>) y la barra <code>|</code> es «o»: <code>(404|500)</code> es «404 o 500»; <code>(GET|POST)</code> es «una de las dos palabras».</li></ul></div><figure class="fig fig-esquema" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:780px" role="img" aria-label="Las piezas de una expresión regular, con el ejemplo ^198\.51\.100\.1[0-9] para las líneas del registro cuya dirección IP empieza por 198.51.100.1 y una cifra más. El acento circunflejo ancla inicio de línea. 198, el punto escapado y el resto son texto literal. Entre corchetes, [0-9] es una cifra cualquiera. El espacio final es otro carácter literal. Abajo, las cuatro familias de piezas: un carácter (punto, corchetes), cuántas veces (asterisco, más, interrogación, llaves), dónde (acentos y signo de pesos) y agrupar (paréntesis y barra vertical)." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f45-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f45-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f45-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f45-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f45-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="20" class="t t-xs t-b t-m" text-anchor="start">UNA EXPRESIÓN REGULAR, PIEZA POR PIEZA</text>
+<rect x="40" y="44" width="36" height="46" rx="5" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.4;"/>
+<text x="58.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">^</text>
+<rect x="84" y="44" width="64" height="46" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.4;"/>
+<text x="116.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">198</text>
+<rect x="156" y="44" width="44" height="46" rx="5" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4;"/>
+<text x="178.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">\.</text>
+<rect x="208" y="44" width="40" height="46" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.4;"/>
+<text x="228.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">51</text>
+<rect x="256" y="44" width="36" height="46" rx="5" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4;"/>
+<text x="274.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">\.</text>
+<rect x="300" y="44" width="56" height="46" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.4;"/>
+<text x="328.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">100</text>
+<rect x="364" y="44" width="36" height="46" rx="5" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.4;"/>
+<text x="382.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">\.</text>
+<rect x="408" y="44" width="28" height="46" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.4;"/>
+<text x="422.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">1</text>
+<rect x="444" y="44" width="74" height="46" rx="5" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.4;"/>
+<text x="481.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">[0-9]</text>
+<rect x="526" y="44" width="36" height="46" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.4;"/>
+<text x="544.0" y="75" class="t t-mono t-b" text-anchor="middle" style="font-size:17px">␣</text>
+<text x="40" y="112" class="t t-s" text-anchor="start">^ inicio de línea  ·  \. un punto de verdad  ·  [0-9] una cifra cualquiera  ·  ␣ un espacio (el final)</text>
+<text x="40" y="132" class="t t-s t-b" text-anchor="start">Coincide con 198.51.100.10 hasta 198.51.100.19 al comienzo de la línea: 297 líneas del registro.</text>
+<rect x="20" y="158" width="208" height="220" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.3;"/>
+<text x="124.0" y="180" class="t t-xs t-b" text-anchor="middle">UN CARÁCTER</text>
+<rect x="28" y="189" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="67" y="206" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">.</text>
+<text x="112" y="206" class="t t-s" text-anchor="start" style="font-size:10px">cualquier carácter</text>
+<rect x="28" y="222" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="67" y="239" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">[abc]</text>
+<text x="112" y="239" class="t t-s" text-anchor="start" style="font-size:10px">uno de estos</text>
+<rect x="28" y="255" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="67" y="272" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">[0-9]</text>
+<text x="112" y="272" class="t t-s" text-anchor="start" style="font-size:10px">una cifra</text>
+<rect x="28" y="288" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="67" y="305" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">[^0-9]</text>
+<text x="112" y="305" class="t t-s" text-anchor="start" style="font-size:10px">todo menos cifras</text>
+<rect x="28" y="321" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="67" y="338" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">\.</text>
+<text x="112" y="338" class="t t-s" text-anchor="start" style="font-size:10px">un punto literal</text>
+<rect x="235" y="158" width="208" height="220" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.3;"/>
+<text x="339.0" y="180" class="t t-xs t-b" text-anchor="middle">CUÁNTAS VECES</text>
+<rect x="243" y="189" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="282" y="206" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">*</text>
+<text x="327" y="206" class="t t-s" text-anchor="start" style="font-size:10px">cero o más</text>
+<rect x="243" y="222" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="282" y="239" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">+</text>
+<text x="327" y="239" class="t t-s" text-anchor="start" style="font-size:10px">una o más</text>
+<rect x="243" y="255" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="282" y="272" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">?</text>
+<text x="327" y="272" class="t t-s" text-anchor="start" style="font-size:10px">cero o una</text>
+<rect x="243" y="288" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="282" y="305" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">{5}</text>
+<text x="327" y="305" class="t t-s" text-anchor="start" style="font-size:10px">exactamente 5</text>
+<rect x="243" y="321" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="282" y="338" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">{2,4}</text>
+<text x="327" y="338" class="t t-s" text-anchor="start" style="font-size:10px">entre 2 y 4</text>
+<rect x="450" y="158" width="208" height="220" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.3;"/>
+<text x="554.0" y="180" class="t t-xs t-b" text-anchor="middle">DÓNDE</text>
+<rect x="458" y="189" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="497" y="206" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">^</text>
+<text x="542" y="206" class="t t-s" text-anchor="start" style="font-size:10px">inicio de línea</text>
+<rect x="458" y="222" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="497" y="239" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">$</text>
+<text x="542" y="239" class="t t-s" text-anchor="start" style="font-size:10px">fin de línea</text>
+<rect x="458" y="255" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="497" y="272" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">\b</text>
+<text x="542" y="272" class="t t-s" text-anchor="start" style="font-size:10px">borde de palabra</text>
+<rect x="665" y="158" width="208" height="220" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.3;"/>
+<text x="769.0" y="180" class="t t-xs t-b" text-anchor="middle">AGRUPAR</text>
+<rect x="673" y="189" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="712" y="206" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">( )</text>
+<text x="757" y="206" class="t t-s" text-anchor="start" style="font-size:10px">agrupa una parte</text>
+<rect x="673" y="222" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="712" y="239" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">a|b</text>
+<text x="757" y="239" class="t t-s" text-anchor="start" style="font-size:10px">a o b</text>
+<rect x="673" y="255" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="712" y="272" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">(404|500)</text>
+<text x="757" y="272" class="t t-s" text-anchor="start" style="font-size:10px">404 o 500</text>
+<rect x="673" y="288" width="78" height="25" rx="4" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.0;"/>
+<text x="712" y="305" class="t t-s t-mono t-b" text-anchor="middle" style="font-size:10px">(GET|POST)</text>
+<text x="757" y="305" class="t t-s" text-anchor="start" style="font-size:10px">GET o POST</text>
+<rect x="20" y="394" width="860" height="74" rx="6" class="caja" style="fill:var(--paper);stroke:var(--line);stroke-width:1.5;"/>
+<text x="36" y="418" class="t t-s" text-anchor="start">Ojo con la sintaxis: en grep las piezas + ? | ( ) { } solo funcionan con grep -E; sin -E hay que escribirlas con barra invertida.</text>
+<text x="36" y="438" class="t t-s" text-anchor="start">PowerShell (.NET) las entiende siempre y además trae atajos: \d (cifra), \s (espacio), \w (letra o cifra), \b (borde de palabra).</text>
+<text x="36" y="458" class="t t-s t-m" text-anchor="start">No las confundas con los comodines del capítulo anterior: allí * significa «cualquier cosa»; aquí * repite la pieza anterior.</text>
+</svg></div><figcaption><b>Una expresión regular, pieza por pieza.</b> El ejemplo <code>^198\.51\.100\.1[0-9] </code> se lee: principio de línea, el texto 198, un punto de verdad, 51, un punto, 100, un punto, un 1 y una cifra cualquiera, y un espacio. Abajo, las cuatro familias de piezas con sus símbolos.</figcaption></figure><div class="prose"><p>Cuatro ejemplos sobre <code>servidor.log</code>, con lo que responde cada uno:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>(Select-String -Pattern ' (404|500) ' -Path servidor.log).Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String -Pattern '^198\.51\.100\.1\d ' -Path servidor.log).Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String -Pattern '"GET /producto/SKU-\d{5} ' -Path servidor.log).Count</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Select-String -Pattern '"(GET|POST) /pagar' -Path servidor.log).Count</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>grep -cE ' (404|500) ' servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -cE '^198\.51\.100\.1[0-9] ' servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -cE '"GET /producto/SKU-[0-9]{5} ' servidor.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>grep -cE '"(GET|POST) /pagar' servidor.log</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Responden 64 (errores 404 y 500: 54 más 10), 297 (visitas de las direcciones <code>.10</code> a <code>.19</code>), 634 (consultas de productos) y 55 (peticiones a <code>/pagar</code>). Fíjate en las diferencias entre los dos sistemas:</p><ul><li><b><code>grep -E</code></b> activa las expresiones regulares «extendidas» (<i>extended</i>, la <code>E</code>); sin <code>-E</code>, las piezas <code>+ ? | ( ) { }</code> hay que escribirlas con barra invertida (<code>\|</code>), lo cual es una fuente de errores. Con <code>-E</code> se escriben como se ven.</li><li>En <b>PowerShell</b>, <code>Select-String</code> usa expresiones regulares de .NET (la plataforma de programación de Microsoft sobre la que está construido PowerShell): las entiende siempre, y trae atajos: <code>\d</code> es una cifra, <code>\s</code> un espacio, <code>\w</code> una letra, una cifra o un guion bajo, <code>\b</code> el borde de una palabra. <code>grep -E</code> <b>no tiene <code>\d</code></b> (usa <code>[0-9]</code>, o la clase <code>[[:digit:]]</code>); y macOS y Linux no siempre coinciden en los atajos.</li><li><b>Un asterisco aquí no es el de los comodines.</b> En <code>*.csv</code>, <code>*</code> significa «cualquier cosa». En una expresión regular, <code>*</code> significa «repite la pieza de antes»: <code>.*</code> es «cualquier cosa, cualquier cantidad de veces», y la versión de <code>*.csv</code> sería <code>.*\.csv$</code>. Es la confusión más común al empezar.</li></ul><p>Un cuidado más: los cuantificadores son <b>voraces</b> (<i>greedy</i>): <code>.*</code> se queda con todo lo que puede. En la primera línea del registro, <code>"GET .*"</code> no se detiene en la comilla que cierra la petición: llega hasta la <b>última comilla de la línea</b> y devuelve <code>"GET /producto/SKU-00088 HTTP/1.1" 200 1464 "-" "Mozilla/5.0 (…)"</code>. Si algo sale más largo de lo esperado, suele ser eso. Se arregla diciendo qué caracteres valen: <code>"GET [^"]*"</code> es «<code>GET</code>, y luego todo lo que no sea una comilla», y se detiene en la primera.</p><p>La teoría de por qué estas expresiones son tan potentes y cuáles son sus límites (qué lenguajes describen y cuáles no) está en <a href="https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html" target="_blank" rel="noopener">Teoría de la computación</a>. Aquí solo hace falta la práctica.</p></div><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Probador de expresiones regulares: escribe un patrón y mira qué líneas del registro coinciden y qué parte de cada una</h3></div><p class="hint">Escribe un patrón (o toca un ejemplo) y mira, de las 1.200 líneas de <code>servidor.log</code>, cuántas coinciden, cuáles y qué fragmento de cada una. A la derecha ves tu patrón partido en piezas, cada una con su significado. Cambia entre «grep -E» y «PowerShell» para ver qué sintaxis acepta cada uno.</p><style>
+[id="04-lab-1"] .c4l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="04-lab-1"] .c4l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="04-lab-1"] .c4l1-pat{font:600 1.05rem var(--f-mono);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="04-lab-1"] .c4l1-pat.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="04-lab-1"] .c4l1-pre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+[id="04-lab-1"] .c4l1-pre button{font-family:var(--f-mono)}
+[id="04-lab-1"] .c4l1-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="04-lab-1"] .c4l1-barra{height:12px;border-radius:6px;background:var(--paper);border:1px solid var(--line);overflow:hidden;margin:6px 0 4px}
+[id="04-lab-1"] .c4l1-barra i{display:block;height:100%;background:var(--accent);min-width:2px}
+[id="04-lab-1"] .c4l1-num{font:700 1.1rem var(--f-mono)}
+[id="04-lab-1"] .c4l1-lineas{max-height:22rem;overflow:auto;border-radius:8px;background:#0e1422;color:#e5eaf6;padding:8px 10px;font:500 .78rem/1.5 var(--f-mono)}
+[id="04-lab-1"] .c4l1-l{white-space:pre;display:block}
+[id="04-lab-1"] .c4l1-l .n{color:#7d8aa8;display:inline-block;min-width:4.2em;text-align:right;margin-right:.8em;user-select:none}
+[id="04-lab-1"] .c4l1-l mark{background:#8aa4ff;color:#0e1422;border-radius:2px;padding:0 1px}
+[id="04-lab-1"] .c4l1-mas{color:#9ba6c3;display:block;margin-top:4px}
+[id="04-lab-1"] .c4l1-eq{font:500 .8rem var(--f-mono);display:grid;gap:3px;margin-top:8px}
+[id="04-lab-1"] .c4l1-eq div{background:var(--ink);color:var(--paper);border-radius:6px;padding:5px 9px;overflow-x:auto;white-space:nowrap}
+[id="04-lab-1"] .c4l1-pz{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+[id="04-lab-1"] .c4l1-pz li{display:grid;grid-template-columns:minmax(4.5rem,auto) 1fr;gap:8px;align-items:baseline;padding:4px 8px;border-radius:6px;background:var(--paper);border-left:4px solid var(--line);font:500 .84rem var(--f-display)}
+[id="04-lab-1"] .c4l1-pz li code{font:700 .84rem var(--f-mono);overflow-wrap:anywhere}
+[id="04-lab-1"] .c4l1-pz li.lit{border-left-color:var(--muted)}
+[id="04-lab-1"] .c4l1-pz li.cls{border-left-color:var(--good)}
+[id="04-lab-1"] .c4l1-pz li.rep{border-left-color:var(--accent)}
+[id="04-lab-1"] .c4l1-pz li.anc{border-left-color:var(--warm)}
+[id="04-lab-1"] .c4l1-pz li.grp{border-left-color:var(--ink)}
+[id="04-lab-1"] label.c4l1-chk{display:flex;flex-direction:row;align-items:center;gap:8px;align-self:end;padding-bottom:6px}
+[id="04-lab-1"] .c4l1-err{font:600 .85rem var(--f-display);color:var(--warm);margin:6px 0 0}
+</style>
+<div class="opciones">
+  <label>Se comporta como
+    <select id="c4l1-modo"><option value="grep" selected>grep -E (macOS y Linux)</option><option value="ps">Select-String (PowerShell)</option></select>
+  </label>
+  <label>Mayúsculas
+    <select id="c4l1-may"><option value="dis" selected>distinguir</option><option value="ign">ignorar</option></select>
+  </label>
+  <label class="c4l1-chk"><input type="checkbox" id="c4l1-inv"> Invertir (líneas que NO coinciden)</label>
+</div>
+<div style="margin-top:10px">
+  <input type="text" id="c4l1-pat" class="c4l1-pat" value=" 404 " spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Expresión regular">
+  <p class="c4l1-err" id="c4l1-err" role="alert"></p>
+</div>
+<div class="c4l1-pre" id="c4l1-pre" role="group" aria-label="Patrones de ejemplo"></div>
+<div class="c4l1-caja">
+  <span class="c4l1-rot">Resultado sobre servidor.log</span>
+  <div><span class="c4l1-num" id="c4l1-n">0</span> <span id="c4l1-de"></span></div>
+  <div class="c4l1-barra"><i id="c4l1-b" style="width:0"></i></div>
+  <div class="c4l1-eq" id="c4l1-eq"></div>
+</div>
+<div class="c4l1-fila">
+  <div class="c4l1-caja">
+    <span class="c4l1-rot">Las líneas que coinciden (las primeras 40)</span>
+    <div class="c4l1-lineas" id="c4l1-lin" tabindex="0" role="region" aria-label="Líneas que coinciden"></div>
+  </div>
+  <div class="c4l1-caja">
+    <span class="c4l1-rot">Tu patrón, pieza por pieza</span>
+    <ul class="c4l1-pz" id="c4l1-pz"></ul>
+  </div>
+</div>
+<div class="readout texto" id="c4l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Los espacios cuentan: el patrón de arriba empieza y termina con un espacio (se ven como ␣ en las piezas). Este probador usa el motor de JavaScript, que para estos patrones se comporta como el de PowerShell (.NET). En modo «grep -E» rechaza lo que grep no entiende (<code>\d</code>, <code>(?:…)</code>) y traduce las clases <code>[[:digit:]]</code>. Una diferencia fina que no se ve aquí: ante una alternancia, grep elige la coincidencia más larga y JavaScript y .NET, la primera que cuadra.</p></div></section>
+<section><h2>Cuánto ocupa cada cosa: <code>du</code>, <code>df</code> y <code>Measure-Object</code></h2><div class="prose"><p>La última pregunta del capítulo es de espacio: «¿por qué se llenó el disco?», «¿cuánto pesa esta carpeta?». Hay dos preguntas distintas: cuánto ocupan <b>las carpetas</b> y cuánto queda libre <b>en el disco</b>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>(Get-ChildItem -Recurse -File | Measure-Object Length -Sum).Sum</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -File | Sort-Object Length -Descending | Select-Object -First 3 Name, Length</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-PSDrive C</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>du -sh .</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>du -sh *</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>df -h .</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b><code>du</code></b> viene de <i>disk usage</i> («uso de disco»). <b><code>-s</code></b> (<i>summarize</i>) da un solo total por argumento, y <b><code>-h</code></b> (<i>human-readable</i>) escribe los tamaños como <code>164K</code> o <code>3.2M</code> en lugar de números largos. <code>du -sh .</code> es el total de la carpeta actual; <code>du -sh *</code> da un total <b>por cada elemento</b> de la carpeta, y con eso se ve quién ocupa más. En <code>oficina</code>, <code>servidor.log</code> aparece con <code>164K</code>; los demás, con unos pocos KB (en Linux y macOS cada archivo pequeño ocupa un bloque de 4K, y las carpetas, más).</li><li><b><code>df</code></b> viene de <i>disk free</i> («disco libre») y muestra, por cada disco, cuánto tiene, cuánto está usado y cuánto queda libre. <code>df -h .</code> lo hace solo para el disco donde estás.</li><li><b><code>Measure-Object</code></b> («medir objeto») suma, cuenta y promedia propiedades. En <code>… | Measure-Object Length -Sum</code>, <code>Length</code> es el tamaño en bytes de cada archivo y <code>.Sum</code> es su total: en <code>oficina</code>, 178.308 bytes en 18 archivos, unos 174 KB. <code>Get-PSDrive C</code> muestra el uso del disco <code>C:</code> (las columnas <code>Used</code> y <code>Free</code>). La segunda línea del bloque ordena con una tubería: <code>Sort-Object Length -Descending</code> pone los archivos del más grande al más chico y <code>Select-Object -First 3 Name, Length</code> se queda con los tres primeros y con dos columnas.</li></ul><p>Una sutileza: <code>du</code> mide cuánto <b>espacio de disco</b> ocupa cada cosa, y el disco reparte el espacio en bloques (de 4 KB, por ejemplo). Un archivo de 60 bytes ocupa un bloque entero; por eso <code>du</code> da un poco más que la suma de los tamaños que ves en <code>ls -l</code>, y los números varían de un sistema a otro. Para encontrar qué ocupa más, la diferencia no importa: el archivo grande sigue siendo el grande.</p></div><div class="ml"><b>En la práctica</b><p>En <code>oficina/</code>, el acta del 10 de noviembre dice que el enlace <code>/promo-navidad</code> «aún no existe». El registro del 30 de noviembre lo confirma: <code>grep -c 'promo-navidad' servidor.log</code> da 16 peticiones, todas con código 404. Con <code>grep -rl 'promo-navidad' .</code> se encuentran <b>los dos</b> archivos que lo mencionan: el acta, que explica por qué, y el registro, que mide cuánta gente lo pidió. Esa es la forma habitual de investigar con la terminal: una pista en un documento, una búsqueda que la cruza con los datos y un número que se puede comparar mañana.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p><b>Para encontrar algo, primero se acota dónde (por nombre, fecha o tamaño) y después qué (por contenido).</b> Con <code>head</code>, <code>tail</code> y <code>less</code> miras solo la parte que necesitas; con <code>tail -f</code> sigues un registro que crece; con <code>find</code> (o <code>Get-ChildItem -Recurse</code>) encuentras archivos por nombre, fecha o tamaño; con <code>grep</code> (o <code>Select-String</code>) encuentras líneas por su contenido, con un texto fijo o con una expresión regular; y con <code>du</code>, <code>df</code> y <code>Measure-Object</code> mides cuánto ocupa todo. <code>grep</code> distingue mayúsculas, <code>Select-String</code> no, y un patrón puede ser demasiado ancho o demasiado estrecho: se comprueba contando.</p><p>Hasta aquí has visto comandos sueltos. El siguiente capítulo, <a href="05-tuberias-y-redireccion.html">tuberías y redirección</a>, los conecta: la salida de uno se vuelve la entrada del siguiente, y así <code>grep</code> y <code>find</code> se combinan con todo lo demás.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué comando muestra solo las últimas cinco líneas de <code>servidor.log</code>?</summary><p><code>tail -n 5 servidor.log</code> en macOS y Linux; <code>Get-Content servidor.log -Tail 5</code> en PowerShell.</p></details><details><summary>¿Para qué sirve <code>tail -f</code> y cómo se detiene?</summary><p>Muestra el final de un archivo y se queda esperando: copia cada línea nueva a la pantalla apenas se escribe, ideal para vigilar un registro en vivo. Se detiene con Ctrl+C.</p></details><details><summary>¿Por qué <code>find . -name "*.csv"</code> lleva comillas?</summary><p>Para que el shell no expanda el asterisco antes de que <code>find</code> lo vea; con comillas, el patrón llega intacto y es <code>find</code> quien lo interpreta.</p></details><details><summary>¿Por qué <code>grep -c ' 404 '</code> da 54 y <code>grep -c 404</code> da 63?</summary><p>Porque sin los espacios el patrón también coincide con otros números que contienen 404 (en los bytes o en otras partes de la línea). Los espacios aíslan el campo del código de respuesta.</p></details><details><summary>¿Qué diferencia hay entre <code>grep 'iphone'</code> y <code>Select-String 'iphone'</code> con el mismo archivo?</summary><p><code>grep</code> distingue mayúsculas y no encuentra «iPhone» (0 líneas); <code>Select-String</code> no las distingue por omisión y sí lo encuentra (305).</p></details><details><summary>¿Qué significa <code>^198\.51\.100\.1[0-9] </code>?</summary><p>Una línea que empieza (<code>^</code>) con 198, un punto de verdad (<code>\.</code>), 51, un punto, 100, un punto, un 1 y una cifra cualquiera (<code>[0-9]</code>), y luego un espacio.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo se configura <code>logrotate</code> para que un registro rote cada semana y guarde cuatro copias comprimidas?<small>Pista: busca «logrotate weekly rotate 4 compress».</small></li><li>¿Por qué <code>[a-z]</code> puede coincidir con letras mayúsculas en algunos sistemas según el idioma configurado (<i>locale</i>), y qué clases de POSIX (<i>Portable Operating System Interface</i>, el estándar de Unix) como <code>[[:lower:]]</code> evitan el problema?<small>Pista: busca «grep [a-z] locale collation».</small></li><li>¿Qué es el «retroceso catastrófico» (<i>catastrophic backtracking</i>) de algunas expresiones regulares y por qué puede colgar un servidor?<small>Pista: busca «ReDoS regular expression denial of service».</small></li><li>¿Qué diferencia hay entre <code>grep</code>, <code>egrep</code>, <code>fgrep</code> y <code>ripgrep</code> (<code>rg</code>)?<small>Pista: busca «ripgrep vs grep».</small></li><li>¿Qué significan los códigos de respuesta 301, 403 y 503, y cómo buscarlos en un registro?<small>Pista: busca «http status codes mozilla».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener">The Linux Command Line, de William Shotts <small>los capítulos «Searching for Files» y «Regular Expressions» son la mejor introducción gratuita, en inglés</small></a><a class="vid" href="https://man7.org/linux/man-pages/man1/grep.1.html" target="_blank" rel="noopener">Página <code>grep</code> del manual de Linux <small>todas las opciones y la sintaxis de las expresiones regulares básicas y extendidas, en inglés</small></a><a class="vid" href="https://man7.org/linux/man-pages/man1/find.1.html" target="_blank" rel="noopener">Página <code>find</code> del manual de Linux <small>los criterios de <code>find</code> con su sintaxis exacta, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-string" target="_blank" rel="noopener"><code>Select-String</code>, en Microsoft Learn <small>la búsqueda de texto de PowerShell, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference" target="_blank" rel="noopener">Guía rápida de expresiones regulares de .NET, en Microsoft Learn <small>la sintaxis que usa PowerShell, en inglés</small></a><a class="vid" href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" target="_blank" rel="noopener">Códigos de respuesta HTTP, en la documentación de Mozilla <small>qué significa cada número de la línea del registro, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  /* ---- Cargador común del curso «Línea de comandos» (copiar tal cual) ----
+     Carga assets/oficina.js y assets/terminal.js una sola vez por página; definen window.cliOficina y window.cliTerminal. */
+  function cliListo(){
+    if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+    if(!window.cliTerminalCarga)window.cliTerminalCarga=new Promise((ok,mal)=>{
+      const cargar=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;
+        s.onerror=()=>rej(new Error('No se pudo cargar '+src));document.head.appendChild(s);});
+      (window.cliOficina?Promise.resolve():cargar('assets/oficina.js')).then(()=>cargar('assets/terminal.js'))
+        .then(()=>ok(window.cliTerminal)).catch(e=>{window.cliTerminalCarga=null;mal(e);});
+    });
+    return window.cliTerminalCarga;
+  }
+  /* ---- fin del cargador ---- */
+  const out=$('#c4l2-out');
+  function decir(t){out.textContent='';const s=document.createElement('span');s.textContent=t;out.appendChild(s);}
+  function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+  const OPS=[
+    ['i','Ignorar mayúsculas','«iphone» también encuentra «iPhone»'],
+    ['v','Invertir','las líneas que NO tienen el patrón'],
+    ['c','Contar','solo cuántas líneas, no cuáles'],
+    ['n','Número de línea','antepone «25:» a cada línea'],
+    ['w','Palabra completa','el patrón no puede ser parte de otra palabra'],
+    ['r','Recursivo','entra en las subcarpetas (con la carpeta)']
+  ];
+  const EJ=[
+    ['Errores 404',' 404 ',[],'servidor.log'],
+    ['«iphone» sin -i','iphone',[],'servidor.log'],
+    ['«iphone» con -i','iphone',['i'],'servidor.log'],
+    ['Solo contar (-c)',' 404 ',['c'],'servidor.log'],
+    ['Con número de línea (-n)',' 500 ',['n'],'servidor.log'],
+    ['Lo que NO es 200 (-v -c)',' 200 ',['v','c'],'servidor.log'],
+    ['404 sin -w','404',['c'],'servidor.log'],
+    ['404 con -w','404',['c','w'],'servidor.log'],
+    ['En toda la carpeta (-r)','promo-navidad',['r'],'.']
+  ];
+  const EQ=[
+    ['grep -i','Select-String ya ignora mayúsculas; -CaseSensitive las distingue'],
+    ['grep -v','Select-String -NotMatch'],
+    ['grep -c','(Select-String …).Count'],
+    ['grep -n','el número ya sale en la salida: archivo:25:texto (o .LineNumber)'],
+    ['grep -w','Select-String \'\\b404\\b\' (el \\b es el borde de una palabra)'],
+    ['grep -r','Get-ChildItem -Recurse -File | Select-String …']
+  ];
+  let T=null,ses=null;
+  const marcadas=new Set();
+  function q(p){return "'"+p.replace(/'/g,"'\\''")+"'";}
+  function cuenta(salida){const m=salida.split('\n').filter(x=>x!=='');return m;}
+  function corre(){
+    const pat=$('#c4l2-pat').value,dnd=$('#c4l2-dnd').value;
+    const term=$('#c4l2-term'),res=$('#c4l2-res'),mapa=$('#c4l2-mapa');
+    term.textContent='';res.textContent='';mapa.textContent='';
+    const orden=OPS.map(o=>o[0]).filter(k=>marcadas.has(k));
+    const cmd='grep'+orden.map(k=>' -'+k).join('')+' '+q(pat)+' '+dnd;
+    const fila=el('span','');fila.appendChild(el('span','p','usuario@oficina-pc:~/oficina$ '));fila.appendChild(el('span','c',cmd));term.appendChild(fila);
+    if(pat===''){decir('Escribe un patrón. Un patrón vacío coincidiría con todas las líneas, así que no se ejecuta.');return;}
+    const r=ses.ejecutar(cmd);
+    const lins=cuenta(r.salida);
+    const MAX=14;
+    lins.slice(0,MAX).forEach(l=>term.appendChild(el('span','o',l.length>150?l.slice(0,150)+'…':l)));
+    if(lins.length>MAX)term.appendChild(el('span','m','… y '+(lins.length-MAX)+' líneas más.'));
+    if(r.error)cuenta(r.error).forEach(l=>term.appendChild(el('span','e',l)));
+    if(!lins.length&&!r.error)term.appendChild(el('span','m','(sin salida)'));
+    // resumen
+    const contando=marcadas.has('c');
+    const n=contando?(lins.length&&/^\d+$/.test(lins[0])?+lins[0]:null):lins.length;
+    const cod=r.codigo;
+    const rb=el('span','');rb.appendChild(document.createTextNode('Líneas devueltas: '));
+    rb.appendChild(el('b','',contando?(lins.length===1&&/^\d+$/.test(lins[0])?lins[0]+' (el conteo)':String(lins.length)):String(lins.length)));res.appendChild(rb);
+    const rc=el('span','');rc.appendChild(document.createTextNode('Código de salida: '));
+    rc.appendChild(el('b','',String(cod)));rc.appendChild(document.createTextNode(cod===0?' (encontró algo)':cod===1?' (no encontró nada)':' (error)'));res.appendChild(rc);
+    // mapa de posiciones (solo para un archivo)
+    let base=null;
+    if(dnd==='servidor.log'&&!r.error){
+      const fl=['i','v','w'].filter(k=>marcadas.has(k)).map(k=>' -'+k).join('');
+      const rn=ses.ejecutar('grep -n'+fl+' '+q(pat)+' servidor.log');
+      const pos=cuenta(rn.salida).map(l=>parseInt(l,10)).filter(x=>x>0);
+      const rb0=ses.ejecutar('grep -c '+q(pat)+' servidor.log');base=parseInt(rb0.salida,10);
+      const NS='http://www.w3.org/2000/svg';
+      const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 600 46');svg.setAttribute('class','c4l2-mapa');svg.setAttribute('role','img');
+      svg.setAttribute('aria-label','Dónde caen en el archivo de 1.200 líneas las '+pos.length+' líneas que el comando selecciona');
+      const ln=document.createElementNS(NS,'line');ln.setAttribute('x1','0');ln.setAttribute('x2','600');ln.setAttribute('y1','30');ln.setAttribute('y2','30');ln.setAttribute('class','c4l2-eje');svg.appendChild(ln);
+      pos.forEach(p=>{const t=document.createElementNS(NS,'line');const x=(p-0.5)/1200*600;t.setAttribute('x1',x);t.setAttribute('x2',x);t.setAttribute('y1','8');t.setAttribute('y2','30');t.setAttribute('class','c4l2-tk');svg.appendChild(t);});
+      [['línea 1',0,'start'],['600',300,'middle'],['1200',600,'end']].forEach(a=>{const tx=document.createElementNS(NS,'text');tx.setAttribute('x',a[1]);tx.setAttribute('y','42');tx.setAttribute('text-anchor',a[2]);tx.setAttribute('class','c4l2-tx');tx.textContent=a[0];svg.appendChild(tx);});
+      mapa.appendChild(svg);
+    }
+    // lectura
+    const partes=[];
+    if(marcadas.has('i'))partes.push('-i ignora la diferencia entre mayúsculas y minúsculas');
+    if(marcadas.has('w'))partes.push('-w exige palabra completa');
+    if(marcadas.has('v'))partes.push('-v invierte: devuelve las líneas que NO coinciden');
+    if(marcadas.has('c'))partes.push('-c devuelve un número en vez de las líneas');
+    if(marcadas.has('n'))partes.push('-n antepone el número de línea');
+    if(marcadas.has('r'))partes.push('-r busca en cada archivo de las subcarpetas y antepone su nombre');
+    let t;
+    if(r.error&&/Is a directory/.test(r.error))t='Error: «'+dnd+'» es una carpeta, y grep solo lee archivos. Agrega -r para que recorra la carpeta.';
+    else if(r.error)t='grep respondió con un error ('+r.error.trim()+').';
+    else{
+      const k=marcadas.has('c')&&lins.length===1&&/^\d+$/.test(lins[0])?+lins[0]:lins.length;
+      t=(partes.length?partes.join('; ')+'. ':'Sin opciones: grep devuelve cada línea que contiene el patrón. ');
+      if(base!==null&&partes.length&&!marcadas.has('n')&&!marcadas.has('c')&&!marcadas.has('r'))t+='Sin opciones serían '+base+' líneas y con las tuyas son '+k+'.';
+      else if(base!==null&&marcadas.has('c')&&!marcadas.has('r'))t+='Cuenta '+k+' líneas (sin opciones y sin -c, el patrón da '+base+').';
+      else if(marcadas.has('r'))t+='Resultado: '+k+' línea'+(k===1?'':'s')+(dnd==='.'?', en dos archivos distintos si el patrón aparece en el acta y en el registro.':'.');
+      else t+='Resultado: '+k+' línea'+(k===1?'':'s')+'.';
+    }
+    decir(t);
+  }
+  function arma(){
+    const ops=$('#c4l2-ops');
+    OPS.forEach(o=>{
+      const lb=el('label','c4l2-op');const cb=el('input');cb.type='checkbox';cb.dataset.k=o[0];
+      cb.addEventListener('change',()=>{if(cb.checked){marcadas.add(o[0]);lb.classList.add('on');}else{marcadas.delete(o[0]);lb.classList.remove('on');}corre();});
+      const d=el('span');d.appendChild(el('code','','-'+o[0]+'  '+o[1]));d.appendChild(el('small','',o[2]));
+      lb.appendChild(cb);lb.appendChild(d);ops.appendChild(lb);
+    });
+    const pre=$('#c4l2-pre');
+    EJ.forEach(e=>{const b=el('button','',e[0]);b.type='button';b.addEventListener('click',()=>{
+      $('#c4l2-pat').value=e[1];$('#c4l2-dnd').value=e[3];marcadas.clear();e[2].forEach(k=>marcadas.add(k));
+      ops.querySelectorAll('input').forEach(cb=>{cb.checked=marcadas.has(cb.dataset.k);cb.parentNode.classList.toggle('on',cb.checked);});
+      corre();});pre.appendChild(b);});
+    const eq=$('#c4l2-eq');const th=el('tr');th.appendChild(el('th','','En Bash'));th.appendChild(el('th','','En PowerShell'));eq.appendChild(th);
+    EQ.forEach(e=>{const tr=el('tr');tr.appendChild(el('td','',e[0]));tr.appendChild(el('td','',e[1]));eq.appendChild(tr);});
+    $('#c4l2-pat').addEventListener('input',corre);
+    $('#c4l2-dnd').addEventListener('change',corre);
+  }
+  cliListo().then(t=>{T=t;ses=T.crear({shell:'bash'});arma();corre();}).catch(e=>decir('No se pudo cargar la terminal simulada: '+e.message));
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  /* ---- Cargador de assets/oficina.js (una sola vez por página; define window.cliOficina) ---- */
+  function oficinaLista(){
+    if(window.cliOficina)return Promise.resolve();
+    if(!window.cliOficinaCarga)window.cliOficinaCarga=new Promise((ok,mal)=>{
+      const s=document.createElement('script');s.src='assets/oficina.js';s.onload=()=>ok();
+      s.onerror=()=>{window.cliOficinaCarga=null;mal(new Error('No se pudo cargar assets/oficina.js'));};
+      document.head.appendChild(s);});
+    return window.cliOficinaCarga;
+  }
+  /* ---- fin del cargador ---- */
+  const out=$('#c4l1-out');
+  function decir(t){out.textContent='';const s=document.createElement('span');s.textContent=t;out.appendChild(s);}
+  function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+  const PRE=[' 404 ',' (404|500) ','^198\\.51\\.100\\.1[0-9] ','"GET /producto/SKU-[0-9]{5} ','SKU-[0-9]+','POST /pagar','(iPhone|Linux)','[0-9]{3} [0-9]+ "-"','\\d{5}'];
+  const POSIX={digit:'0-9',alpha:'A-Za-z',alnum:'A-Za-z0-9',upper:'A-Z',lower:'a-z',space:'\\s',blank:' \\t',punct:'!-\\/:-@\\[-`{-~'};
+  let L=[];
+  function comillas(p,ps){return ps?"'"+p.replace(/'/g,"''")+"'":"'"+p.replace(/'/g,"'\\''")+"'";}
+  function trocea(p){
+    const T=[];let i=0;
+    const push=(t,d,k)=>T.push({t:t,d:d,k:k});
+    const esc={'.':'un punto de verdad','\\':'una barra invertida de verdad','[':'un corchete de verdad',']':'un corchete de verdad','(':'un paréntesis de verdad',')':'un paréntesis de verdad','*':'un asterisco de verdad','+':'un signo más de verdad','?':'un signo de pregunta de verdad','|':'una barra vertical de verdad','^':'un acento circunflejo de verdad','$':'un signo de pesos de verdad','{':'una llave de verdad','}':'una llave de verdad','/':'una barra de verdad','"':'una comilla doble de verdad',
+      d:'una cifra (atajo de PowerShell; grep -E no lo tiene)',D:'cualquier cosa menos una cifra',w:'una letra, cifra o guion bajo',W:'cualquier cosa menos letra, cifra o guion bajo',s:'un espacio, tabulador o salto',S:'cualquier cosa menos un espacio',b:'el borde de una palabra',n:'un salto de línea',t:'un tabulador'};
+    let lit='';
+    const flush=()=>{if(lit!==''){const sp=/^ +$/.test(lit);push(lit,sp?(lit.length===1?'un espacio':lit.length+' espacios'):'texto literal: coincide tal cual','lit');lit='';}};
+    while(i<p.length){
+      const c=p[i];
+      if(c==='\\'&&i+1<p.length){flush();const d=p[i+1];push(c+d,esc[d]||('el carácter '+d),/[dDwWsSb]/.test(d)?'cls':'lit');i+=2;continue;}
+      if(c==='['){flush();let j=i+1;if(p[j]==='^')j++;if(p[j]===']')j++;
+        while(j<p.length&&p[j]!==']'){if(p[j]==='['&&p[j+1]===':'){const k=p.indexOf(':]',j);if(k>0){j=k+2;continue;}}j++;}
+        const cl=p.slice(i,j+1);const neg=cl[1]==='^';const cuerpo=cl.slice(neg?2:1,-1);
+        let d;
+        if(/^[0-9]-[0-9]$/.test(cuerpo)&&!neg)d='una cifra del '+cuerpo[0]+' al '+cuerpo[2];
+        else if(/^\[:(\w+):\]$/.test(cuerpo)&&!neg)d='clase POSIX «'+cuerpo.slice(2,-2)+'»';
+        else d=(neg?'cualquier carácter MENOS uno de: ':'uno solo de: ')+cuerpo;
+        push(cl,j<p.length?d:'corchete sin cerrar','cls');i=j+1;continue;}
+      if(c==='{'){const m=/^\{(\d+)(,(\d*))?\}/.exec(p.slice(i));if(m){flush();push(m[0],m[2]===undefined?'exactamente '+m[1]+' veces':(m[3]===''?m[1]+' o más veces':'de '+m[1]+' a '+m[3]+' veces'),'rep');i+=m[0].length;continue;}}
+      if('^$.*+?()|'.includes(c)){flush();
+        const D={'^':['inicio de la línea','anc'],'$':['fin de la línea','anc'],'.':['cualquier carácter','cls'],'*':['cero o más veces lo anterior','rep'],'+':['una o más veces lo anterior','rep'],'?':['cero o una vez lo anterior','rep'],'(':['abre un grupo','grp'],')':['cierra el grupo','grp'],'|':['«o»: lo de la izquierda o lo de la derecha','grp']}[c];
+        push(c,D[0],D[1]);i++;continue;}
+      lit+=c;i++;
+    }
+    flush();return T;
+  }
+  function pinta(){
+    const modo=$('#c4l1-modo').value,ps=modo==='ps';
+    const raw=$('#c4l1-pat').value;
+    const ign=$('#c4l1-may').value==='ign',inv=$('#c4l1-inv').checked;
+    const inp=$('#c4l1-pat'),err=$('#c4l1-err'),lin=$('#c4l1-lin'),pz=$('#c4l1-pz'),eq=$('#c4l1-eq');
+    err.textContent='';inp.classList.remove('mal');lin.textContent='';pz.textContent='';eq.textContent='';
+    // piezas
+    trocea(raw).forEach(t=>{const li=el('li',t.k);li.appendChild(el('code','',t.t.replace(/ /g,'␣')));li.appendChild(el('span','',t.d));pz.appendChild(li);});
+    // equivalentes
+    const g='grep -E'+(ign?' -i':'')+(inv?' -v':'')+' '+comillas(raw,false)+' servidor.log';
+    const s='Select-String -Pattern '+comillas(raw,true)+' servidor.log'+(ign?'':' -CaseSensitive')+(inv?' -NotMatch':'');
+    eq.appendChild(el('div','',ps?s:g));
+    eq.appendChild(el('div','',ps?g+'   (macOS y Linux)':s+'   (PowerShell)'));
+    // validar y traducir
+    let pat=raw;
+    function fallo(m){err.textContent=m;inp.classList.add('mal');setN(0,null);decir(m);}
+    if(raw===''){setN(0,null);decir('Escribe una expresión regular o toca un ejemplo. Una expresión vacía coincide con todas las líneas, así que aquí se ignora.');return;}
+    if(!ps){
+      if(/(^|[^\\])(\\\\)*\\[dD]/.test(raw)){fallo('grep -E no entiende \\d: usa [0-9] o [[:digit:]]. (PowerShell sí lo entiende: cambia el modo.)');return;}
+      if(/\(\?/.test(raw)){fallo('grep -E no tiene grupos especiales como (?:…) ni (?=…): eso es de PowerShell y de otros lenguajes.');return;}
+      pat=raw.replace(/\[:(\w+):\]/g,(m,n)=>POSIX[n]!==undefined?POSIX[n]:m).replace(/\\[<>]/g,'\\b');
+    }else if(/\[\[:\w+:\]\]/.test(raw)){fallo('PowerShell (.NET) no conoce [[:digit:]]: usa \\d o [0-9]. (grep -E sí lo conoce: cambia el modo.)');return;}
+    let re,reG;
+    try{re=new RegExp(pat,ign?'i':'');reG=new RegExp(pat,ign?'gi':'g');}
+    catch(e){fallo('La expresión no es válida: '+e.message.replace(/^Invalid regular expression: /,''));return;}
+    let n=0,mostrados=0;const frag=document.createDocumentFragment();
+    for(let i=0;i<L.length;i++){
+      const ok=re.test(L[i])!==inv;
+      if(!ok)continue;
+      n++;
+      if(mostrados<40){
+        mostrados++;
+        const d=el('span','c4l1-l');d.appendChild(el('span','n',String(i+1)));
+        if(inv){d.appendChild(document.createTextNode(L[i]));}
+        else{
+          let ult=0,m;reG.lastIndex=0;
+          while((m=reG.exec(L[i]))!==null){
+            if(m[0]===''){reG.lastIndex++;continue;}
+            if(m.index>ult)d.appendChild(document.createTextNode(L[i].slice(ult,m.index)));
+            d.appendChild(el('mark','',m[0]));ult=m.index+m[0].length;
+          }
+          if(ult<L[i].length)d.appendChild(document.createTextNode(L[i].slice(ult)));
+        }
+        frag.appendChild(d);
+      }
+    }
+    lin.appendChild(frag);
+    if(n>mostrados)lin.appendChild(el('span','c4l1-mas','… y '+(n-mostrados)+' líneas más.'));
+    if(n===0)lin.appendChild(el('span','c4l1-mas','Ninguna línea coincide.'));
+    setN(n,inv);
+    const pc=(n/L.length*100).toFixed(1).replace('.',',');
+    let t=n+' de '+L.length+' líneas '+(inv?'NO contienen':'coinciden con')+' el patrón ('+pc+' %).';
+    if(n===0)t+=' Si esperabas resultados, revisa los espacios, las mayúsculas ('+(ps?'Select-String las ignora por omisión':'grep las distingue por omisión')+') y los puntos sin escapar.';
+    else if(n===L.length)t+=' Coinciden todas: el patrón es demasiado ancho.';
+    else if(!inv&&mostrados>0)t+=' Lo resaltado es la parte exacta que coincidió: grep imprime la línea entera; con grep -o solo imprimiría esas partes.';
+    decir(t);
+  }
+  function setN(n,inv){
+    $('#c4l1-n').textContent=String(n);
+    $('#c4l1-de').textContent='de '+(L.length||0)+' líneas'+(inv?' (invertido)':'');
+    $('#c4l1-b').style.width=(L.length?n/L.length*100:0)+'%';
+  }
+  function ini(){
+    const f=window.cliOficina.entradas.find(e=>e.ruta==='servidor.log');
+    L=f.contenido.split(/\r?\n/);if(L.length&&L[L.length-1]==='')L.pop();
+    const pre=$('#c4l1-pre');
+    PRE.forEach(p=>{const b=el('button','',p.replace(/ /g,'␣'));b.type='button';b.title='Patrón: '+p.replace(/ /g,'␣');
+      b.addEventListener('click',()=>{$('#c4l1-pat').value=p;pinta();});pre.appendChild(b);});
+    $('#c4l1-pat').addEventListener('input',pinta);
+    $('#c4l1-modo').addEventListener('change',()=>{$('#c4l1-may').value=$('#c4l1-modo').value==='ps'?'ign':'dis';pinta();});
+    $('#c4l1-may').addEventListener('change',pinta);
+    $('#c4l1-inv').addEventListener('change',pinta);
+    pinta();
+  }
+  oficinaLista().then(ini).catch(e=>decir('No se pudo cargar el registro: '+e.message));
+})();
+</script>
+</body>
+</html>

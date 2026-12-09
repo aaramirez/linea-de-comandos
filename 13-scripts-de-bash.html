@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scripts de Bash · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="scripts-de-bash">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 13 DE 14</span><h1>Scripts de Bash</h1><p class="lede">Bash hace lo mismo que PowerShell con otra filosofía: todo es texto, y el texto se parte en palabras en cuanto te descuidas. Este capítulo escribe `ordenar-oficina.sh`, el mismo trabajo del capítulo anterior, y se detiene en lo que más errores produce en el mundo de los scripts: las comillas y el orden en que Bash expande cada línea antes de ejecutarla. Al final sabrás qué funciona en `sh`, en Bash y en zsh.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Del comando al script: el <i>shebang</i>, <code>chmod +x</code> y <code>./</code></h2><div class="prose"><p>Un <b>script de Bash</b> (<i>Bash script</i>) es un archivo de texto con comandos, igual que un <code>.ps1</code>. La diferencia está en cómo el sistema sabe quién debe leerlo. En macOS y Linux no importa la extensión: importan dos cosas. La primera línea puede ser un <b>shebang</b> (<i>shebang</i>, también <code>#!</code>, «almohadilla y admiración»): <code>#!/usr/bin/env bash</code>. Le dice al sistema qué programa debe interpretar el archivo. La segunda es el <b>permiso de ejecución</b> (<i>execute permission</i>), que se da con <code>chmod +x</code>, como viste en el capítulo de <a href="08-usuarios-y-permisos.html">usuarios y permisos</a>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">chmod +x ordenar-oficina.sh</span>
+<span class="ln">./ordenar-oficina.sh -n oficina</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El <code>./</code> es obligatorio por la misma razón que el <code>.\</code> de PowerShell: la carpeta actual no está en el <code>PATH</code>, y escribir solo <code>ordenar-oficina.sh</code> buscaría en otra parte («command not found»). Si llamas al intérprete tú mismo, <code>bash ordenar-oficina.sh</code>, no hace falta ni el permiso ni el shebang.</p></div><figure class="fig fig-flujo" id="13-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:760px" role="img" aria-label="Qué pasa cuando escribes ./ordenar-oficina.sh. Tu shell crea un proceso hijo con fork y le pide al núcleo ejecutar el archivo con exec. El núcleo mira los dos primeros bytes: si son los caracteres # y !, lee el resto de la primera línea, el shebang, que nombra al intérprete, por ejemplo /usr/bin/env bash, y arranca ese programa pasándole el archivo como argumento. Bash lee el script y lo ejecuta línea por línea; al terminar, el hijo devuelve un código de salida y el shell lo guarda en $?. Sin permiso de ejecución el núcleo responde Permission denied y nada corre. Con bash ordenar-oficina.sh el shebang se ignora porque ya eliges tú el intérprete." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f131-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f131-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f131-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f131-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">DE ./ordenar-oficina.sh A UN PROCESO QUE CORRE</text>
+<rect x="20" y="50" width="170" height="70" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="105.0" y="73.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">Tu shell</text>
+<text x="105.0" y="89.0" class="t t-s t-mono" text-anchor="middle">./ordenar-oficina.sh</text>
+<text x="105.0" y="105.0" class="t t-xs t-m" text-anchor="middle">(Bash, zsh…)</text>
+<rect x="235" y="50" width="190" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="330.0" y="73.0" class="t t-s t-b" text-anchor="middle">1. fork + exec</text>
+<text x="330.0" y="89.0" class="t t-s" text-anchor="middle">crea un proceso hijo y</text>
+<text x="330.0" y="105.0" class="t t-s" text-anchor="middle">pide al núcleo ejecutarlo</text>
+<line x1="192" y1="85" x2="233" y2="85" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f131-a)"/>
+<polygon points="560,37.0 670.0,85 560,133.0 450.0,85" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="560" y="81" class="t t-s" text-anchor="middle">¿Tiene permiso</text>
+<text x="560" y="97" class="t t-s" text-anchor="middle">de ejecución (x)?</text>
+<line x1="427" y1="85" x2="450" y2="85" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f131-a)"/>
+<rect x="690" y="50" width="190" height="70" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="785.0" y="73.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Permission denied</text>
+<text x="785.0" y="89.0" class="t t-s" text-anchor="middle">no corre nada</text>
+<text x="785.0" y="105.0" class="t t-xs t-m" text-anchor="middle">arreglo: chmod +x</text>
+<line x1="672" y1="85" x2="688" y2="85" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f131-w)"/>
+<text x="678" y="70" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">no</text>
+<rect x="440" y="170" width="440" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="660.0" y="193.0" class="t t-s t-b" text-anchor="middle">2. El núcleo lee los dos primeros bytes</text>
+<text x="660.0" y="209.0" class="t t-s t-mono" text-anchor="middle">#!/usr/bin/env bash</text>
+<text x="660.0" y="225.0" class="t t-xs t-m" text-anchor="middle">si son «#!», el resto de la línea nombra al intérprete</text>
+<line x1="560" y1="134" x2="560" y2="168" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f131-g)"/>
+<text x="570" y="156" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">sí</text>
+<rect x="440" y="275" width="440" height="60" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="660.0" y="301.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">3. Arranca el intérprete con tu archivo como argumento</text>
+<text x="660.0" y="317.0" class="t t-s t-mono" text-anchor="middle">/usr/bin/env bash ./ordenar-oficina.sh</text>
+<line x1="660" y1="242" x2="660" y2="273" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f131-a)"/>
+<rect x="440" y="368" width="440" height="60" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="660.0" y="394.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">4. Bash lee y ejecuta línea por línea; al terminar</text>
+<text x="660.0" y="410.0" class="t t-s" text-anchor="middle">devuelve un código de salida (0 = bien); el shell lo guarda en $?</text>
+<line x1="660" y1="337" x2="660" y2="366" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f131-g)"/>
+<rect x="20" y="170" width="390" height="150" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="215.0" y="201.0" class="t t-s t-b" text-anchor="middle">Tres formas de correrlo</text>
+<text x="215.0" y="217.0" class="t t-s" text-anchor="middle"></text>
+<text x="215.0" y="233.0" class="t t-s t-mono" text-anchor="middle">./ordenar-oficina.sh        usa el shebang</text>
+<text x="215.0" y="249.0" class="t t-s t-mono" text-anchor="middle">bash ordenar-oficina.sh     ignora el shebang</text>
+<text x="215.0" y="265.0" class="t t-s t-mono" text-anchor="middle">source ordenar-oficina.sh   corre dentro de tu shell</text>
+<text x="215.0" y="281.0" class="t t-s" text-anchor="middle"></text>
+<text x="215.0" y="297.0" class="t t-xs t-m" text-anchor="middle">./ es necesario: la carpeta actual no está en el PATH</text>
+<text x="20" y="350" class="t t-s t-b" text-anchor="start">¿Por qué env?</text>
+<text x="20" y="367" class="t t-s" text-anchor="start">Bash vive en /bin/bash en Linux, pero en /usr/local/bin o</text>
+<text x="20" y="384" class="t t-s" text-anchor="start">/opt/homebrew/bin en macOS si lo instalaste con Homebrew.</text>
+<text x="20" y="401" class="t t-s" text-anchor="start">#!/usr/bin/env bash lo busca en el PATH.</text>
+</svg></div><figcaption><b>Qué pasa cuando escribes <code>./ordenar-oficina.sh</code>.</b> El shell crea un proceso hijo (<code>fork</code>), el núcleo del sistema lee el shebang y reemplaza ese proceso por el intérprete (<code>exec</code>), y el intérprete lee el archivo línea por línea. Al terminar, el código de salida vuelve al padre.</figcaption></figure><div class="prose"><p><code>#!/usr/bin/env bash</code> en lugar de <code>#!/bin/bash</code> busca Bash en el <code>PATH</code>: en macOS el Bash de <code>/bin</code> es la versión 3.2 de 2006 y quien instaló uno más nuevo con Homebrew lo tiene en otra ruta. Los fundamentos de procesos, <code>fork</code> y <code>exec</code> los cuenta el curso de <a href="https://aaramirez.github.io/sistemas-operativos/03-procesos.html" target="_blank" rel="noopener">Sistemas operativos</a>; aquí basta con la idea.</p><p>En Windows, Git Bash (que ya instalaste en el capítulo de <a href="10-entorno-y-programas.html">entorno</a>) corre estos scripts igual; <b>WSL</b> (<i>Windows Subsystem for Linux</i>, «subsistema de Windows para Linux», que corre un Linux completo dentro de Windows) también. Un script copiado desde Windows puede traer finales de línea <code>CRLF</code> (<i>carriage return</i> y <i>line feed</i>, el par de caracteres con que Windows marca el fin de una línea; macOS y Linux usan solo <code>LF</code>), y Bash lo rechaza con un mensaje extraño (<code>$'\r': command not found</code>). <code>dos2unix</code> o guardar con finales <code>LF</code> lo resuelve.</p><p>Todo programa termina con un <b>código de salida</b> (<i>exit status</i>): 0 es éxito y cualquier otro valor, fallo. El shell lo guarda en <code>$?</code>. Valores con significado: 126 (el archivo no es ejecutable), 127 (no se encontró el comando) y 128 más <i>n</i> (muerto por la señal <i>n</i>; 130 es <code>Ctrl+C</code>). <code>exit 1</code> lo fija en tu script.</p></div></section>
+<section><h2>Variables y comillas: simples, dobles y por qué <code>"$var"</code> casi siempre</h2><div class="prose"><p>Una variable se asigna <b>sin espacios</b> alrededor del <code>=</code> y se lee con <code>$</code>: <code>mes=2026-11</code> y <code>echo "$mes"</code>. No tiene tipo: todo es texto. Hay tres formas de escribir un texto y cada una hace algo distinto:</p><ul><li><b>Comillas simples</b> (<code>'...'</code>): todo literal. <code>'$mes'</code> es el signo de pesos y la palabra.</li><li><b>Comillas dobles</b> (<code>"..."</code>): reemplazan <code>$variable</code>, <code>$(comando)</code> y <code>$((cuenta))</code>, pero <b>no parten el resultado en palabras</b>.</li><li><b>Sin comillas</b>: reemplaza, <b>parte en palabras por los espacios</b> y además interpreta los comodines (<code>*</code>, <code>?</code>).</li></ul><p>Esa última línea es el origen de la mitad de los errores de Bash. Mira qué pasa con un archivo llamado <code>Acta reunión 3-nov.txt</code>, con espacios:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">archivo="Acta reunión 3-nov.txt"</span>
+<span class="ln">mv $archivo documentos/       # mv recibe TRES palabras de origen: Acta, reunión, 3-nov.txt</span>
+<span class="ln">mv "$archivo" documentos/     # mv recibe UNA</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Sin comillas, <code>mv</code> recibe <code>Acta</code>, <code>reunión</code>, <code>3-nov.txt</code> y <code>documentos/</code>, e intenta mover los tres primeros a la carpeta. Falla con «mv: cannot stat 'Acta': No such file or directory» (el texto sale traducido en un sistema en español) o, peor, mueve un archivo que no era. En PowerShell no pasa, porque ahí cada archivo es un objeto y no un texto que se pueda partir.</p></div><figure class="fig fig-comparacion" id="13-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="Qué recibe mv según las comillas, con f igual a «Acta reunión 3-nov.txt». Sin comillas, $f se divide en tres palabras y mv recibe tres argumentos, Acta, reunión y 3-nov.txt, y falla porque busca archivos que no existen. Con comillas dobles, &quot;$f&quot; se queda como una sola palabra y mv recibe un argumento. Con comillas simples, &#x27;$f&#x27; no se expande y mv recibe literalmente el texto $f." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f132-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f132-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f132-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f132-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">LAS COMILLAS DECIDEN CUÁNTAS PALABRAS RECIBE EL COMANDO</text>
+<rect x="20" y="40" width="860" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="450.0" y="64.0" class="t t-s t-mono" text-anchor="middle">f="Acta reunión 3-nov.txt"</text>
+<rect x="20" y="100" width="150" height="56" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="95.0" y="132.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Sin comillas</text>
+<rect x="185" y="100" width="230" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="300.0" y="132.0" class="t t-s t-mono" text-anchor="middle">mv $f documentos/</text>
+<line x1="417" y1="128" x2="440" y2="128" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f132-a)"/>
+<rect x="445" y="108" width="60" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="475.0" y="124.0" class="t t-s t-mono" text-anchor="middle">Acta</text>
+<text x="475.0" y="140.0" class="t t-xs t-m" text-anchor="middle">argumento</text>
+<rect x="513" y="108" width="69" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="547.5" y="124.0" class="t t-s t-mono" text-anchor="middle">reunión</text>
+<text x="547.5" y="140.0" class="t t-xs t-m" text-anchor="middle">argumento</text>
+<rect x="590" y="108" width="83" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="631.5" y="124.0" class="t t-s t-mono" text-anchor="middle">3-nov.txt</text>
+<text x="631.5" y="140.0" class="t t-xs t-m" text-anchor="middle">argumento</text>
+<rect x="681" y="108" width="97" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="729.5" y="124.0" class="t t-s t-mono" text-anchor="middle">documentos/</text>
+<text x="729.5" y="140.0" class="t t-xs t-m" text-anchor="middle">argumento</text>
+<text x="185" y="176" class="t t-s t-m" text-anchor="start">mv busca tres archivos que no existen</text>
+<rect x="20" y="200" width="150" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="95.0" y="232.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Comillas dobles</text>
+<rect x="185" y="200" width="230" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="300.0" y="232.0" class="t t-s t-mono" text-anchor="middle">mv "$f" documentos/</text>
+<line x1="417" y1="228" x2="440" y2="228" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f132-a)"/>
+<rect x="445" y="208" width="174" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.2"/>
+<text x="532.0" y="224.0" class="t t-s t-mono" text-anchor="middle">Acta reunión 3-nov.txt</text>
+<text x="532.0" y="240.0" class="t t-xs t-m" text-anchor="middle">argumento</text>
+<rect x="627" y="208" width="97" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.2"/>
+<text x="675.5" y="224.0" class="t t-s t-mono" text-anchor="middle">documentos/</text>
+<text x="675.5" y="240.0" class="t t-xs t-m" text-anchor="middle">argumento</text>
+<text x="185" y="276" class="t t-s t-m" text-anchor="start">el nombre entero llega como una sola palabra</text>
+<rect x="20" y="300" width="150" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="95.0" y="332.0" class="t t-s t-b" text-anchor="middle">Comillas simples</text>
+<rect x="185" y="300" width="230" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="300.0" y="332.0" class="t t-s t-mono" text-anchor="middle">mv '$f' documentos/</text>
+<line x1="417" y1="328" x2="440" y2="328" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f132-a)"/>
+<rect x="445" y="308" width="60" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="475.0" y="324.0" class="t t-s t-mono" text-anchor="middle">$f</text>
+<text x="475.0" y="340.0" class="t t-xs t-m" text-anchor="middle">argumento</text>
+<rect x="513" y="308" width="97" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2"/>
+<text x="561.5" y="324.0" class="t t-s t-mono" text-anchor="middle">documentos/</text>
+<text x="561.5" y="340.0" class="t t-xs t-m" text-anchor="middle">argumento</text>
+<text x="185" y="376" class="t t-s t-m" text-anchor="start">no hay expansión: busca un archivo llamado $f</text>
+</svg></div><figcaption><b>Qué recibe <code>mv</code> con y sin comillas.</b> El mismo archivo con espacios, la misma línea. A la izquierda la variable sin comillas se parte en tres palabras. A la derecha, con comillas, <code>mv</code> recibe un solo argumento.</figcaption></figure><div class="prose"><p>Un detalle que engaña: <code>echo</code> <b>esconde el problema</b>, porque junta sus argumentos con un espacio y lo que ves parece un solo nombre. Para ver cuántas palabras llegan de verdad, usa <code>printf '&lt;%s&gt; '</code>, que encierra cada argumento entre <code>&lt;</code> y <code>&gt;</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">printf '&lt;%s&gt; ' $archivo; echo        # &lt;Acta&gt; &lt;reunión&gt; &lt;3-nov.txt&gt;</span>
+<span class="ln">printf '&lt;%s&gt; ' "$archivo"; echo      # &lt;Acta reunión 3-nov.txt&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La regla del capítulo es una sola: <b>pon comillas dobles alrededor de cada <code>$variable</code></b>, salvo que quieras de verdad que se parta. Las excepciones se cuentan con una mano, y <b>ShellCheck</b> (un analizador gratuito de scripts de Bash, en <a href="https://www.shellcheck.net" target="_blank" rel="noopener">shellcheck.net</a>, que los lee sin ejecutarlos y marca errores como este; el capítulo de <a href="14-scripts-robustos.html">scripts robustos</a> lo usa) te avisa del olvido. Dentro de <code>[[ ]]</code> y en una asignación simple (<code>a=$b</code>) las comillas no hacen falta, pero ponerlas tampoco daña.</p></div><div class="lab" id="13-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Comillas con archivos con espacios: <code>for</code> sobre <code>$(ls)</code>, <code>"$(ls)"</code> y <code>*</code>, y <code>$f</code> contra <code>"$f"</code></h3></div><p class="hint">Elige cómo se genera la lista de archivos y si la variable lleva comillas, y pulsa «Una vuelta» para ver, una a una, qué recibe <code>mv</code> en cada iteración con los archivos de <code>oficina/</code> que tienen espacios. La combinación segura es la que mira el comodín <code>*</code> y cita la variable.</p><style>
+[id="13-lab-1"] .c13l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="13-lab-1"] .c13l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="13-lab-1"] .c13l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+[id="13-lab-1"] .c13l1-cod{margin:0;padding:8px 12px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.55 var(--f-mono);overflow-x:auto;font-variant-ligatures:none}
+[id="13-lab-1"] .c13l1-sc{overflow-x:auto;max-width:100%}
+[id="13-lab-1"] table.c13l1-tab{border-collapse:collapse;width:100%;min-width:560px;font:12px var(--f-mono)}
+[id="13-lab-1"] .c13l1-tab th{font:700 .68rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+[id="13-lab-1"] .c13l1-tab td{padding:4px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
+[id="13-lab-1"] .c13l1-tab td.ok{color:var(--good);font-weight:700}
+[id="13-lab-1"] .c13l1-tab td.er{color:var(--warm);font-weight:700}
+[id="13-lab-1"] .c13l1-ar{display:inline-block;border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:0 5px;margin:0 3px 3px 0;white-space:pre-wrap}
+[id="13-lab-1"] .c13l1-lis{list-style:none;margin:0;padding:0;display:grid;gap:3px;font:12px var(--f-mono)}
+[id="13-lab-1"] .c13l1-lis li{padding:2px 6px;border-radius:5px;background:var(--paper);overflow-wrap:anywhere}
+[id="13-lab-1"] .c13l1-lis li.mov{background:var(--good-soft);color:var(--good);text-decoration:line-through}
+[id="13-lab-1"] .c13l1-lis li.fal{background:var(--warm-soft)}
+</style>
+<div class="opciones">
+  <label>Cómo se recorren los archivos
+    <select id="c13l1-rec">
+      <option value="ls" selected>for f in $(ls)</option>
+      <option value="lsq">for f in "$(ls)"</option>
+      <option value="glob">for f in *</option>
+    </select>
+  </label>
+  <label>Cómo se usa la variable
+    <select id="c13l1-q"><option value="sin" selected>mv $f documentos/</option><option value="con">mv "$f" documentos/</option></select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Control de las vueltas">
+  <button type="button" class="primary" id="c13l1-paso">Una vuelta</button>
+  <button type="button" id="c13l1-todo">Todas las vueltas</button>
+  <button type="button" id="c13l1-rs">Reiniciar</button>
+</div>
+<div class="c13l1-caja"><span class="c13l1-rot">El script</span><pre class="c13l1-cod" id="c13l1-cod"></pre></div>
+<div class="c13l1-pan">
+  <div class="c13l1-caja"><span class="c13l1-rot">Qué recibe mv en cada vuelta</span><div class="c13l1-sc"><table class="c13l1-tab"><thead><tr><th>Vuelta</th><th>Valor de $f</th><th>Argumentos de mv</th><th>Resultado</th></tr></thead><tbody id="c13l1-filas"></tbody></table></div></div>
+  <div class="c13l1-caja"><span class="c13l1-rot">La carpeta oficina (archivos sueltos)</span><ul class="c13l1-lis" id="c13l1-arch"></ul></div>
+</div>
+<div class="readout texto" id="c13l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación: los once archivos sueltos de la carpeta oficina, cinco con espacios en el nombre. «mv» mueve un argumento solo si existe un archivo con ese nombre exacto; si no, falla con «No such file or directory», como el verdadero. Cambia las dos listas y avanza vuelta por vuelta.</p></div><div class="prose"><p>Las llaves delimitan el nombre cuando va pegado a texto: <code>"${mes}_reporte"</code> (sin llaves, Bash buscaría una variable <code>mes_reporte</code>). Además, ofrecen <b>valores por omisión</b> y recortes: <code>${1:-.}</code> vale <code>$1</code> y, si está vacío, un punto; <code>${archivo##*.}</code> quita el prefijo más largo que termine en punto y deja la extensión; <code>${archivo%.*}</code> quita la extensión; <code>${#archivo}</code> da la longitud. Son los que usa <code>ordenar-oficina.sh</code>. <code>${var,,}</code> convierte a minúsculas, pero solo desde Bash 4 y no existe en el 3.2 de macOS; por eso el script usa <code>tr</code>.</p></div></section>
+<section><h2>El orden de las expansiones: llaves, tilde, variables, sustitución de comandos, aritmética, división en palabras y comodines</h2><div class="prose"><p>Antes de ejecutar una línea, Bash la <b>expande</b>, y lo hace siempre en el mismo orden. Entender ese orden explica casi todo lo que sorprende. Según el manual de <b>GNU</b> Bash (<i>GNU's Not Unix</i>, el proyecto que dio a Linux casi todas sus herramientas; §3.5), las etapas son:</p><ol class="steps"><li><span><b>Llaves</b> (<i>brace expansion</i>): <code>{a,b}</code> y <code>{1..3}</code> generan varias palabras: <code>doc.{txt,pdf}</code> da <code>doc.txt doc.pdf</code>.</span></li><li><span><b>Tilde</b> (<i>tilde expansion</i>): <code>~</code> se vuelve la carpeta personal.</span></li><li><span><b>Parámetros y variables</b>: <code>$mes</code> y <code>${mes}</code>.</span></li><li><span><b>Sustitución de comandos</b>: <code>$(date +%Y)</code>.</span></li><li><span><b>Aritmética</b>: <code>$((mes + 1))</code>.</span></li><li><span><b>División en palabras</b> (<i>word splitting</i>): lo que salió de las etapas 3 a 5 <b>sin comillas</b> se parte por espacios, tabuladores y saltos de línea (los que dice la variable IFS (<i>internal field separator</i>, «separador interno de campos»)).</span></li><li><span><b>Comodines</b> (<i>filename expansion</i>, <i>globbing</i>): <code>*</code>, <code>?</code> y <code>[abc]</code> se reemplazan por los nombres de archivo que coinciden.</span></li><li><span><b>Eliminación de comillas</b> (<i>quote removal</i>): se quitan las comillas que estaban escritas.</span></li></ol><p>Las etapas 2 a 5 ocurren en una sola pasada de izquierda a derecha. Solo tres etapas pueden <b>aumentar la cantidad de palabras</b>: las llaves, la división en palabras y los comodines. Hay una excepción que hace lo mismo desde otro lugar: <code>"$@"</code> y <code>"${arr[@]}"</code>, aun entre comillas, se expanden a una palabra por cada argumento o elemento (sin partir ninguno). Y de ahí viene todo: las comillas dobles impiden las etapas 6 y 7 sobre el resultado, y por eso <code>"$archivo"</code> es una palabra segura.</p></div><figure class="fig fig-flujo" id="13-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:760px" role="img" aria-label="El orden de las expansiones de Bash, con la línea cp ventas-2026-{09,10}.csv &quot;~/$mes&quot; /tmp/$(date +%F)-*.txt como idea general. Bash divide la línea en palabras y aplica, en este orden: expansión de llaves, que puede crear palabras nuevas; expansión de tilde, de variables, aritmética y sustitución de comandos, todas en una pasada de izquierda a derecha; división en palabras sobre lo que salió de las expansiones sin comillas, que puede crear palabras nuevas; expansión de comodines contra los archivos, que puede crear palabras nuevas; y por último la eliminación de comillas. Solo llaves, división en palabras y comodines pueden aumentar el número de palabras; la excepción son &quot;$@&quot; y &quot;${arr[@]}&quot;, que entre comillas dan una palabra por elemento." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f133-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f133-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f133-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f133-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">ANTES DE EJECUTAR, BASH TRANSFORMA LA LÍNEA EN ESTE ORDEN</text>
+<circle cx="36" cy="64" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="36" y="68" class="t t-s t-b" text-anchor="middle">1</text>
+<rect x="56" y="44" width="215" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="163.5" y="60.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">Llaves</text>
+<text x="163.5" y="76.0" class="t t-xs t-m" text-anchor="middle">{09,10}</text>
+<rect x="285" y="44" width="400" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="485.0" y="68.0" class="t t-s t-mono" text-anchor="middle">ventas-{09,10}.csv  →  ventas-09.csv ventas-10.csv</text>
+<rect x="700" y="48" width="180" height="32" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="790.0" y="68.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">puede sumar palabras</text>
+<line x1="163" y1="86" x2="163" y2="104" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f133-a)"/>
+<circle cx="36" cy="126" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="36" y="130" class="t t-s t-b" text-anchor="middle">2</text>
+<rect x="56" y="106" width="215" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="163.5" y="122.0" class="t t-s t-b" text-anchor="middle">Tilde</text>
+<text x="163.5" y="138.0" class="t t-xs t-m" text-anchor="middle">~</text>
+<rect x="285" y="106" width="400" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="485.0" y="130.0" class="t t-s t-mono" text-anchor="middle">~/oficina  →  /home/usuario/oficina</text>
+<line x1="163" y1="148" x2="163" y2="166" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f133-a)"/>
+<circle cx="36" cy="188" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="36" y="192" class="t t-s t-b" text-anchor="middle">3</text>
+<rect x="56" y="168" width="215" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="163.5" y="184.0" class="t t-s t-b" text-anchor="middle">Variables</text>
+<text x="163.5" y="200.0" class="t t-xs t-m" text-anchor="middle">$mes  ${mes}</text>
+<rect x="285" y="168" width="400" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="485.0" y="192.0" class="t t-s t-mono" text-anchor="middle">$mes  →  2026-11</text>
+<line x1="163" y1="210" x2="163" y2="228" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f133-a)"/>
+<circle cx="36" cy="250" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="36" y="254" class="t t-s t-b" text-anchor="middle">4</text>
+<rect x="56" y="230" width="215" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="163.5" y="246.0" class="t t-s t-b" text-anchor="middle">Sustitución de comandos</text>
+<text x="163.5" y="262.0" class="t t-xs t-m" text-anchor="middle">$(date +%F)</text>
+<rect x="285" y="230" width="400" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="485.0" y="254.0" class="t t-s t-mono" text-anchor="middle">$(date +%F)  →  2026-12-01</text>
+<line x1="163" y1="272" x2="163" y2="290" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f133-a)"/>
+<circle cx="36" cy="312" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="36" y="316" class="t t-s t-b" text-anchor="middle">5</text>
+<rect x="56" y="292" width="215" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="163.5" y="308.0" class="t t-s t-b" text-anchor="middle">Aritmética</text>
+<text x="163.5" y="324.0" class="t t-xs t-m" text-anchor="middle">$((2+3))</text>
+<rect x="285" y="292" width="400" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="485.0" y="316.0" class="t t-s t-mono" text-anchor="middle">$((2+3))  →  5</text>
+<line x1="163" y1="334" x2="163" y2="352" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f133-a)"/>
+<circle cx="36" cy="374" r="10" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="36" y="378" class="t t-s t-b" text-anchor="middle">6</text>
+<rect x="56" y="354" width="215" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="163.5" y="370.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">División en palabras</text>
+<text x="163.5" y="386.0" class="t t-xs t-m" text-anchor="middle">lo que salió sin comillas</text>
+<rect x="285" y="354" width="400" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="485.0" y="378.0" class="t t-s t-mono" text-anchor="middle">$f  →  Acta reunión 3-nov.txt  →  tres palabras</text>
+<rect x="700" y="358" width="180" height="32" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="790.0" y="378.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">puede sumar palabras</text>
+<line x1="163" y1="396" x2="163" y2="414" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f133-a)"/>
+<circle cx="36" cy="436" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="36" y="440" class="t t-s t-b" text-anchor="middle">7</text>
+<rect x="56" y="416" width="215" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="163.5" y="432.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">Comodines</text>
+<text x="163.5" y="448.0" class="t t-xs t-m" text-anchor="middle">* ? [ ]</text>
+<rect x="285" y="416" width="400" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="485.0" y="440.0" class="t t-s t-mono" text-anchor="middle">*.csv  →  ventas-09.csv ventas-10.csv</text>
+<rect x="700" y="420" width="180" height="32" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.2"/>
+<text x="790.0" y="440.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">puede sumar palabras</text>
+<line x1="163" y1="458" x2="163" y2="476" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f133-a)"/>
+<circle cx="36" cy="498" r="10" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="36" y="502" class="t t-s t-b" text-anchor="middle">8</text>
+<rect x="56" y="478" width="215" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="163.5" y="494.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Quitar comillas</text>
+<text x="163.5" y="510.0" class="t t-xs t-m" text-anchor="middle">" ' \</text>
+<rect x="285" y="478" width="400" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="485.0" y="502.0" class="t t-s t-mono" text-anchor="middle">"Acta reunión.txt"  →  Acta reunión.txt</text>
+<text x="20" y="548" class="t t-s t-m" text-anchor="start">Los pasos 2 a 5 son en realidad una sola pasada, de izquierda a derecha; aquí se separan para que se vean.</text>
+</svg></div><figcaption><b>Las ocho expansiones de Bash, en orden.</b> Una línea entra por la izquierda; cada etapa la transforma y la pasa a la siguiente. Marcadas, las tres que pueden multiplicar palabras.</figcaption></figure><div class="prose"><p>El orden tiene consecuencias que se pueden comprobar. Como las llaves van <b>antes</b> que las variables, <code>{1..$n}</code> no cuenta hasta <code>n</code>: la llave se expande cuando <code>$n</code> aún no se ha sustituido, y se queda sin cambios (para eso existe <code>seq</code> o el <code>for ((i=1; i&lt;=n; i++))</code>). Como los comodines van <b>después</b> de las variables, un <code>$patron</code> sin comillas que contenga <code>*</code> se convierte en una lista de archivos. Y como la eliminación de comillas va al final, las comillas dentro de una variable no sirven de nada: están en el texto, pero ya no hay etapa que las interprete.</p></div><div class="lab" id="13-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Las expansiones en orden: escribe una línea de Bash y mira qué etapa cambia qué</h3></div><p class="hint">Elige un ejemplo o escribe tu propia línea y pulsa «Paso». Verás las palabras que quedan después de cada una de las ocho etapas, y cuáles se multiplicaron. Prueba la misma línea con y sin comillas.</p><style>
+[id="13-lab-2"] .c13l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="13-lab-2"] .c13l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="13-lab-2"] .c13l2-ent{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+[id="13-lab-2"] .c13l2-lin{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0;background:#10141f;border-radius:8px;padding:6px 10px}
+[id="13-lab-2"] .c13l2-lin span{color:#9ba6c3;font:12px var(--f-mono);white-space:nowrap}
+[id="13-lab-2"] .c13l2-lin input{flex:1 1 12rem;min-width:0;background:transparent;border:0;color:#8aa4ff;font:13px var(--f-mono);outline:none}
+[id="13-lab-2"] .c13l2-vars{font:12px var(--f-mono);color:var(--muted);margin:0;overflow-wrap:anywhere}
+[id="13-lab-2"] .c13l2-pasos{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+[id="13-lab-2"] .c13l2-p{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:4px 8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+[id="13-lab-2"] .c13l2-p.off{opacity:.38}
+[id="13-lab-2"] .c13l2-p.cur{border-color:var(--accent);background:var(--accent-soft)}
+[id="13-lab-2"] .c13l2-n{font:700 .8rem var(--f-display);width:1.6rem;height:1.6rem;border-radius:50%;border:1.5px solid var(--accent);display:inline-flex;align-items:center;justify-content:center;color:var(--accent);background:var(--card)}
+[id="13-lab-2"] .c13l2-t{font:700 .86rem var(--f-display);color:var(--ink)}
+[id="13-lab-2"] .c13l2-t small{font:500 .78rem var(--f-display);color:var(--muted);margin-left:6px}
+[id="13-lab-2"] .c13l2-ch{grid-column:2;display:flex;flex-wrap:wrap;gap:4px}
+[id="13-lab-2"] .c13l2-ch code{font:12px var(--f-mono);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+[id="13-lab-2"] .c13l2-ch code.nue{border-color:var(--warm);background:var(--warm-soft)}
+[id="13-lab-2"] .c13l2-ch em{font:500 .78rem var(--f-display);color:var(--muted);font-style:normal;align-self:center}
+[id="13-lab-2"] .c13l2-argv{display:flex;flex-wrap:wrap;gap:6px}
+[id="13-lab-2"] .c13l2-argv div{border:1.5px solid var(--good);background:var(--good-soft);border-radius:7px;padding:3px 8px;font:12px var(--f-mono);overflow-wrap:anywhere}
+[id="13-lab-2"] .c13l2-argv div i{display:block;font:600 .66rem var(--f-display);color:var(--muted);font-style:normal}
+</style>
+<div class="opciones">
+  <label>Un ejemplo para empezar
+    <select id="c13l2-ej"></select>
+  </label>
+</div>
+<div class="c13l2-caja c13l2-ent"><span class="c13l2-rot">Escribe una línea de Bash (o cambia el ejemplo)</span>
+  <div class="c13l2-lin"><span>usuario@oficina-pc:~/oficina$</span><input id="c13l2-in" type="text" spellcheck="false" autocomplete="off" aria-label="Línea de Bash"></div>
+  <p class="c13l2-vars" id="c13l2-vars"></p>
+</div>
+<div class="btns" role="group" aria-label="Control de los pasos">
+  <button type="button" class="primary" id="c13l2-paso">Paso</button>
+  <button type="button" id="c13l2-todo">Todos los pasos</button>
+  <button type="button" id="c13l2-rs">Reiniciar</button>
+</div>
+<ol class="c13l2-pasos" id="c13l2-pasos"></ol>
+<div class="c13l2-caja"><span class="c13l2-rot">Lo que recibe el comando (argv)</span><div class="c13l2-argv" id="c13l2-argv"><span class="hint">Aún no se llegó al final.</span></div></div>
+<div class="readout texto" id="c13l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Es una simulación de las expansiones, una por pasada, para que las veas por separado: Bash hace los pasos 2 a 5 en una sola pasada, de izquierda a derecha. Entiende llaves, tilde, <code>$var</code>, <code>${var}</code>, <code>$(date +%F)</code>, <code>$(whoami)</code>, <code>$(pwd)</code>, <code>$(echo …)</code>, <code>$((…))</code>, comodines y comillas; no ejecuta nada.</p></div></section>
+<section><h2>Decidir: <code>if</code>, <code>test</code>, <code>[[ ]]</code> y <code>case</code></h2><div class="prose"><p>Un <code>if</code> de Bash no evalúa una condición: <b>ejecuta un comando y mira su código de salida</b>. Si es 0, entra al <code>then</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">if grep -q "ERROR" servidor.log; then</span>
+<span class="ln">    echo "hay errores"</span>
+<span class="ln">fi</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Para comparar valores existe el comando <code>test</code>, que se escribe con corchetes: <code>[ "$a" = "$b" ]</code>. Los corchetes <b>son un comando</b> y por eso necesitan espacios a cada lado, y las comillas de las variables, porque si <code>$a</code> está vacío o tiene espacios la expresión se rompe. Los operadores más usados: <code>-f</code> (es un archivo), <code>-d</code> (es una carpeta), <code>-e</code> (existe), <code>-z</code> (texto vacío), <code>=</code> y <code>!=</code> para texto, y <code>-eq</code>, <code>-lt</code>, <code>-gt</code> para números (los símbolos <code>&lt;</code> y <code>&gt;</code> en <code>[ ]</code> serían redirecciones).</p><p><code>[[ ... ]]</code> es la versión mejorada de Bash (y zsh): no parte las palabras de las variables, acepta patrones con <code>==</code> (<code>[[ $archivo == *.csv ]]</code>), expresiones regulares con <code>=~</code>, y combinadores <code>&amp;&amp;</code> y <code>||</code> dentro. No existe en el <code>sh</code> estricto. <code>(( ... ))</code> es para aritmética: <code>if (( filas &gt; 100 )); then</code>.</p></div><figure class="fig fig-comparacion" id="13-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="Qué prueba usar en Bash para decidir. Corchetes simples [ ] son el comando test: portátiles a cualquier shell POSIX, pero las variables deben ir entre comillas y los espacios son obligatorios. Corchetes dobles [[ ]] son una palabra clave de Bash: aceptan patrones con == y expresiones regulares con =~, y no dividen palabras. Paréntesis dobles (( )) evalúan aritmética con operadores como &gt; y ==. Case compara una palabra con varios patrones y es ideal para extensiones y opciones." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f134-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f134-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f134-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f134-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">DECIDIR EN BASH: CUATRO HERRAMIENTAS</text>
+<rect x="20" y="40" width="215" height="50" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="127.5" y="61.0" class="t t-s t-b" text-anchor="middle">[ ]</text>
+<text x="127.5" y="77.0" class="t t-xs t-m" text-anchor="middle">el comando test</text>
+<rect x="20" y="100" width="215" height="100" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="127.5" y="138.0" class="t t-s t-mono" text-anchor="middle">[ -f "$archivo" ]</text>
+<text x="127.5" y="154.0" class="t t-s t-mono" text-anchor="middle">[ "$n" -gt 3 ]</text>
+<text x="127.5" y="170.0" class="t t-s t-mono" text-anchor="middle">[ "$a" = "$b" ]</text>
+<text x="22" y="224" class="t t-s" text-anchor="start">Funciona en cualquier sh.</text>
+<text x="22" y="241" class="t t-s" text-anchor="start">Entre comillas, siempre:</text>
+<text x="22" y="258" class="t t-s" text-anchor="start">si $a está vacía, [ = x ] falla.</text>
+<text x="22" y="275" class="t t-s" text-anchor="start">Los espacios son obligatorios.</text>
+<rect x="235" y="40" width="215" height="50" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="342.5" y="61.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">[[ ]]</text>
+<text x="342.5" y="77.0" class="t t-xs t-m" text-anchor="middle">palabra clave de Bash</text>
+<rect x="235" y="100" width="215" height="100" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="342.5" y="138.0" class="t t-s t-mono" text-anchor="middle">[[ $archivo == *.csv ]]</text>
+<text x="342.5" y="154.0" class="t t-s t-mono" text-anchor="middle">[[ $mes =~ ^[0-9]{4}$ ]]</text>
+<text x="342.5" y="170.0" class="t t-s t-mono" text-anchor="middle">[[ -f $a &amp;&amp; -r $a ]]</text>
+<text x="237" y="224" class="t t-s" text-anchor="start">Bash, zsh y ksh; no es POSIX.</text>
+<text x="237" y="241" class="t t-s" text-anchor="start">No divide palabras.</text>
+<text x="237" y="258" class="t t-s" text-anchor="start">Patrones con == y regex con =~.</text>
+<text x="237" y="275" class="t t-s" text-anchor="start">&amp;&amp; y || adentro.</text>
+<rect x="450" y="40" width="215" height="50" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="557.5" y="61.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">(( ))</text>
+<text x="557.5" y="77.0" class="t t-xs t-m" text-anchor="middle">aritmética</text>
+<rect x="450" y="100" width="215" height="100" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="557.5" y="138.0" class="t t-s t-mono" text-anchor="middle">(( filas &gt; 0 ))</text>
+<text x="557.5" y="154.0" class="t t-s t-mono" text-anchor="middle">(( total += 5 ))</text>
+<text x="557.5" y="170.0" class="t t-s t-mono" text-anchor="middle">if (( $# &lt; 1 )); then</text>
+<text x="452" y="224" class="t t-s" text-anchor="start">Números enteros, sin $.</text>
+<text x="452" y="241" class="t t-s" text-anchor="start">Cierto si el resultado ≠ 0.</text>
+<text x="452" y="258" class="t t-s" text-anchor="start">Ojo con set -e: ((x++))</text>
+<text x="452" y="275" class="t t-s" text-anchor="start">devuelve 1 cuando x era 0.</text>
+<rect x="665" y="40" width="215" height="50" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="772.5" y="61.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">case</text>
+<text x="772.5" y="77.0" class="t t-xs t-m" text-anchor="middle">varios patrones</text>
+<rect x="665" y="100" width="215" height="100" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="772.5" y="130.0" class="t t-s t-mono" text-anchor="middle">case "$ext" in</text>
+<text x="772.5" y="146.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  csv) destino=ventas ;;</text>
+<text x="772.5" y="162.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  txt|pdf) destino=docs ;;</text>
+<text x="772.5" y="178.0" class="t t-s t-mono" text-anchor="middle">esac</text>
+<text x="667" y="224" class="t t-s" text-anchor="start">Ideal para extensiones</text>
+<text x="667" y="241" class="t t-s" text-anchor="start">y para opciones de getopts.</text>
+<text x="667" y="258" class="t t-s" text-anchor="start">Cada rama termina en ;;</text>
+<text x="667" y="275" class="t t-s" text-anchor="start">y * atrapa «todo lo demás».</text>
+<rect x="20" y="320" width="860" height="62" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="347.0" class="t t-s t-b" text-anchor="middle">Regla práctica: en tus scripts de Bash usa [[ ]] para texto y archivos, (( )) para números y case para listas de patrones.</text>
+<text x="450.0" y="363.0" class="t t-xs t-m" text-anchor="middle">Si tu script debe correr en cualquier sh (dash, BusyBox), usa [ ] y case, y comillas en todo.</text>
+</svg></div><figcaption><b>Cuatro formas de decidir en Bash.</b> <code>[ ]</code> (el estándar, comando <code>test</code>), <code>[[ ]]</code> (Bash y zsh, con patrones y sin división de palabras), <code>(( ))</code> (aritmética) y <code>case</code> (comparar contra varios patrones).</figcaption></figure><div class="prose"><p>Para muchas ramas se usa <code>case</code>, que compara una palabra contra una lista de patrones; cada rama termina en <code>;;</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">case "$extension" in</span>
+<span class="ln">    csv)     destino=ventas ;;</span>
+<span class="ln">    txt|pdf) destino=documentos ;;</span>
+<span class="ln">    png|jpg) destino=imagenes ;;</span>
+<span class="ln">    *)       continue ;;</span>
+<span class="ln">esac</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La barra vertical es «o» y <code>*)</code> es la rama por omisión. Aquí <code>case</code> hace el papel de la tabla hash de PowerShell. Bash 4 tiene arreglos asociativos (<code>declare -A</code>), pero no el 3.2 de macOS, y por eso <code>case</code> es más portátil.</p></div></section>
+<section><h2>Repetir: <code>for</code>, <code>while</code> y leer un archivo línea por línea</h2><div class="prose"><p>El <code>for</code> recorre una lista de palabras:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">for archivo in *; do</span>
+<span class="ln">    [ -f "$archivo" ] || continue</span>
+<span class="ln">    echo "$archivo"</span>
+<span class="ln">done</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>for archivo in *</code> deja que <b>el propio shell</b> expanda el comodín (etapa 7), y cada nombre llega entero, con espacios y todo. En cambio <code>for archivo in $(ls)</code> es el error clásico: la salida de <code>ls</code> se parte en palabras (etapa 6) y <code>Acta reunión 3-nov.txt</code> se convierte en tres vueltas. Regla: <b>para recorrer archivos, un comodín; nunca <code>ls</code></b>. El laboratorio anterior lo muestra vuelta por vuelta. <code>[ -f "$archivo" ] || continue</code> salta lo que no es un archivo regular, como una carpeta.</p><p>También hay un <code>for</code> aritmético, <code>for ((i = 1; i &lt;= 3; i++))</code>, y <code>while</code>, que repite mientras un comando termine en 0. Su uso más frecuente es <b>leer un archivo línea por línea</b>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">while IFS= read -r linea; do</span>
+<span class="ln">    echo "Línea: $linea"</span>
+<span class="ln">done &lt; ventas-2026-11.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La redirección <code>&lt; archivo</code> al final del bloque alimenta a <code>read</code>. <code>IFS=</code> vacío evita que se recorten los espacios al principio y al final, y <code>-r</code> evita que las barras invertidas se interpreten. Sin ellos, el ciclo altera los datos sin avisar; ShellCheck pide <code>-r</code> (regla <code>SC2162</code>). Una trampa conocida: si escribes <code>cat archivo | while read ...</code>, el ciclo corre en un subproceso y las variables que cambie se pierden al terminar; la redirección <code>&lt;</code> no lo tiene.</p></div></section>
+<section><h2>Funciones, argumentos (<code>$1</code>, <code>$@</code>, <code>$#</code>) y <code>getopts</code></h2><div class="prose"><p>Un script recibe sus argumentos en variables especiales: <code>$1</code>, <code>$2</code>... (los posicionales), <code>$#</code> (cuántos son), <code>$@</code> (todos, como palabras separadas) y <code>$0</code> (el nombre del script). Debe escribirse <b><code>"$@"</code></b>, con comillas, para que cada argumento llegue entero; <code>$*</code> o <code>$@</code> sin comillas los vuelve a partir. <code>shift</code> descarta el primero y corre los demás.</p><p>Una <b>función</b> (<i>function</i>) agrupa comandos bajo un nombre y recibe sus propios <code>$1</code>, <code>$2</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">registrar() {</span>
+<span class="ln">    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"</span>
+<span class="ln">}</span>
+<span class="ln">registrar "se movieron 8 archivos"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dentro de una función, las variables son globales salvo que se declaren con <code>local</code>. Una función devuelve un <b>código de salida</b> con <code>return</code>, no un valor; para «devolver» texto se imprime y se captura con <code>$( )</code>. Y una sutileza: <code>local v=$(comando)</code> <b>oculta</b> el código de salida del comando, porque <code>local</code> es el último comando y siempre sale bien; se declara en una línea y se asigna en otra (ShellCheck lo marca como <code>SC2155</code>).</p><p>Para las opciones (<code>-n</code>, <code>-v</code>) existe <code>getopts</code>, que las lee de una en una. <code>ordenar-oficina.sh</code> lo usa para el ensayo; este es el script completo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">#!/usr/bin/env bash</span>
+<span class="ln"># Ordena los archivos sueltos de una carpeta según su extensión.</span>
+<span class="ln"># Uso: ./ordenar-oficina.sh [-n] [carpeta]</span>
+<span class="ln">#   -n   ensayo: muestra lo que haría, sin mover nada</span>
+<span class="ln"># .csv -&gt; ventas, .txt y .pdf -&gt; documentos, .png y .jpg -&gt; imagenes.</span>
+<span class="ln"># No toca LEEME.txt, servidor.log ni pedidos.json.</span>
+<span class="ln"></span>
+<span class="ln">ensayo=0</span>
+<span class="ln">while getopts "n" opcion; do</span>
+<span class="ln">    case "$opcion" in</span>
+<span class="ln">        n) ensayo=1 ;;</span>
+<span class="ln">        *) echo "Uso: $0 [-n] [carpeta]" &gt;&amp;2; exit 2 ;;</span>
+<span class="ln">    esac</span>
+<span class="ln">done</span>
+<span class="ln">shift $((OPTIND - 1))</span>
+<span class="ln"></span>
+<span class="ln">carpeta="${1:-.}"</span>
+<span class="ln">cd "$carpeta" || exit 1</span>
+<span class="ln"></span>
+<span class="ln">for archivo in *; do</span>
+<span class="ln">    [ -f "$archivo" ] || continue</span>
+<span class="ln">    case "$archivo" in</span>
+<span class="ln">        LEEME.txt|servidor.log|pedidos.json) continue ;;</span>
+<span class="ln">        *.*) ;;</span>
+<span class="ln">        *) continue ;;</span>
+<span class="ln">    esac</span>
+<span class="ln"></span>
+<span class="ln">    extension=$(printf '%s' "${archivo##*.}" | tr '[:upper:]' '[:lower:]')</span>
+<span class="ln">    case "$extension" in</span>
+<span class="ln">        csv)     destino=ventas ;;</span>
+<span class="ln">        txt|pdf) destino=documentos ;;</span>
+<span class="ln">        png|jpg) destino=imagenes ;;</span>
+<span class="ln">        *)       continue ;;</span>
+<span class="ln">    esac</span>
+<span class="ln"></span>
+<span class="ln">    if [ "$ensayo" -eq 1 ]; then</span>
+<span class="ln">        printf 'Ensayo: mv &lt;%s&gt; &lt;%s&gt;\n' "$archivo" "$destino/"</span>
+<span class="ln">    else</span>
+<span class="ln">        mkdir -p "$destino"</span>
+<span class="ln">        mv -- "$archivo" "$destino/"</span>
+<span class="ln">    fi</span>
+<span class="ln">done</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 42 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>getopts "n" opcion</code> reconoce <code>-n</code>; <code>OPTIND</code> es la posición del siguiente argumento y <code>shift $((OPTIND - 1))</code> descarta las opciones para que <code>$1</code> sea la carpeta. <code>cd "$carpeta" || exit 1</code> es defensivo: si no puede entrar, el script <b>se detiene</b> en vez de seguir moviendo archivos en la carpeta equivocada (ShellCheck lo pide en <code>SC2164</code>). Las comillas están en cada <code>$archivo</code>; el <code>--</code> de <code>mv -- ...</code> marca el fin de las opciones, de modo que un archivo llamado <code>-v.txt</code> no se tome por una opción; y el ensayo imprime con <code>printf</code> en vez de <code>echo</code> para que se vean los límites de cada argumento. La rama <code>-n</code> es el ensayo: en vez de <code>mv</code>, escribe lo que haría.</p><p>Un último requisito de portabilidad: el script ordena por extensión en minúsculas con <code>tr</code>, de modo que <code>acta reunion 10-nov.TXT</code> va a <code>documentos/</code>. Con los archivos que deja el capítulo 3 (los <b>CSV</b>, <i>comma-separated values</i>, «valores separados por comas», ya en <code>ventas/</code>), el ensayo muestra ocho archivos.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Escribe <code>ordenar-oficina.sh</code>, córrelo primero con <code>-n</code> (el ensayo) y mira qué pasa con los archivos con espacios si olvidas las comillas</h3></div><p>Trabajas en tu carpeta personal, con <code>oficina/</code> al lado. El ensayo no mueve nada; la corrida real mueve archivos dentro de <code>oficina/</code>, y si algo sale mal basta con descomprimir <code>oficina.zip</code> otra vez. <b>Parte de una carpeta sin ordenar:</b> si hiciste el capítulo 12, tu <code>oficina/</code> ya quedó ordenada y el ensayo de aquí no tendría nada que mostrar. Por eso los primeros comandos la apartan, descomprimen el zip de nuevo y devuelven los CSV a <code>ventas/</code>, como en el capítulo 3. En Windows usa Git Bash (en el menú Inicio); en macOS, la Terminal con Bash o zsh, y en Linux, la terminal.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (en Git Bash)</p><div class="cmd-l"><code>mv oficina oficina-ordenada</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>powershell.exe -NoProfile -Command "Expand-Archive oficina.zip -DestinationPath ."</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir oficina/ventas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mv oficina/ventas-2026-*.csv oficina/ventas/</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nano ordenar-oficina.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>chmod +x ordenar-oficina.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./ordenar-oficina.sh -n oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sed '/^        printf/s/"\$archivo"/$archivo/' ordenar-oficina.sh &gt; sin-comillas.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bash sin-comillas.sh -n oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./ordenar-oficina.sh oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -1 oficina oficina/documentos</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mv oficina oficina-ordenada</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip oficina.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mkdir oficina/ventas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>mv oficina/ventas-2026-*.csv oficina/ventas/</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nano ordenar-oficina.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>chmod +x ordenar-oficina.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./ordenar-oficina.sh -n oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sed '/^        printf/s/"\$archivo"/$archivo/' ordenar-oficina.sh &gt; sin-comillas.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bash sin-comillas.sh -n oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./ordenar-oficina.sh oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -1 oficina oficina/documentos</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Aparta la <code>oficina/</code> ordenada (si no hiciste el capítulo 12, el cambio de nombre es inofensivo; hazlo una sola vez), descomprime <code>oficina.zip</code> otra vez y mueve los tres archivos CSV a <code>ventas/</code>. En Windows, Git Bash no trae un descompresor fiable, así que ese paso lo hace <code>powershell.exe</code>; en Linux, si falta <code>unzip</code>, sirve <code>python3 -m zipfile -e oficina.zip .</code>.</span></li><li><span>Escribe el script completo de arriba, guárdalo como <code>ordenar-oficina.sh</code> y dale permiso de ejecución.</span></li><li><span>Corre el ensayo: cada línea empieza con «Ensayo: mv» y muestra el nombre del archivo entre <code>&lt;</code> y <code>&gt;</code>.</span></li><li><span><code>sed</code> crea una copia llamada <code>sin-comillas.sh</code> donde la línea del <code>printf</code> ya no cita <code>$archivo</code>. Córrela con <code>-n</code>.</span></li><li><span>Corre el original de verdad y mira cómo quedó <code>oficina</code>.</span></li></ol><p><b>Qué observar:</b> en el ensayo bueno, <code>Acta reunión 3-nov.txt</code> aparece como <b>un</b> argumento entre <code>&lt;</code> y <code>&gt;</code>. En la copia sin comillas el mismo archivo se parte en <code>&lt;Acta&gt;</code>, <code>&lt;reunión&gt;</code>, <code>&lt;3-nov.txt&gt;</code>, y aparecen pares de argumentos sin sentido, como <code>mv &lt;Acta&gt; &lt;reunión&gt;</code>: es lo que <code>mv</code> habría recibido de verdad. Un <code>echo</code> simple no te lo habría enseñado, porque junta las palabras con espacios y se ve normal.</p></div></section>
+<section><h2>POSIX <code>sh</code>, Bash y zsh: qué funciona en todos</h2><div class="prose"><p>Tres nombres, tres cosas. <b>POSIX <code>sh</code></b> es el estándar de lo que todo shell tipo Unix debe entender. <b>POSIX</b> (<i>Portable Operating System Interface</i>, «interfaz portable de sistemas operativos») lo publican el <b>IEEE</b> (<i>Institute of Electrical and Electronics Engineers</i>, «Instituto de Ingenieros Eléctricos y Electrónicos») y The Open Group. <b>Bash</b> (<i>Bourne-again shell</i>) lo incluye y le añade comodidades. <b>zsh</b> también, con las suyas, y es el shell por omisión de macOS desde Catalina (2019). En Debian y Ubuntu, <code>/bin/sh</code> apunta a <code>dash</code>, un shell mínimo y rápido que <b>no tiene</b> las extensiones de Bash.</p></div><figure class="fig fig-comparacion" id="13-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="Qué funciona en qué shell. Tabla de características con cuatro columnas: sh de POSIX (por ejemplo dash), Bash 3.2 (el de macOS), Bash 5 y zsh. Los corchetes dobles, los arreglos y la cadena aquí con &lt;&lt;&lt; existen en Bash 3.2, Bash 5 y zsh pero no en POSIX sh. La conversión a minúsculas con ${var,,}, los arreglos asociativos con declare -A y mapfile requieren Bash 4 o posterior, por eso no están en el Bash 3.2 de macOS. En zsh, una variable sin comillas no se divide en palabras, a diferencia de sh y Bash. Para un script portable se usan solo las características de POSIX." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f135-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f135-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f135-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f135-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">POSIX sh, BASH Y ZSH: QUÉ FUNCIONA EN CADA UNO</text>
+<rect x="330" y="40" width="135" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="397.5" y="64.0" class="t t-s t-b" text-anchor="middle">sh (POSIX, dash)</text>
+<rect x="469" y="40" width="135" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="536.5" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Bash 3.2 (macOS)</text>
+<rect x="608" y="40" width="135" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="675.5" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Bash 5</text>
+<rect x="747" y="40" width="135" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="814.5" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">zsh</text>
+<rect x="20" y="90" width="305" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="172.5" y="111.0" class="t t-s t-mono" text-anchor="middle">$(…), $((…)), case, for, while</text>
+<rect x="330" y="90" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="397.5" y="111.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="469" y="90" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="536.5" y="111.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="608" y="90" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="675.5" y="111.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="747" y="90" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="814.5" y="111.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="20" y="128" width="305" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="172.5" y="149.0" class="t t-s t-mono" text-anchor="middle">[[ ]] (corchetes dobles)</text>
+<rect x="330" y="128" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="397.5" y="149.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="469" y="128" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="536.5" y="149.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="608" y="128" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="675.5" y="149.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="747" y="128" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="814.5" y="149.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="20" y="166" width="305" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="172.5" y="187.0" class="t t-s" text-anchor="middle">arreglos  a=(x y z)</text>
+<rect x="330" y="166" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="397.5" y="187.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="469" y="166" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="536.5" y="187.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="608" y="166" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="675.5" y="187.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="747" y="166" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="814.5" y="187.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="20" y="204" width="305" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="172.5" y="225.0" class="t t-s t-mono" text-anchor="middle">&lt;&lt;&lt; (cadena aquí)</text>
+<rect x="330" y="204" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="397.5" y="225.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="469" y="204" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="536.5" y="225.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="608" y="204" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="675.5" y="225.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="747" y="204" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="814.5" y="225.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="20" y="242" width="305" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="172.5" y="263.0" class="t t-s t-mono" text-anchor="middle">${var,,} (a minúsculas)</text>
+<rect x="330" y="242" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="397.5" y="263.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="469" y="242" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="536.5" y="263.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="608" y="242" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="675.5" y="263.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="747" y="242" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="814.5" y="263.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="20" y="280" width="305" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="172.5" y="301.0" class="t t-s" text-anchor="middle">declare -A (arreglos asociativos)</text>
+<rect x="330" y="280" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="397.5" y="301.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="469" y="280" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="536.5" y="301.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="608" y="280" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="675.5" y="301.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="747" y="280" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="814.5" y="301.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="20" y="318" width="305" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="172.5" y="339.0" class="t t-s" text-anchor="middle">mapfile / readarray</text>
+<rect x="330" y="318" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="397.5" y="339.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="469" y="318" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="536.5" y="339.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="608" y="318" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="675.5" y="339.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="747" y="318" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="814.5" y="339.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="20" y="356" width="305" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="172.5" y="377.0" class="t t-s" text-anchor="middle">$var sin comillas se divide en palabras</text>
+<rect x="330" y="356" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="397.5" y="377.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="469" y="356" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="536.5" y="377.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="608" y="356" width="135" height="34" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1"/>
+<text x="675.5" y="377.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="747" y="356" width="135" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1"/>
+<text x="814.5" y="377.0" class="t t-s" text-anchor="middle">no</text>
+<rect x="20" y="405" width="860" height="26" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="450.0" y="422.0" class="t t-xs t-m" text-anchor="middle">zsh a veces lo hace con otra sintaxis (${(L)var}, typeset -A). «no» en sh: el estándar POSIX no lo exige y dash no lo tiene.</text>
+</svg></div><figcaption><b>Qué funciona dónde.</b> Una matriz de funciones frente a <code>sh</code>, Bash 3.2 (el de macOS), Bash 5 y zsh. <code>[ ]</code>, <code>case</code>, <code>$( )</code>, <code>getopts</code> y <code>"$@"</code> funcionan en todos; <code>[[ ]]</code> y <code>(( ))</code> no existen en <code>sh</code> estricto; los arreglos asociativos y <code>${var,,}</code> piden Bash 4 o más.</figcaption></figure><div class="prose"><p>La estrategia práctica tiene tres reglas. Una: si tu script usa Bash, el shebang debe decir <code>bash</code>, no <code>sh</code>; si dice <code>sh</code>, limítate a lo portátil. Dos: elige un <b>mínimo común</b> y escribe a ese nivel si lo van a correr máquinas distintas, y para ello <code>[ ]</code>, <code>case</code>, <code>$( )</code>, <code>getopts</code> y <code>printf</code> son seguros en cualquier parte. Tres: pasa el script por ShellCheck, que sabe qué dialecto declara tu shebang y avisa de lo que no es portable. Una diferencia más: en zsh la variable sin comillas <b>no se parte en palabras</b> (a diferencia de Bash y <code>sh</code>), lo que parece una ventaja hasta que el mismo código corre en Bash. Citar siempre funciona en los tres.</p></div><div class="ml"><b>En la práctica</b><p>Un archivo con espacios o con un guion al principio es una prueba de fuego para cualquier script que mueva o borre. El caso más temido es <code>rm -rf $directorio/*</code> con la variable vacía: sin comillas y sin comprobar, el comando se convierte en <code>rm -rf /*</code>. Por eso los scripts de operaciones usan comillas siempre, comprueban que la variable no esté vacía (<code>${directorio:?}</code> detiene el script si lo está) y se ensayan con <code>echo</code> o con <code>-n</code> antes de la corrida de verdad.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>En Bash, las comillas alrededor de cada variable evitan la mitad de los errores. Un script es un archivo con shebang y permiso de ejecución; las variables son texto y, sin comillas, se parten en palabras y se convierten en nombres de archivo; Bash expande cada línea en ocho etapas siempre en el mismo orden; <code>if</code> mira el código de salida de un comando, y <code>case</code> compara contra patrones; para recorrer archivos se usa un comodín, no <code>ls</code>; y si el script va a correr en más de un shell, se escribe en el mínimo común. El siguiente capítulo, <a href="14-scripts-robustos.html">scripts robustos</a>, añade lo que falta para que un script falle en voz alta y se pueda dejar corriendo solo. El equivalente en PowerShell de este capítulo es el <a href="12-scripts-de-powershell.html">anterior</a>.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué recibe <code>mv $archivo documentos/</code> si <code>archivo="Acta reunión 3-nov.txt"</code>?</summary><p>Cuatro argumentos: <code>Acta</code>, <code>reunión</code>, <code>3-nov.txt</code> y <code>documentos/</code>. La variable sin comillas se parte por los espacios en la etapa de división en palabras.</p></details><details><summary>¿Por qué <code>for f in $(ls)</code> es peor que <code>for f in *</code>?</summary><p>Porque la salida de <code>ls</code> es texto y se parte en palabras (y en comodines), así que un nombre con espacios se vuelve varias vueltas. El comodín <code>*</code> lo expande el shell y cada nombre llega entero.</p></details><details><summary>¿Por qué <code>{1..$n}</code> no cuenta hasta <code>n</code>?</summary><p>Porque la expansión de llaves ocurre antes que la de variables: cuando Bash la hace, <code>$n</code> todavía no se ha sustituido.</p></details><details><summary>¿Qué diferencia hay entre <code>[ ]</code> y <code>[[ ]]</code>?</summary><p><code>[ ]</code> es el comando <code>test</code>, del estándar: hay que citar las variables y no admite patrones. <code>[[ ]]</code> es de Bash y zsh: no parte las palabras, acepta <code>==</code> con patrones y <code>=~</code> con expresiones regulares, pero no existe en <code>sh</code> estricto.</p></details><details><summary>¿Para qué sirve <code>cd "$carpeta" || exit 1</code>?</summary><p>Para detener el script si no puede entrar a la carpeta, en vez de seguir y mover archivos en el lugar equivocado.</p></details><details><summary>¿Por qué el script usa <code>tr</code> en vez de <code>${extension,,}</code>?</summary><p>Porque <code>${var,,}</code> pide Bash 4 o más y el Bash que trae macOS es el 3.2; <code>tr</code> funciona en todos.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es <code>IFS</code> y cómo cambia la forma en que Bash parte las palabras?<small>Pista: busca «bash IFS word splitting».</small></li><li>¿Con qué carácter une los argumentos <code>"$*"</code> entre comillas, y cómo se cambia ese carácter?<small>Pista: busca «bash "$*" IFS first character».</small></li><li>¿Qué son los arreglos de Bash (<code>arr=(a b c)</code>, <code>"${arr[@]}"</code>) y por qué son la manera segura de guardar una lista de archivos?<small>Pista: busca «bash arrays quoting».</small></li><li>¿Qué hace <code>set -f</code> (o <code>noglob</code>) y cuándo conviene desactivar los comodines?<small>Pista: busca «bash set -f noglob».</small></li><li>¿Desde qué versión usa Debian a <code>dash</code> como <code>/bin/sh</code>, y qué ganó con el cambio?<small>Pista: busca «Debian DashAsBinSh».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.gnu.org/software/bash/manual/html_node/Shell-Expansions.html" target="_blank" rel="noopener">Shell Expansions, el manual de GNU Bash <small>el orden de las expansiones, en inglés</small></a><a class="vid" href="https://mywiki.wooledge.org/Quotes" target="_blank" rel="noopener">Quotes, Greg's Wiki <small>cuándo citar y por qué, en inglés</small></a><a class="vid" href="https://mywiki.wooledge.org/BashFAQ/050" target="_blank" rel="noopener">Word Splitting, BashFAQ/050 <small>cómo guardar comandos y listas sin que se partan, en inglés</small></a><a class="vid" href="https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html" target="_blank" rel="noopener">Shell Command Language, POSIX <small>el estándar de lo que funciona en cualquier <code>sh</code>, en inglés</small></a><a class="vid" href="https://wiki.debian.org/DashAsBinSh" target="_blank" rel="noopener">DashAsBinSh, Debian Wiki <small>qué cambia cuando <code>/bin/sh</code> no es Bash, en inglés</small></a><a class="vid" href="https://support.apple.com/es-es/102360" target="_blank" rel="noopener">Usar zsh como shell predeterminado en el Mac, Apple <small>el cambio de Bash a zsh en macOS</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="13-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const ARCH=['acta reunion 10-nov.TXT','Acta reunión 3-nov.txt','cotizacion.pdf','foto vitrina.jpg','LEEME.txt','logo.png','notas.txt','pedidos.json','Presupuesto 2027 FINAL (2).txt','presupuesto 2027 final final.txt','servidor.log'].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
+function vueltas(rec){
+  if(rec==='glob')return ARCH.slice();
+  if(rec==='lsq')return [ARCH.join('\n')];
+  const p=[];ARCH.forEach(n=>n.split(/\s+/).forEach(w=>p.push(w)));return p;
+}
+function vis(s){return s.replace(/\n/g,'⏎');}
+let V=[],k=0;
+function nuevo(){
+  const rec=$('#c13l1-rec').value,q=$('#c13l1-q').value;
+  V=vueltas(rec);k=0;
+  $('#c13l1-cod').textContent='cd oficina\nfor f in '+({ls:'$(ls)',lsq:'"$(ls)"',glob:'*'}[rec])+'; do\n    mv '+(q==='con'?'"$f"':'$f')+' documentos/\ndone';
+  pinta();
+}
+function pinta(){
+  const rec=$('#c13l1-rec').value,q=$('#c13l1-q').value;
+  const restan=ARCH.slice();const tb=$('#c13l1-filas');tb.textContent='';
+  let ok=0,mal=0;const fallo=new Set();
+  for(let i=0;i<k;i++){
+    const f=V[i];const args=q==='con'?[f]:f.split(/\s+/).filter(Boolean);
+    const tr=document.createElement('tr');
+    const c1=document.createElement('td');c1.textContent=String(i+1);
+    const c2=document.createElement('td');c2.textContent=vis(f);
+    const c3=document.createElement('td');args.concat(['documentos/']).forEach(a=>{const s=document.createElement('span');s.className='c13l1-ar';s.textContent=vis(a);c3.appendChild(s);});
+    const res=document.createElement('td');
+    const errores=[];let movidos=0;
+    args.forEach(a=>{const j=restan.indexOf(a);if(j>=0){restan.splice(j,1);movidos++;}else{errores.push(a);}});
+    if(!errores.length){res.className='ok';res.textContent='movió '+movidos+(movidos===1?' archivo':' archivos');ok+=movidos;}
+    else{res.className='er';res.textContent=errores.map(e=>"mv: cannot stat '"+vis(e)+"': No such file or directory").join(' / ');mal++;errores.forEach(e=>fallo.add(e));ok+=movidos;}
+    tr.appendChild(c1);tr.appendChild(c2);tr.appendChild(c3);tr.appendChild(res);tb.appendChild(tr);
+  }
+  const ul=$('#c13l1-arch');ul.textContent='';
+  ARCH.forEach(n=>{const li=document.createElement('li');const quedo=restan.indexOf(n)>=0;li.textContent=n;li.className=quedo?(k>=V.length?'fal':''):'mov';ul.appendChild(li);});
+  const out=$('#c13l1-out');out.textContent='';const sp=document.createElement('span');
+  if(k===0)sp.textContent=V.length+(V.length===1?' vuelta':' vueltas')+' por hacer. Pulsa «Una vuelta».';
+  else if(k<V.length)sp.textContent='Vuelta '+k+' de '+V.length+': hasta ahora se movieron '+(ARCH.length-restan.length)+' de '+ARCH.length+' archivos y fallaron '+mal+' vueltas.';
+  else{
+    const quedan=restan.length;
+    if(rec==='glob'&&q==='con')sp.textContent='Perfecto: 11 vueltas, 11 archivos movidos y ningún error. El comodín entrega cada nombre como UNA palabra, y las comillas la mantienen así hasta mv. Es la forma correcta.';
+    else if(rec==='glob')sp.textContent='El comodín entregó los 11 nombres bien, pero sin comillas $f se partió al usarla: se movieron '+(ARCH.length-quedan)+' archivos y '+quedan+' se quedaron, los de los espacios. Cada espacio del nombre es una palabra nueva para mv.';
+    else if(rec==='lsq'&&q==='con')sp.textContent='Con comillas, $(ls) es UNA sola palabra: el for da una única vuelta con todos los nombres pegados por saltos de línea, y mv busca un archivo con ese nombre imposible. No se movió nada. Iterar sobre ls es frágil de las dos maneras (ShellCheck lo avisa como SC2045): usa un comodín.';
+    else if(rec==='lsq')sp.textContent='Una sola vuelta, porque $(ls) entre comillas es una palabra; pero el $f sin comillas de mv la parte otra vez en cada espacio y cada salto de línea. mv recibió '+(V[0].split(/\s+/).length)+' argumentos: movió los '+(ARCH.length-quedan)+' sin espacios y falló con los otros '+quedan+'. Dos errores que se tapan a medias son peores que uno.';
+    else sp.textContent='$(ls) sin comillas se divide por cada espacio: «Acta reunión 3-nov.txt» da tres vueltas distintas. Se movieron solo '+(ARCH.length-quedan)+' archivos, los que no tenían espacios, y '+mal+' vueltas fallaron'+(q==='con'?'. Las comillas de mv no arreglan nada: el daño ya está hecho en el for.':'; las comillas de mv no lo arreglan, porque el nombre ya llegó partido desde el for.');
+  }
+  out.appendChild(sp);
+  $('#c13l1-paso').disabled=k>=V.length;$('#c13l1-todo').disabled=k>=V.length;
+}
+$('#c13l1-rec').addEventListener('change',nuevo);$('#c13l1-q').addEventListener('change',nuevo);
+$('#c13l1-paso').addEventListener('click',()=>{if(k<V.length){k++;pinta();}});
+$('#c13l1-todo').addEventListener('click',()=>{k=V.length;pinta();});
+$('#c13l1-rs').addEventListener('click',nuevo);
+nuevo();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="13-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const HOME='/home/usuario',CWD=HOME+'/oficina';
+const VARS={HOME:HOME,USER:'usuario',mes:'2026-11',destino:'respaldo',f:'Acta reunión 3-nov.txt',ext:'csv'};
+const RUTAS=['.preferencias','Acta reunión 3-nov.txt','LEEME.txt','Presupuesto 2027 FINAL (2).txt','acta reunion 10-nov.TXT','cotizacion.pdf','documentos','documentos/plantillas','documentos/plantillas/carta.txt','documentos/politicas','documentos/politicas/vacaciones.txt','foto vitrina.jpg','logo.png','notas.txt','pedidos.json','presupuesto 2027 final final.txt','respaldo','respaldo/ventas-2026-08.csv','servidor.log','ventas','ventas/ventas-2026-09.csv','ventas/ventas-2026-10.csv','ventas/ventas-2026-11.csv'];
+const EJ=[
+ ['ls ventas/ventas-2026-{09,10,11}.csv','Llaves: tres palabras antes de buscar nada'],
+ ['mv $f documentos/','Sin comillas: el nombre se rompe'],
+ ['mv "$f" documentos/','Con comillas: una sola palabra'],
+ ['echo ~/oficina/$destino/*.csv','Tilde, variable y comodín'],
+ ['cp ventas/*-$mes.csv $destino/','Comodín con una variable'],
+ ['echo hoy es $(date +%F) y son $((2+3)) cosas','Sustitución de comandos y aritmética'],
+ ['echo "*.txt" *.txt \'$mes\'','Comillas dobles, sin comillas y simples'],
+ ['rm *.TXT','Los comodines distinguen mayúsculas']
+];
+const NOMBRES=[['Llaves','{a,b}'],['Tilde','~'],['Variables','$var'],['Sustitución de comandos','$(…)'],['Aritmética','$((…))'],['División en palabras','lo que salió sin comillas'],['Comodines','* ? [ ]'],['Quitar comillas','" \' \\']];
+const mk=(c,q,e,qc)=>({c:c,q:q||0,e:!!e,qc:!!qc});
+function tokeniza(linea){
+  const W=[];let cur=null;let i=0;
+  const nueva=()=>{cur={ch:[],comilla:false};W.push(cur);};
+  const copiaDolar=(texto,desde,q)=>{ // copia $(…), ${…} o $((…)) completos
+    const abre=texto[desde+1];let fin=-1;
+    if(abre==='('||abre==='{'){const cierra=abre==='('?')':'}';let d=0;
+      for(let j=desde+1;j<texto.length;j++){if(texto[j]===abre)d++;else if(texto[j]===cierra){d--;if(d===0){fin=j;break;}}}
+      if(fin<0)return null;
+      for(let j=desde;j<=fin;j++)cur.ch.push(mk(texto[j],q,false));return fin;}
+    return -1;};
+  while(i<linea.length){
+    const c=linea[i];
+    if(c===' '||c==='\t'){cur=null;i++;continue;}
+    if(!cur)nueva();
+    if(c==="'"){const j=linea.indexOf("'",i+1);if(j<0)return {error:'Falta cerrar una comilla simple: Bash esperaría más líneas.'};
+      cur.comilla=true;cur.ch.push(mk("'",0,false,true));for(let k=i+1;k<j;k++)cur.ch.push(mk(linea[k],1));cur.ch.push(mk("'",0,false,true));i=j+1;continue;}
+    if(c==='"'){cur.comilla=true;cur.ch.push(mk('"',0,false,true));i++;
+      while(i<linea.length&&linea[i]!=='"'){
+        if(linea[i]==='\\'&&i+1<linea.length&&'$`"\\'.indexOf(linea[i+1])>=0){cur.ch.push(mk('\\',0,false,true));cur.ch.push(mk(linea[i+1],3));i+=2;continue;}
+        if(linea[i]==='$'){const f=copiaDolar(linea,i,2);if(f===null)return {error:'Falta cerrar un paréntesis o una llave.'};if(f>=0){i=f+1;continue;}}
+        cur.ch.push(mk(linea[i],2));i++;}
+      if(i>=linea.length)return {error:'Falta cerrar unas comillas dobles: Bash esperaría más líneas.'};
+      cur.ch.push(mk('"',0,false,true));i++;continue;}
+    if(c==='\\'&&i+1<linea.length){cur.ch.push(mk('\\',0,false,true));cur.ch.push(mk(linea[i+1],3));i+=2;continue;}
+    if(c==='$'){const f=copiaDolar(linea,i,0);if(f===null)return {error:'Falta cerrar un paréntesis o una llave.'};if(f>=0){i=f+1;continue;}}
+    cur.ch.push(mk(c,0));i++;
+  }
+  return {palabras:W};
+}
+const txt=ch=>ch.map(x=>x.c).join('');
+function sub(ch,desde,hasta,nuevoTxt,q,e,protege){const ins=[...nuevoTxt].map(c=>mk(c,protege?1:q,e));return ch.slice(0,desde).concat(ins,ch.slice(hasta));}
+// 1. Llaves
+function llaves(w){
+  const ch=w.ch;
+  for(let i=0;i<ch.length;i++){
+    if(ch[i].c==='{'&&ch[i].q===0&&!ch[i].qc&&!(i>0&&ch[i-1].c==='$')){
+      let d=0,fin=-1;const comas=[];
+      for(let j=i;j<ch.length;j++){if(ch[j].q!==0||ch[j].qc)continue;
+        if(ch[j].c==='{')d++;else if(ch[j].c==='}'){d--;if(d===0){fin=j;break;}}else if(ch[j].c===','&&d===1)comas.push(j);}
+      if(fin<0)continue;
+      let alts=[];
+      if(comas.length){let a=i+1;comas.concat([fin]).forEach(p=>{alts.push(ch.slice(a,p));a=p+1;});}
+      else{const m=/^(-?\d+)\.\.(-?\d+)$/.exec(txt(ch.slice(i+1,fin)));if(!m)continue;
+        const a=+m[1],b=+m[2],paso=a<=b?1:-1;for(let n=a;paso>0?n<=b:n>=b;n+=paso)alts.push([...String(n)].map(c=>mk(c,0)));}
+      const pre=ch.slice(0,i),post=ch.slice(fin+1);let res=[];
+      alts.forEach(alt=>{res=res.concat(llaves({ch:pre.concat(alt,post),comilla:w.comilla}));});
+      return res;
+    }
+  }
+  return [w];
+}
+// 2. Tilde
+function tilde(w){const ch=w.ch;if(ch.length&&ch[0].c==='~'&&ch[0].q===0&&!ch[0].qc&&(ch.length===1||ch[1].c==='/')){w.ch=sub(ch,0,1,HOME,0,false,true);}return w;}
+// 3. Variables
+function variables(w){
+  let ch=w.ch;
+  for(let i=0;i<ch.length;i++){
+    if(ch[i].c!=='$'||(ch[i].q!==0&&ch[i].q!==2)||ch[i].qc)continue;
+    const q=ch[i].q;const resto=txt(ch.slice(i+1));
+    let m=/^\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/.exec(resto);
+    if(m){const val=VARS[m[1]]!==undefined&&VARS[m[1]]!==''?VARS[m[1]]:(m[2]||'');ch=sub(ch,i,i+1+m[0].length,val,q,true);i+=[...val].length-1;continue;}
+    if(resto[0]==='('||resto[0]==='{')continue;
+    m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(resto);
+    if(m){const val=VARS[m[0]]||'';ch=sub(ch,i,i+1+m[0].length,val,q,true);i+=[...val].length-1;}
+  }
+  w.ch=ch;return w;
+}
+// 4. Sustitución de comandos
+function ordenar(a){return a.slice().sort((x,y)=>x.localeCompare(y,'es',{sensitivity:'base'}));}
+function ejecuta(cmd){
+  const t=cmd.trim();
+  if(t==='date +%F')return '2026-12-01';
+  if(t==='date +%Y-%m')return '2026-12';
+  if(t==='whoami')return 'usuario';
+  if(t==='pwd')return CWD;
+  if(t.slice(0,5)==='echo ')return t.slice(5).replace(/^["']|["']$/g,'');
+  const m=/^ls\s+(\S+)$/.exec(t);
+  if(m){const d=m[1].replace(/\/$/,'');const hijos=RUTAS.filter(p=>p.indexOf(d+'/')===0&&p.slice(d.length+1).indexOf('/')<0).map(p=>p.slice(d.length+1));return ordenar(hijos).join('\n');}
+  return null;
+}
+function sustitucion(w){
+  let ch=w.ch;
+  for(let i=0;i<ch.length;i++){
+    if(ch[i].c!=='$'||(ch[i].q!==0&&ch[i].q!==2)||ch[i].qc)continue;
+    const resto=txt(ch.slice(i+1));
+    if(resto[0]!=='('||resto[1]==='(')continue;
+    let d=0,fin=-1;for(let j=0;j<resto.length;j++){if(resto[j]==='(')d++;else if(resto[j]===')'){d--;if(d===0){fin=j;break;}}}
+    if(fin<0)continue;
+    const cmd=resto.slice(1,fin);const r=ejecuta(cmd);const q=ch[i].q;
+    const val=r===null?'':r.replace(/\n+$/,'');
+    if(r===null)w.aviso='El simulador no conoce «'+cmd+'» (solo date, whoami, pwd, echo y ls): lo trata como vacío.';
+    ch=sub(ch,i,i+1+fin+1,val,q,true);i+=[...val].length-1;
+  }
+  w.ch=ch;return w;
+}
+// 5. Aritmética
+function calc(s){
+  let p=0;const sp=()=>{while(s[p]===' ')p++;};
+  function prim(){sp();if(s[p]==='('){p++;const v=suma();sp();if(s[p]!==')')throw 0;p++;return v;}
+    if(s[p]==='-'){p++;return -prim();}
+    const m=/^\d+/.exec(s.slice(p));if(!m)throw 0;p+=m[0].length;return +m[0];}
+  function prod(){let v=prim();for(;;){sp();const o=s[p];if(o==='*'||o==='/'||o==='%'){p++;const r=prim();if((o==='/'||o==='%')&&r===0)throw 1;v=o==='*'?v*r:o==='/'?Math.trunc(v/r):v%r;}else return v;}}
+  function suma(){let v=prod();for(;;){sp();const o=s[p];if(o==='+'||o==='-'){p++;const r=prod();v=o==='+'?v+r:v-r;}else return v;}}
+  const v=suma();sp();if(p<s.length)throw 0;return v;
+}
+function aritmetica(w){
+  let ch=w.ch;
+  for(let i=0;i<ch.length;i++){
+    if(ch[i].c!=='$'||(ch[i].q!==0&&ch[i].q!==2)||ch[i].qc)continue;
+    const resto=txt(ch.slice(i+1));
+    if(resto.slice(0,2)!=='((')continue;
+    const f=resto.indexOf('))');if(f<0)continue;
+    let val;try{val=String(calc(resto.slice(2,f)));}catch(e){val='';w.aviso=e===1?'División entre cero: Bash lo marca como error.':'El simulador solo calcula con números, + - * / % y paréntesis.';}
+    const q=ch[i].q;ch=sub(ch,i,i+1+f+2,val,q,true);i+=[...val].length-1;
+  }
+  w.ch=ch;return w;
+}
+// 6. División en palabras
+function division(w){
+  const campos=[];let act=[];let hay=false;
+  w.ch.forEach(x=>{
+    if(x.e&&x.q===0&&/\s/.test(x.c)){if(act.length){campos.push(act);act=[];}hay=true;}
+    else act.push(x);});
+  if(act.length)campos.push(act);
+  if(!campos.length)return w.comilla?[{ch:[],comilla:true}]:[];
+  return campos.map(c=>({ch:c,comilla:w.comilla}));
+}
+// 7. Comodines
+function patron(ch,desde){ // convierte los caracteres a RegExp por segmento
+  let r='';for(let i=0;i<ch.length;i++){const x=ch[i];
+    if(x.qc)continue;
+    if(x.q===0&&x.c==='*')r+='[^/]*';
+    else if(x.q===0&&x.c==='?')r+='[^/]';
+    else if(x.q===0&&x.c==='['){const fin=ch.findIndex((y,j)=>j>i+1&&y.q===0&&y.c===']');if(fin<0){r+='\\[';continue;}
+      let cuerpo=txt(ch.slice(i+1,fin));if(cuerpo[0]==='!')cuerpo='^'+cuerpo.slice(1);r+='['+cuerpo.replace(/\\/g,'\\\\')+']';i=fin;}
+    else r+=x.c.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');}
+  return r;
+}
+function hayComodin(w){return w.ch.some((x,i)=>x.q===0&&!x.qc&&(x.c==='*'||x.c==='?'||(x.c==='['&&w.ch.slice(i+2).some(y=>y.q===0&&y.c===']'))));}
+function comodines(w){
+  if(!hayComodin(w))return [w];
+  let ch=w.ch;let prefijo='';
+  const t=txt(ch.filter(x=>!x.qc));
+  if(t.indexOf(CWD+'/')===0){prefijo=CWD+'/';let n=0,k=0;while(k<ch.length&&n<prefijo.length){if(!ch[k].qc)n++;k++;}ch=ch.slice(k);}
+  const segs=[];let a=[];ch.forEach(x=>{if(x.c==='/'&&x.q===0&&!x.qc){segs.push(a);a=[];}else a.push(x);});segs.push(a);
+  const res=RUTAS.filter(p=>{const ps=p.split('/');if(ps.length!==segs.length)return false;
+    return segs.every((sg,i)=>{const nombre=ps[i];const lit0=sg.length&&sg[0].c==='.'&&sg[0].q===0;if(nombre[0]==='.'&&!lit0)return false;
+      if(!sg.some(x=>x.q===0&&!x.qc&&'*?['.indexOf(x.c)>=0))return txt(sg.filter(x=>!x.qc))===nombre;
+      return new RegExp('^'+patron(sg)+'$').test(nombre);});});
+  if(!res.length)return [w];
+  return ordenar(res).map(p=>({ch:[...prefijo+p].map(c=>mk(c,1)),comilla:true,nuevo:true}));
+}
+// 8. Quitar comillas
+function quitar(w){return {ch:w.ch.filter(x=>!x.qc),comilla:w.comilla};}
+const ETAPAS=[
+ ws=>[].concat(...ws.map(llaves)),
+ ws=>ws.map(tilde),
+ ws=>ws.map(variables),
+ ws=>ws.map(sustitucion),
+ ws=>ws.map(aritmetica),
+ ws=>[].concat(...ws.map(division)),
+ ws=>[].concat(...ws.map(comodines)),
+ ws=>ws.map(quitar)
+];
+const NOTAS=[
+ ws=>'Solo las llaves sin comillas se expanden, y antes que nada: aún no se ha mirado ninguna variable ni ningún archivo.',
+ ws=>'Solo un ~ al principio de la palabra. El resultado queda protegido: ya no se divide ni se busca como comodín.',
+ ws=>'Cada $var se reemplaza por su valor; dentro de comillas dobles el valor queda protegido de la división.',
+ ws=>'Se ejecuta el comando entre paréntesis y su salida (sin el salto de línea final) ocupa su lugar.',
+ ws=>'Se calcula la cuenta entera.',
+ ws=>'Los espacios que salieron de una expansión SIN comillas parten la palabra en varias. Con comillas dobles no.',
+ ws=>'Un comodín sin comillas se reemplaza por los nombres que coinciden; si ninguno coincide, se queda tal cual.',
+ ws=>'Por fin se quitan las comillas y las barras de escape que escribiste.'
+];
+let linea='',etapas=[],k=0,error='';
+function calcula(){
+  error='';etapas=[];
+  const t=tokeniza(linea);
+  if(t.error){error=t.error;return;}
+  let ws=t.palabras;
+  const inicial=ws.map(w=>txt(w.ch));
+  etapas.push({txt:inicial,w:ws,aviso:''});
+  ETAPAS.forEach((f,i)=>{const antes=ws.map(w=>txt(w.ch)).join('\u0001');ws=f(ws);
+    const av=ws.map(w=>w.aviso).filter(Boolean)[0]||'';
+    etapas.push({txt:ws.map(w=>txt(w.ch)),w:ws,aviso:av,igual:antes===ws.map(w=>txt(w.ch)).join('\u0001'),nuevos:ws.map(w=>!!w.nuevo)});});
+}
+function pinta(){
+  const ol=$('#c13l2-pasos');ol.textContent='';
+  const out=$('#c13l2-out');out.textContent='';const sp=document.createElement('span');
+  const argv=$('#c13l2-argv');argv.textContent='';
+  if(error){sp.textContent=error;out.appendChild(sp);return;}
+  const filas=[['La línea tal como la escribiste',etapas[0]]].concat(NOMBRES.map((n,i)=>[n,etapas[i+1]]));
+  filas.forEach(([n,e],i)=>{
+    const li=document.createElement('li');li.className='c13l2-p'+(i>k?' off':'')+(i===k&&k>0?' cur':'');
+    const num=document.createElement('span');num.className='c13l2-n';num.textContent=i===0?'·':String(i);li.appendChild(num);
+    const t=document.createElement('div');t.className='c13l2-t';
+    const nombre=i===0?n:n[0];t.appendChild(document.createTextNode(nombre));
+    if(i>0){const s=document.createElement('small');s.textContent=n[1];t.appendChild(s);}
+    li.appendChild(t);
+    const ch=document.createElement('div');ch.className='c13l2-ch';
+    if(i<=k){
+      e.txt.forEach((p,j)=>{const c=document.createElement('code');c.textContent=p===''?'(vacía)':p;if(i>0&&e.nuevos&&e.nuevos[j])c.className='nue';ch.appendChild(c);});
+      if(!e.txt.length){const m=document.createElement('em');m.textContent='(ninguna palabra)';ch.appendChild(m);}
+      const m=document.createElement('em');m.textContent=e.txt.length+(e.txt.length===1?' palabra':' palabras')+(i>0&&e.igual?' · sin cambios':'');ch.appendChild(m);
+    }
+    li.appendChild(ch);ol.appendChild(li);
+  });
+  if(k===8){
+    const e=etapas[8];e.txt.forEach((p,j)=>{const d=document.createElement('div');const i=document.createElement('i');i.textContent=j===0?'comando':'argumento '+j;d.appendChild(i);d.appendChild(document.createTextNode(p===''?'(cadena vacía)':p));argv.appendChild(d);});
+    if(!e.txt.length){const m=document.createElement('span');m.className='hint';m.textContent='La línea quedó vacía: no hay comando.';argv.appendChild(m);}
+  }else{const m=document.createElement('span');m.className='hint';m.textContent='Aún no se llegó al final.';argv.appendChild(m);}
+  const cur=etapas[k];
+  if(k===0)sp.textContent='Pulsa «Paso»: Bash aplica ocho transformaciones en orden antes de ejecutar nada.';
+  else{const sinc=NOTAS[k-1](cur.w);sp.textContent='Paso '+k+' de 8, '+NOMBRES[k-1][0].toLowerCase()+'. '+sinc+(cur.aviso?' '+cur.aviso:'');}
+  if(k===8){const n=etapas[8].txt.length-1;sp.textContent+=' El comando recibe '+(n<0?0:n)+(n===1?' argumento.':' argumentos.')+(etapas[0].txt.length!==etapas[8].txt.length?' Escribiste '+etapas[0].txt.length+' palabras y llegaron '+etapas[8].txt.length+': por eso las comillas importan.':'');}
+  out.appendChild(sp);
+  $('#c13l2-paso').disabled=k>=8;$('#c13l2-todo').disabled=k>=8;
+}
+function nuevo(){linea=$('#c13l2-in').value;calcula();k=0;pinta();}
+const sel=$('#c13l2-ej');EJ.forEach((e,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=e[0]+'  ·  '+e[1];sel.appendChild(o);});
+sel.addEventListener('change',()=>{$('#c13l2-in').value=EJ[+sel.value][0];nuevo();});
+$('#c13l2-in').addEventListener('input',nuevo);
+$('#c13l2-paso').addEventListener('click',()=>{if(k<8&&!error){k++;pinta();}});
+$('#c13l2-todo').addEventListener('click',()=>{if(!error){k=8;pinta();}});
+$('#c13l2-rs').addEventListener('click',nuevo);
+$('#c13l2-vars').textContent='Variables que existen: '+Object.keys(VARS).map(n=>n+'='+(/\s/.test(VARS[n])?'"'+VARS[n]+'"':VARS[n])).join(' · ')+'. La carpeta actual es ~/oficina.';
+$('#c13l2-in').value=EJ[1][0];sel.value='1';nuevo();
+})();
+</script>
+</body>
+</html>

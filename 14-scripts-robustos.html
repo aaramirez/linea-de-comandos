@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scripts robustos y programados · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="scripts-robustos">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 14 DE 14</span><h1>Scripts robustos, probados y programados</h1><p class="lede">Un script que funciona hoy en tu carpeta no es lo mismo que uno que se puede dejar corriendo solo el día 1 de cada mes. Este capítulo convierte los scripts de los dos anteriores en herramientas confiables: que se detengan al primer error, que un analizador revise antes de ejecutar, que tengan pruebas, que se puedan correr dos veces sin daño, que dejen registro y que alguien más (cron, launchd, el Programador de tareas) los lance. Al final está el proyecto del curso: el reporte del mes, en PowerShell y en Bash, con el mismo resultado byte por byte.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Fallar pronto: <code>set -euo pipefail</code>, <code>trap</code> y <code>Set-StrictMode</code></h2><div class="analogia"><b>Imagínalo así</b><p>Un cajero que se da cuenta de que se equivocó en la primera factura y sigue cobrando las otras cien produce un desorden mayor que uno que se detiene y avisa. Un script robusto es el cajero que se detiene.</p></div><div class="prose"><p>Por omisión, Bash <b>sigue</b> después de un error y PowerShell sigue después de uno no terminante, como viste en los dos capítulos anteriores. Para un script que corre solo, es lo contrario de lo que quieres: el segundo comando trabaja con el resultado de un primero que falló. La idea de «<b>fallar pronto</b>» (<i>fail fast</i>) es que el script se detenga en el primer problema, con un mensaje y un <b>código de salida</b> (<i>exit code</i>) distinto de cero.</p></div><figure class="fig fig-flujo" id="14-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="El ciclo de un script robusto. Se escribe, se analiza sin ejecutar con ShellCheck o PSScriptAnalyzer, se prueba con bats o Pester sobre una carpeta de juguete, se ensaya sobre los datos reales con -n o -WhatIf, se corre de verdad, deja registro con fecha y un código de salida, y se programa para que corra solo. Si algún paso falla, se vuelve a escribir. El registro de las corridas programadas alimenta la siguiente revisión." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f141-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f141-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f141-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f141-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">EL CICLO DE UN SCRIPT QUE SE PUEDE CONFIAR</text>
+<rect x="20" y="60" width="200" height="80" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="120.0" y="88.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">1. Escribir</text>
+<text x="120.0" y="104.0" class="t t-s" text-anchor="middle">modo estricto,</text>
+<text x="120.0" y="120.0" class="t t-s" text-anchor="middle">parámetros, funciones</text>
+<rect x="240" y="60" width="200" height="80" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="340.0" y="88.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">2. Analizar</text>
+<text x="340.0" y="104.0" class="t t-s" text-anchor="middle">sin correrlo:</text>
+<text x="340.0" y="120.0" class="t t-s" text-anchor="middle">ShellCheck, PSScriptAnalyzer</text>
+<rect x="460" y="60" width="200" height="80" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="560.0" y="88.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">3. Probar</text>
+<text x="560.0" y="104.0" class="t t-s" text-anchor="middle">carpeta de juguete:</text>
+<text x="560.0" y="120.0" class="t t-s" text-anchor="middle">bats, Pester</text>
+<rect x="680" y="60" width="200" height="80" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="780.0" y="88.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">4. Ensayar</text>
+<text x="780.0" y="104.0" class="t t-s" text-anchor="middle">datos reales, sin cambios:</text>
+<text x="780.0" y="120.0" class="t t-s" text-anchor="middle">-n, -WhatIf</text>
+<line x1="222" y1="100" x2="238" y2="100" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f141-a)"/>
+<line x1="442" y1="100" x2="458" y2="100" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f141-a)"/>
+<line x1="662" y1="100" x2="678" y2="100" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f141-a)"/>
+<path d="M 760 142 L 760 175 L 120 175 L 120 210" style="stroke:var(--accent);stroke-width:1.8;fill:none" marker-end="url(#f141-a)"/>
+<rect x="20" y="212" width="200" height="80" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="120.0" y="240.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">5. Correr</text>
+<text x="120.0" y="256.0" class="t t-s" text-anchor="middle">de verdad, en la</text>
+<text x="120.0" y="272.0" class="t t-s" text-anchor="middle">carpeta real</text>
+<rect x="240" y="212" width="200" height="80" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="340.0" y="240.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">6. Dejar rastro</text>
+<text x="340.0" y="256.0" class="t t-s" text-anchor="middle">registro con fecha</text>
+<text x="340.0" y="272.0" class="t t-s" text-anchor="middle">y código de salida</text>
+<rect x="460" y="212" width="200" height="80" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="560.0" y="240.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">7. Programar</text>
+<text x="560.0" y="256.0" class="t t-s" text-anchor="middle">cron, launchd,</text>
+<text x="560.0" y="272.0" class="t t-s" text-anchor="middle">Programador de tareas</text>
+<line x1="222" y1="252" x2="238" y2="252" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f141-g)"/>
+<line x1="442" y1="252" x2="458" y2="252" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f141-g)"/>
+<rect x="680" y="212" width="200" height="80" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="780.0" y="240.0" class="t t-s t-b" text-anchor="middle">8. Leer el registro</text>
+<text x="780.0" y="256.0" class="t t-s" text-anchor="middle">cada mes: ¿falló</text>
+<text x="780.0" y="272.0" class="t t-s" text-anchor="middle">algo en silencio?</text>
+<line x1="662" y1="252" x2="678" y2="252" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f141-g)"/>
+<path d="M 780 294 L 780 330 L 8 330 L 8 100 L 18 100" style="stroke:var(--warm);stroke-width:1.8;fill:none" stroke-dasharray="5 4" marker-end="url(#f141-w)"/>
+<text x="30" y="322" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">si falla o cambian los datos: vuelve a escribir y a probar</text>
+<rect x="20" y="350" width="860" height="36" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="450.0" y="372.0" class="t t-xs t-m" text-anchor="middle">Cada etapa encuentra errores de una clase distinta; ninguna reemplaza a las demás.</text>
+</svg></div><figcaption><b>El ciclo de un script robusto.</b> Comprueba sus entradas, trabaja sobre un archivo temporal, mueve el resultado a su sitio solo si todo salió bien, y registra cada paso. Si algo falla, limpia, registra el error y sale con un código distinto de cero.</figcaption></figure><div class="prose"><p>En Bash, la línea inicial es esta:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">set -euo pipefail</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Son tres opciones. <code>-e</code> (<i>errexit</i>): el script termina si un comando falla (con algunas excepciones: dentro de un <code>if</code>, de un <code>while</code> o de un <code>&amp;&amp;</code>). <code>-u</code> (<i>nounset</i>): usar una variable que no existe es un error, en vez de convertirse en un texto vacío, lo que evita el <code>rm -rf "$carpeta"/*</code> con la variable vacía que viste en el capítulo de <a href="13-scripts-de-bash.html">Bash</a>. <code>-o pipefail</code>: una tubería falla si <b>cualquiera</b> de sus comandos falla, no solo el último.</p></div><figure class="fig fig-comparacion" id="14-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Qué hace cada parte de set -euo pipefail en Bash y qué trampas tiene. La opción -e termina el script cuando un comando falla, pero no dentro de un if, de una lista con &amp;&amp; o ||, ni en comandos que forman parte de una condición; ((x++)) devuelve estado 1 cuando x era 0 y por eso aborta. La opción -u convierte una variable sin definir en un error, útil contra rm -rf &quot;$carpeta&quot;/; ${var:-} da un valor por omisión cuando se espera que falte. La opción -o pipefail hace que una tubería falle si falla cualquiera de sus partes, no solo la última; cuidado con comandos como head que cierran la tubería antes de tiempo y dan el código 141." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f142-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f142-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f142-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f142-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">set -euo pipefail: TRES PROTECCIONES Y SUS TRAMPAS</text>
+<rect x="20" y="40" width="270" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="155.0" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">-e</text>
+<text x="155.0" y="80.0" class="t t-s" text-anchor="middle">termina si un comando falla</text>
+<rect x="20" y="106" width="270" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="155.0" y="137.0" class="t t-s t-mono" text-anchor="middle">cp datos.csv copia.csv</text>
+<text x="155.0" y="153.0" class="t t-s t-mono" text-anchor="middle">echo "listo"   # no llega si cp falló</text>
+<text x="22" y="202" class="t t-s" text-anchor="start">No actúa dentro de if, while, &amp;&amp; ni ||.</text>
+<text x="22" y="219" class="t t-s" text-anchor="start">Trampa: ((n++)) falla si n era 0.</text>
+<text x="22" y="236" class="t t-s" text-anchor="start">Trampa: local v=$(cmd) esconde el error</text>
+<text x="22" y="253" class="t t-s" text-anchor="start">(declara y asigna en dos líneas).</text>
+<rect x="315" y="40" width="270" height="56" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="450.0" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">-u</text>
+<text x="450.0" y="80.0" class="t t-s" text-anchor="middle">variable sin definir = error</text>
+<rect x="315" y="106" width="270" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="137.0" class="t t-s t-mono" text-anchor="middle">rm -rf "$carpeta"/*</text>
+<text x="450.0" y="153.0" class="t t-s t-mono" text-anchor="middle"># $carpeta vacía → rm -rf /*</text>
+<text x="317" y="202" class="t t-s" text-anchor="start">Con -u: «carpeta: unbound variable»</text>
+<text x="317" y="219" class="t t-s" text-anchor="start">y el script se detiene antes de borrar.</text>
+<text x="317" y="236" class="t t-s" text-anchor="start">Valor por omisión a propósito:</text>
+<text x="317" y="253" class="t t-s" text-anchor="start">"${carpeta:-.}"</text>
+<rect x="610" y="40" width="270" height="56" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="745.0" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">-o pipefail</text>
+<text x="745.0" y="80.0" class="t t-s" text-anchor="middle">la tubería falla si falla una parte</text>
+<rect x="610" y="106" width="270" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="745.0" y="137.0" class="t t-s t-mono" text-anchor="middle">grep error x.log | sort | head</text>
+<text x="745.0" y="153.0" class="t t-s t-mono" text-anchor="middle"># sin pipefail: solo cuenta head</text>
+<text x="612" y="202" class="t t-s" text-anchor="start">El estado es el del último comando</text>
+<text x="612" y="219" class="t t-s" text-anchor="start">que falló (de derecha a izquierda).</text>
+<text x="612" y="236" class="t t-s" text-anchor="start">Trampa: head cierra antes y sort</text>
+<text x="612" y="253" class="t t-s" text-anchor="start">recibe SIGPIPE: código 141.</text>
+<rect x="20" y="300" width="860" height="150" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="331.0" class="t t-s t-b" text-anchor="middle">Y cuando un fallo es esperado, se dice en voz alta</text>
+<text x="450.0" y="347.0" class="t t-s" text-anchor="middle"></text>
+<text x="450.0" y="363.0" class="t t-s t-mono" text-anchor="middle">grep -q "error" servidor.log || true            # «no encontrarlo» no es un error del script</text>
+<text x="450.0" y="379.0" class="t t-s t-mono" text-anchor="middle">if ! mkdir "$destino" 2&gt;/dev/null; then ...      # decido yo qué hacer si falla</text>
+<text x="450.0" y="395.0" class="t t-s t-mono" text-anchor="middle">mv "$f" ventas/ || registrar "aviso: no pude mover $f"   # fallo permitido, a la vista</text>
+<text x="450.0" y="411.0" class="t t-s" text-anchor="middle"></text>
+<text x="450.0" y="427.0" class="t t-xs t-m" text-anchor="middle">Regla: un set -e sin entender sus excepciones da falsa seguridad. Por eso se combina con trap, registro y pruebas.</text>
+</svg></div><figcaption><b><code>set -euo pipefail</code> y sus trampas.</b> Cada opción cierra un error y deja un hueco que conviene conocer: <code>((x++))</code> termina el script cuando <code>x</code> valía 0; <code>local v=$(falla)</code> oculta el fallo; una tubería con <code>head</code> puede devolver 141 (<code>SIGPIPE</code>, la señal «tubería rota», que el sistema envía a quien sigue escribiendo en una tubería ya cerrada) aunque todo esté bien.</figcaption></figure><div class="prose"><p>Ninguna es perfecta, y vale la pena saber dónde fallan. Con <code>-e</code>, <code>((x++))</code> termina el script cuando <code>x</code> vale 0, porque la expresión da 0 (que es «falso» para el shell). Con <code>pipefail</code>, <code>yes | head -n 1</code> termina en 141 (128 más la señal 13, <code>SIGPIPE</code>) porque <code>head</code> cierra la tubería antes de que <code>yes</code> acabe; por eso el reporte del mes usa <code>awk 'NR &lt;= 5'</code> y no <code>head -n 5</code> en su tubería. Y <code>local v=$(comando)</code> oculta el código de salida de <code>comando</code>, como se vio en el capítulo de <a href="13-scripts-de-bash.html">Bash</a>. <code>set -e</code> no es un sustituto de comprobar los errores que esperas, solo una red de seguridad.</p><p>Para limpiar al salir se usa <b><code>trap</code></b> (<i>trap</i>, «trampa»): registra un comando que corre cuando ocurre un evento. Con <code>EXIT</code> corre siempre al terminar, aun cuando <code>set -e</code> lo haya detenido:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">temporal=$(mktemp)</span>
+<span class="ln">trap 'rm -f "$temporal"' EXIT</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>mktemp</code> crea un archivo temporal con un nombre único, y el <code>trap</code> garantiza que se borre pase lo que pase. También existe <code>trap '...' INT TERM</code> para reaccionar a <code>Ctrl+C</code> y a un aviso de terminación.</p><p>PowerShell tiene su pareja. <code>$ErrorActionPreference = 'Stop'</code> convierte todos los errores en terminantes, y <code>Set-StrictMode -Version Latest</code> hace que usar una variable que no existe, o una propiedad que no existe, sea un error, como <code>-u</code>. El <code>finally</code> de PowerShell, que viste en el <a href="12-scripts-de-powershell.html">capítulo 12</a>, es su <code>trap EXIT</code>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Set-StrictMode -Version Latest</span>
+<span class="ln">$ErrorActionPreference = 'Stop'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Un tercer escudo, el más barato, es comprobar las entradas <b>antes de trabajar</b>: que existan los archivos, que el mes tenga la forma <code>AAAA-MM</code>, que la carpeta se pueda leer. Ambos scripts del proyecto final lo hacen y salen con un código distinto para cada causa: 3 si falta un archivo de entrada y 1 para el resto. El de Bash usa además 2 para un uso incorrecto (un mes mal escrito); el de PowerShell no llega a ese caso, porque la validación del parámetro rechaza el mes antes de correr y, invocado con <code>-File</code>, <code>pwsh</code> sale con 1 (más adelante, en «Dejar rastro»).</p></div></section>
+<section><h2>Analizadores: ShellCheck y PSScriptAnalyzer</h2><div class="prose"><p>Un <b>analizador estático</b> (<i>linter</i>) lee tu script <b>sin ejecutarlo</b> y avisa de lo que parece un error. Para Bash es <b>ShellCheck</b>, que conoce las trampas de comillas, de <code>ls</code>, de <code>cd</code>, y es la herramienta que más errores evita por minuto invertido. Para PowerShell es <b>PSScriptAnalyzer</b>, que revisa buenas prácticas: verbos aprobados, alias en scripts, <code>Write-Host</code>, variables sin uso.</p><p>Este es un script sucio, con los errores típicos de quien aprende, y la salida real de ShellCheck 0.12.0 (14 avisos, cada uno con un código <code>SC</code> seguido de su número):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">#!/bin/bash</span>
+<span class="ln">cd $1</span>
+<span class="ln">hoy=`date +%F`</span>
+<span class="ln">for f in $(ls *.csv); do</span>
+<span class="ln">    mv $f ventas/</span>
+<span class="ln">done</span>
+<span class="ln">total=$(wc -l &lt; ventas/ventas-2026-11.csv)</span>
+<span class="ln">while read linea; do</span>
+<span class="ln">    echo $linea</span>
+<span class="ln">done &lt; notas.txt</span>
+<span class="ln">sobrante=1</span>
+<span class="ln">rm -rf $carpeta/*</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">sucio.sh:2:1: warning: Use 'cd ... || exit' or 'cd ... || return' in case cd fails. [SC2164]</span>
+<span class="ln">sucio.sh:2:4: note: Double quote to prevent globbing and word splitting. [SC2086]</span>
+<span class="ln">sucio.sh:3:1: warning: hoy appears unused. Verify use (or export if used externally). [SC2034]</span>
+<span class="ln">sucio.sh:3:5: note: Use $(...) notation instead of legacy backticks `...`. [SC2006]</span>
+<span class="ln">sucio.sh:4:10: error: Iterating over ls output is fragile. Use globs. [SC2045]</span>
+<span class="ln">sucio.sh:4:15: note: Use ./*glob* or -- *glob* so names with dashes won't become options. [SC2035]</span>
+<span class="ln">sucio.sh:5:8: note: Double quote to prevent globbing and word splitting. [SC2086]</span>
+<span class="ln">sucio.sh:7:1: warning: total appears unused. Verify use (or export if used externally). [SC2034]</span>
+<span class="ln">sucio.sh:8:7: note: read without -r will mangle backslashes. [SC2162]</span>
+<span class="ln">sucio.sh:9:10: note: Double quote to prevent globbing and word splitting. [SC2086]</span>
+<span class="ln">sucio.sh:11:1: warning: sobrante appears unused. Verify use (or export if used externally). [SC2034]</span>
+<span class="ln">sucio.sh:12:8: warning: Use "${var:?}" to ensure this never expands to /* . [SC2115]</span>
+<span class="ln">sucio.sh:12:8: warning: carpeta is referenced but not assigned. [SC2154]</span>
+<span class="ln">sucio.sh:12:8: note: Double quote to prevent globbing and word splitting. [SC2086]</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada aviso lleva un código, <code>SC2086</code> por ejemplo, y en la wiki del proyecto (<code>shellcheck.net/wiki/SC2086</code>) hay una página con el error, el arreglo y cuándo se puede ignorar. Conviene fijarse en los tres niveles: <code>error</code> (casi seguro un fallo), <code>warning</code> (probable fallo) y <code>note</code> (estilo o riesgo). El laboratorio siguiente reproduce un subconjunto de 15 reglas reales de ShellCheck en esta página; no es el programa completo, pero te deja ensayar con tus propios scripts y probar los arreglos.</p></div><div class="lab" id="14-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>ShellCheck en la página: pega un script de Bash, lee los avisos y aplica los arreglos</h3></div><p class="hint">Pega un script o carga el ejemplo sucio. El analizador marca las líneas con los códigos de ShellCheck (<code>SC2086</code>, <code>SC2164</code>, <code>SC2045</code> y otros), explica cada uno y puede aplicar el arreglo. Es un subconjunto: para el análisis completo usa el programa o <a href="https://www.shellcheck.net" target="_blank" rel="noopener">shellcheck.net</a>.</p><style>
+[id="14-lab-1"] .c14l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="14-lab-1"] .c14l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="14-lab-1"] .c14l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+[id="14-lab-1"] textarea{width:100%;box-sizing:border-box;min-height:15em;background:#10141f;color:#e5eaf6;border:0;border-radius:8px;padding:8px 10px;font:12px/1.55 var(--f-mono);resize:vertical;white-space:pre;overflow:auto;font-variant-ligatures:none;tab-size:4}
+[id="14-lab-1"] .c14l1-res{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+[id="14-lab-1"] .c14l1-av{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:6px 10px;background:var(--paper);min-width:0}
+[id="14-lab-1"] .c14l1-av.error{border-left-color:var(--warm)}
+[id="14-lab-1"] .c14l1-av.warning{border-left-color:#c58b00}
+[id="14-lab-1"] .c14l1-av.info{border-left-color:var(--accent)}
+[id="14-lab-1"] .c14l1-av.style{border-left-color:var(--muted)}
+[id="14-lab-1"] .c14l1-cab{font:700 .8rem var(--f-display);color:var(--ink)}
+[id="14-lab-1"] .c14l1-cab small{font:500 .76rem var(--f-display);color:var(--muted);margin-left:6px}
+[id="14-lab-1"] .c14l1-lin{margin:4px 0;font:12px var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border-radius:5px;padding:2px 6px}
+[id="14-lab-1"] .c14l1-lin mark{background:var(--warm-soft);color:var(--warm);font-weight:700;border-radius:3px}
+[id="14-lab-1"] .c14l1-msg{font:12px var(--f-mono);color:var(--muted);margin:0}
+[id="14-lab-1"] .c14l1-exp{margin:4px 0 0;font:500 .86rem var(--f-display);color:var(--ink)}
+[id="14-lab-1"] .c14l1-fix{margin:4px 0 0;font:12px var(--f-mono);color:var(--good);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="14-lab-1"] .c14l1-cuenta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+[id="14-lab-1"] .c14l1-cuenta span{font:700 .78rem var(--f-display);border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--paper)}
+</style>
+<div class="opciones">
+  <label>Un script para empezar
+    <select id="c14l1-ej"></select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="c14l1-fix">Aplicar las correcciones automáticas</button>
+  <button type="button" id="c14l1-rs">Reiniciar el ejemplo</button>
+</div>
+<div class="c14l1-pan">
+  <div class="c14l1-caja"><span class="c14l1-rot">Pega o escribe un script de Bash</span><textarea id="c14l1-txt" spellcheck="false" aria-label="Script de Bash"></textarea></div>
+  <div class="c14l1-caja"><span class="c14l1-rot">Lo que encuentra el analizador</span><div class="c14l1-cuenta" id="c14l1-cuenta"></div><ul class="c14l1-res" id="c14l1-res"></ul></div>
+</div>
+<div class="readout texto" id="c14l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Es un subconjunto de 15 reglas reales de ShellCheck (SC2148, SC2164, SC2086, SC2006, SC2045, SC2035, SC2046, SC2013, SC2034, SC2154, SC2155, SC2162, SC2115, SC2181 y SC2068), reconocidas con patrones sencillos: sirve para entender cada aviso, no reemplaza al programa. Para el análisis completo usa <code>shellcheck</code> en tu terminal o <a href="https://www.shellcheck.net" rel="noopener">shellcheck.net</a>.</p></div><figure class="fig fig-comparacion" id="14-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="Tres capas de comprobación para un script, con la herramienta de Bash a la izquierda y la de PowerShell a la derecha. Analizar sin ejecutar: ShellCheck contra PSScriptAnalyzer; encuentra comillas olvidadas, variables sin usar, verbos no aprobados. Probar ejecutando sobre una carpeta de juguete: bats contra Pester; comprueba el resultado esperado, el ensayo y los errores; en Pester, también que dos corridas dan lo mismo. Ensayar sobre los datos reales: la opción -n del script contra -WhatIf; muestra qué haría sin hacerlo." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f143-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f143-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f143-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f143-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">TRES CAPAS DE COMPROBACIÓN: BASH A LA IZQUIERDA, POWERSHELL A LA DERECHA</text>
+<rect x="20" y="40" width="200" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="120.0" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--muted)">Capa</text>
+<rect x="230" y="40" width="320" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="390.0" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Bash</text>
+<rect x="560" y="40" width="320" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="720.0" y="64.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">PowerShell</text>
+<rect x="20" y="90" width="200" height="90" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="120.0" y="131.0" class="t t-s t-b" text-anchor="middle">Analizar</text>
+<text x="120.0" y="147.0" class="t t-xs t-m" text-anchor="middle">sin correr el script</text>
+<rect x="230" y="90" width="320" height="90" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="390.0" y="123.0" class="t t-s t-mono" text-anchor="middle">shellcheck ordenar-oficina.sh</text>
+<text x="390.0" y="139.0" class="t t-s" text-anchor="middle"></text>
+<text x="390.0" y="155.0" class="t t-xs t-m" text-anchor="middle">comillas, cd sin || exit, ls en un for</text>
+<rect x="560" y="90" width="320" height="90" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="720.0" y="123.0" class="t t-s t-mono" text-anchor="middle">Invoke-ScriptAnalyzer .\Ordenar-Oficina.ps1</text>
+<text x="720.0" y="139.0" class="t t-s" text-anchor="middle"></text>
+<text x="720.0" y="155.0" class="t t-xs t-m" text-anchor="middle">alias, Write-Host, verbos no aprobados</text>
+<rect x="20" y="190" width="200" height="90" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="120.0" y="231.0" class="t t-s t-b" text-anchor="middle">Probar</text>
+<text x="120.0" y="247.0" class="t t-xs t-m" text-anchor="middle">en una carpeta de juguete</text>
+<rect x="230" y="190" width="320" height="90" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="390.0" y="223.0" class="t t-s t-mono" text-anchor="middle">bats ordenar-oficina.bats</text>
+<text x="390.0" y="239.0" class="t t-s" text-anchor="middle"></text>
+<text x="390.0" y="255.0" class="t t-xs t-m" text-anchor="middle">resultado esperado, ensayo, errores</text>
+<rect x="560" y="190" width="320" height="90" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="720.0" y="223.0" class="t t-s t-mono" text-anchor="middle">Invoke-Pester .\Ordenar-Oficina.Tests.ps1</text>
+<text x="720.0" y="239.0" class="t t-s" text-anchor="middle"></text>
+<text x="720.0" y="255.0" class="t t-xs t-m" text-anchor="middle">esperado, dos corridas, destino ocupado</text>
+<rect x="20" y="290" width="200" height="90" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="120.0" y="331.0" class="t t-s t-b" text-anchor="middle">Ensayar</text>
+<text x="120.0" y="347.0" class="t t-xs t-m" text-anchor="middle">con datos reales, sin cambiar</text>
+<rect x="230" y="290" width="320" height="90" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="390.0" y="323.0" class="t t-s t-mono" text-anchor="middle">./ordenar-oficina.sh -n oficina</text>
+<text x="390.0" y="339.0" class="t t-s" text-anchor="middle"></text>
+<text x="390.0" y="355.0" class="t t-xs t-m" text-anchor="middle">qué haría exactamente</text>
+<rect x="560" y="290" width="320" height="90" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="720.0" y="323.0" class="t t-s t-mono" text-anchor="middle">.\Ordenar-Oficina.ps1 -WhatIf</text>
+<text x="720.0" y="339.0" class="t t-s" text-anchor="middle"></text>
+<text x="720.0" y="355.0" class="t t-xs t-m" text-anchor="middle">qué haría exactamente</text>
+<text x="20" y="410" class="t t-s t-m" text-anchor="start">Instalar: brew install shellcheck bats-core  ·  apt install shellcheck bats  ·  Install-Module PSScriptAnalyzer, Pester -Scope CurrentUser</text>
+</svg></div><figcaption><b>Tres capas de comprobación.</b> Antes de ejecutar, el analizador (ShellCheck, PSScriptAnalyzer); mientras ejecuta, las defensas del propio script (<code>set -euo pipefail</code>, <code>StrictMode</code>); y después, las pruebas (bats, Pester). Cada capa atrapa errores que las otras no ven.</figcaption></figure><div class="prose"><p>PSScriptAnalyzer se instala sin administrador con <code>Install-Module PSScriptAnalyzer -Scope CurrentUser</code> y se usa con <code>Invoke-ScriptAnalyzer -Path .\script.ps1</code>. Sobre un script de seis líneas con los vicios típicos (<code>gci</code>, <code>where</code>, <code>rm</code>, <code>Write-Host</code>, una variable sin uso), la versión 1.25.0 avisa de <code>PSAvoidUsingCmdletAliases</code> tres veces, <code>PSAvoidUsingWriteHost</code>, <code>PSUseApprovedVerbs</code> (porque <code>Borrar-Viejos</code> no tiene un verbo aprobado), <code>PSUseSingularNouns</code> y <code>PSUseDeclaredVarsMoreThanAssignments</code>. Los scripts del capítulo pasan sin avisos propios, con una excepción que conviene saber: PSScriptAnalyzer pide que un archivo <code>.ps1</code> con acentos se guarde <b>con BOM</b> (<i>byte order mark</i>, «marca de orden de bytes»: unos pocos bytes al inicio del archivo que anuncian que es <b>UTF-8</b>, la codificación de texto que guarda bien las tildes; <code>PSUseBOMForUnicodeEncodedFile</code>) porque Windows PowerShell 5.1 lee un UTF-8 sin ella como texto <b>ANSI</b> (la codificación antigua de Windows, de un byte por carácter) y rompe los acentos. En PowerShell 7 no pasa; es un caso en que una advertencia depende de dónde se ejecute.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Pasa los dos scripts de ordenar por un analizador y cuenta los avisos</h3></div><p>Necesitas <code>ordenar-oficina.sh</code> (capítulo 13) y <code>Ordenar-Oficina.ps1</code> (capítulo 12). El analizador solo lee los archivos; no cambia nada. Para instalar ShellCheck, usa el administrador de paquetes de tu sistema o el binario de <a href="https://github.com/koalaman/shellcheck/releases" target="_blank" rel="noopener">su página de versiones</a> (sin permisos de administrador basta con descomprimirlo en una carpeta tuya). PSScriptAnalyzer se instala en tu usuario.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Install-Module PSScriptAnalyzer -Scope CurrentUser</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Invoke-ScriptAnalyzer -Path .\Ordenar-Oficina.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>shellcheck ordenar-oficina.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sed '/^        printf/s/"\$archivo"/$archivo/' ordenar-oficina.sh &gt; sin-comillas.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>shellcheck sin-comillas.sh</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>pwsh -NoProfile -Command "Install-Module PSScriptAnalyzer -Scope CurrentUser"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command "Invoke-ScriptAnalyzer -Path ./Ordenar-Oficina.ps1"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>shellcheck ordenar-oficina.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sed '/^        printf/s/"\$archivo"/$archivo/' ordenar-oficina.sh &gt; sin-comillas.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>shellcheck sin-comillas.sh</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Instala el módulo (PowerShell te puede preguntar si confías en el repositorio; es la PowerShell Gallery).</span></li><li><span>Corre el analizador sobre el script de PowerShell, y ShellCheck sobre el de Bash (en Windows, desde Git Bash o con el <code>.exe</code>).</span></li><li><span>Prueba ahora con una versión «sucia». El <code>sed</code> es el mismo del capítulo 13: copia el script a <code>sin-comillas.sh</code> quitando las comillas de <code>$archivo</code> en la línea del <code>printf</code>, sin tocar tu <code>ordenar-oficina.sh</code>. Corre ShellCheck sobre la copia (en Windows, esas dos líneas van en Git Bash). Cuando termines, borra <code>sin-comillas.sh</code>.</span></li></ol><p><b>Qué observar:</b> los dos scripts de los capítulos pasan limpios (salvo el aviso del BOM, si tu <code>.ps1</code> tiene acentos), porque se escribieron pensando en estas reglas. En la copia sin comillas aparece <code>SC2086</code>. Cuenta cuántos de los avisos de un script sucio, como el de arriba, son errores que <b>todavía no te han pasado</b>: cada uno es un archivo con espacios, un directorio vacío o una variable mal escrita esperando su día.</p></div></section>
+<section><h2>Pruebas: bats y Pester</h2><div class="prose"><p>Un analizador revisa cómo está escrito el script; una <b>prueba</b> (<i>test</i>) comprueba que <b>hace lo que debe</b>. Se escribe un caso con una situación conocida y el resultado esperado, y se corre cada vez que se toca el script. <b>bats</b> (<i>Bash Automated Testing System</i>, bats-core) es el marco de pruebas para scripts de Bash; <b>Pester</b> (versión 5) es el de PowerShell, y es el estándar del ecosistema. Ambos parecen un texto de lo que se espera.</p><p>Este es un caso de bats para el script de ordenar, con una carpeta temporal por prueba (<code>setup</code> corre antes de cada <code>@test</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">#!/usr/bin/env bats</span>
+<span class="ln"></span>
+<span class="ln">setup() {</span>
+<span class="ln">    SCRIPT="$BATS_TEST_DIRNAME/ordenar-oficina.sh"</span>
+<span class="ln">    CARPETA="$BATS_TEST_TMPDIR/oficina"</span>
+<span class="ln">    mkdir -p "$CARPETA"</span>
+<span class="ln">    for nombre in "ventas-2026-11.csv" "Acta reunión 3-nov.txt" "acta reunion 10-nov.TXT" \</span>
+<span class="ln">                  "cotizacion.pdf" "logo.png" "LEEME.txt" "servidor.log"; do</span>
+<span class="ln">        echo x &gt; "$CARPETA/$nombre"</span>
+<span class="ln">    done</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">@test "mueve cada extensión a su carpeta, también con espacios y mayúsculas" {</span>
+<span class="ln">    run "$SCRIPT" "$CARPETA"</span>
+<span class="ln">    [ "$status" -eq 0 ]</span>
+<span class="ln">    [ -f "$CARPETA/ventas/ventas-2026-11.csv" ]</span>
+<span class="ln">    [ -f "$CARPETA/documentos/Acta reunión 3-nov.txt" ]</span>
+<span class="ln">    [ -f "$CARPETA/documentos/acta reunion 10-nov.TXT" ]</span>
+<span class="ln">    [ -f "$CARPETA/imagenes/logo.png" ]</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">@test "con -n no mueve nada" {</span>
+<span class="ln">    run "$SCRIPT" -n "$CARPETA"</span>
+<span class="ln">    [ "$status" -eq 0 ]</span>
+<span class="ln">    [ -f "$CARPETA/cotizacion.pdf" ]</span>
+<span class="ln">    [ ! -d "$CARPETA/documentos" ]</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">@test "una carpeta que no existe da código de salida 1" {</span>
+<span class="ln">    run "$SCRIPT" "$CARPETA/no-existe"</span>
+<span class="ln">    [ "$status" -eq 1 ]</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 32 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>run</code> ejecuta el comando guardando su código en <code>$status</code> y su salida en <code>$output</code>, y cada prueba es un grupo de comprobaciones con <code>[ ]</code>: si alguna falla, la prueba falla. La línea <code>bats ordenar-oficina.bats</code> las corre; con el script del capítulo 13 pasan las tres (bats-core 1.11 o posterior).</p><p>Y esta es la misma idea en Pester 5, contra la versión idempotente de <code>Ordenar-Oficina.ps1</code> que se muestra en la sección siguiente:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">BeforeAll {</span>
+<span class="ln">    $script:Script = Join-Path $PSScriptRoot 'Ordenar-Oficina.ps1'</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">Describe 'Ordenar-Oficina es idempotente' {</span>
+<span class="ln">    BeforeEach {</span>
+<span class="ln">        $script:Carpeta = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))</span>
+<span class="ln">        New-Item -ItemType Directory -Path $script:Carpeta | Out-Null</span>
+<span class="ln">        Set-Content -LiteralPath (Join-Path $script:Carpeta 'ventas-2026-11.csv') -Value 'nuevo'</span>
+<span class="ln">        Set-Content -LiteralPath (Join-Path $script:Carpeta 'acta reunion 10-nov.TXT') -Value 'nuevo'</span>
+<span class="ln">    }</span>
+<span class="ln"></span>
+<span class="ln">    It 'correrlo dos veces deja lo mismo' {</span>
+<span class="ln">        &amp; $script:Script -Ruta $script:Carpeta 6&gt;$null</span>
+<span class="ln">        $antes = (Get-ChildItem $script:Carpeta -Recurse).FullName | Sort-Object</span>
+<span class="ln">        &amp; $script:Script -Ruta $script:Carpeta 6&gt;$null</span>
+<span class="ln">        $despues = (Get-ChildItem $script:Carpeta -Recurse).FullName | Sort-Object</span>
+<span class="ln">        $despues | Should -Be $antes</span>
+<span class="ln">    }</span>
+<span class="ln"></span>
+<span class="ln">    It 'no pisa un archivo que ya está en el destino' {</span>
+<span class="ln">        New-Item -ItemType Directory -Path (Join-Path $script:Carpeta 'ventas') | Out-Null</span>
+<span class="ln">        Set-Content -LiteralPath (Join-Path $script:Carpeta 'ventas/ventas-2026-11.csv') -Value 'viejo'</span>
+<span class="ln">        &amp; $script:Script -Ruta $script:Carpeta 6&gt;$null</span>
+<span class="ln">        Get-Content (Join-Path $script:Carpeta 'ventas/ventas-2026-11.csv') | Should -Be 'viejo'</span>
+<span class="ln">        Join-Path $script:Carpeta 'ventas-2026-11.csv' | Should -Exist</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 28 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>Describe</code> agrupa, <code>It</code> es una prueba, <code>BeforeAll</code> y <code>BeforeEach</code> preparan el terreno y <code>Should</code> compara (<code>-Be</code>, <code>-Exist</code>, <code>-Throw</code>...). <code>$TestDrive</code> es una carpeta temporal que Pester borra al terminar. Se corre con <code>Invoke-Pester</code>. Un detalle de versión: Windows PowerShell 5.1 trae Pester 3.4, cuya sintaxis es otra (<code>Should Be</code>, sin guion). El curso usa <b>Pester 5 o posterior</b>: <code>Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser -SkipPublisherCheck</code> instala hoy la 6.x, y las dos pruebas de arriba pasan igual con la 5.9.2 y con la 6.3.0. Si quieres exactamente la 5, cambia <code>-MinimumVersion 5.0</code> por <code>-RequiredVersion 5.9.2</code>. Las pruebas, además, documentan el script: leer qué casos cubre dice qué se espera de él.</p></div></section>
+<section><h2>Idempotencia</h2><div class="prose"><p>Una operación es <b>idempotente</b> (<i>idempotent</i>) si correrla dos veces deja el mismo estado que correrla una. <code>mkdir -p ventas</code> lo es; <code>mkdir ventas</code> no (falla la segunda vez). Importa porque los scripts se interrumpen, se relanzan y los lanza un programador: un script que no resiste una segunda corrida es un riesgo. Es la misma idea que verás en <a href="https://aaramirez.github.io/devops/03-integracion-continua.html" target="_blank" rel="noopener">DevOps</a> (donde ShellCheck y las pruebas corren en cada cambio) cuando una herramienta de automatización «converge» a un estado en vez de repetir órdenes.</p></div><figure class="fig fig-comparacion" id="14-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Idempotencia con la carpeta oficina. Arriba, la versión ingenua: la primera corrida mueve los archivos, pero la segunda falla porque mkdir intenta crear una carpeta que ya existe y, si llega un archivo con el mismo nombre que uno ya movido, mv lo pisa sin avisar. Abajo, la versión idempotente: crea la carpeta solo si falta, no pisa lo que ya está en el destino y avisa con «omitido». La primera corrida deja la carpeta ordenada y la segunda no cambia nada y termina con código 0." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f144-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f144-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f144-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f144-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">CORRER DOS VECES DEBE DAR LO MISMO</text>
+<rect x="20" y="40" width="430" height="28" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="235.0" y="58.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Ingenua: mkdir ventas; mv *.csv ventas/</text>
+<rect x="470" y="40" width="410" height="28" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="675.0" y="58.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Idempotente: comprueba, crea si falta, no pisa</text>
+<rect x="20" y="80" width="200" height="90" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="120.0" y="105.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Corrida 1</text>
+<text x="120.0" y="121.0" class="t t-s" text-anchor="middle">mkdir: «File exists»</text>
+<text x="120.0" y="137.0" class="t t-s" text-anchor="middle">(ventas/ ya la creó el cap. 3)</text>
+<text x="120.0" y="153.0" class="t t-xs t-m" text-anchor="middle">con set -e: se detiene</text>
+<rect x="250" y="80" width="200" height="90" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="350.0" y="105.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Corrida 2</text>
+<text x="350.0" y="121.0" class="t t-s" text-anchor="middle">mkdir vuelve a fallar</text>
+<text x="350.0" y="137.0" class="t t-s" text-anchor="middle">y nunca llega a mv</text>
+<text x="350.0" y="153.0" class="t t-xs t-m" text-anchor="middle">o, sin set -e, mv pisa</text>
+<rect x="470" y="80" width="200" height="90" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="570.0" y="105.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Corrida 1</text>
+<text x="570.0" y="121.0" class="t t-s" text-anchor="middle">mkdir -p, mv</text>
+<text x="570.0" y="137.0" class="t t-s" text-anchor="middle">8 movidos, 0 omitidos</text>
+<text x="570.0" y="153.0" class="t t-xs t-m" text-anchor="middle">código 0</text>
+<rect x="680" y="80" width="200" height="90" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="780.0" y="105.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Corrida 2</text>
+<text x="780.0" y="121.0" class="t t-s" text-anchor="middle">0 movidos, 0 omitidos</text>
+<text x="780.0" y="137.0" class="t t-s" text-anchor="middle">la carpeta no cambió</text>
+<text x="780.0" y="153.0" class="t t-xs t-m" text-anchor="middle">código 0</text>
+<line x1="222" y1="125" x2="248" y2="125" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f144-w)"/>
+<line x1="672" y1="125" x2="678" y2="125" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f144-g)"/>
+<rect x="20" y="190" width="860" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="214.0" class="t t-s t-b" text-anchor="middle">El caso que más duele: llega un notas.txt nuevo y ya hay uno en documentos/</text>
+<rect x="20" y="240" width="430" height="120" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="235.0" y="280.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Ingenua</text>
+<text x="235.0" y="296.0" class="t t-s t-mono" text-anchor="middle">mv notas.txt documentos/</text>
+<text x="235.0" y="312.0" class="t t-s" text-anchor="middle">sobrescribe sin avisar:</text>
+<text x="235.0" y="328.0" class="t t-s" text-anchor="middle">el notas.txt de antes se perdió</text>
+<rect x="470" y="240" width="410" height="120" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="675.0" y="280.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Idempotente</text>
+<text x="675.0" y="296.0" class="t t-s t-mono" text-anchor="middle">if [ -e "documentos/notas.txt" ]; then</text>
+<text x="675.0" y="312.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  registrar "omitido: ya existe"</text>
+<text x="675.0" y="328.0" class="t t-s" text-anchor="middle">los dos archivos siguen ahí; tú decides</text>
+<rect x="20" y="375" width="860" height="80" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="395.0" class="t t-s t-b" text-anchor="middle">Cómo se logra, en una línea</text>
+<text x="450.0" y="411.0" class="t t-s" text-anchor="middle"></text>
+<text x="450.0" y="427.0" class="t t-s" text-anchor="middle">mkdir -p / New-Item -Force   ·   ln -sf   ·   rm -f   ·   if [ -e … ]   ·   Test-Path …</text>
+<text x="450.0" y="443.0" class="t t-xs t-m" text-anchor="middle">Idempotente: aplicarlo una vez o muchas deja el mismo estado final.</text>
+</svg></div><figcaption><b>Ingenuo contra idempotente.</b> El script ingenuo dice «crea y mueve»: la segunda corrida falla o pisa lo que ya estaba. El idempotente dice «asegura que esté así»: mira antes de actuar y no toca lo que ya está hecho.</figcaption></figure><div class="prose"><p>El script de ordenar de los capítulos anteriores ya es casi idempotente por una razón: cuando todos los archivos ya fueron movidos, no queda nada suelto que mover. Pero tiene un hueco, y se ve con una carpeta de partida distinta: si llega un archivo nuevo <b>con el mismo nombre</b> que uno que ya está en el destino, <code>mv</code> lo <b>pisa en silencio</b>. Y si al empezar con el estado del capítulo 3, donde <code>ventas/</code> ya existe, usas <code>mkdir ventas documentos imagenes</code> en vez de <code>mkdir -p</code>, falla en la primera corrida. En PowerShell el hueco es otro: <code>Move-Item</code> no pisa un archivo que ya está en el destino, pero lo avisa como error no terminante, el script sigue con el siguiente archivo, termina con código 0 y no deja registro de lo que omitió. Esta es la versión idempotente de Bash, con las defensas del capítulo y un registro; la de PowerShell viene justo después:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">#!/usr/bin/env bash</span>
+<span class="ln"># ordenar-oficina.sh, versión idempotente.</span>
+<span class="ln"># Uso: ./ordenar-oficina.sh [-n] [carpeta]</span>
+<span class="ln"># Códigos de salida: 0 todo bien, 1 error, 2 uso incorrecto.</span>
+<span class="ln">set -euo pipefail</span>
+<span class="ln"></span>
+<span class="ln">registrar() {</span>
+<span class="ln">    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" &gt;&amp;2</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">ensayo=0</span>
+<span class="ln">while getopts "n" opcion; do</span>
+<span class="ln">    case "$opcion" in</span>
+<span class="ln">        n) ensayo=1 ;;</span>
+<span class="ln">        *) echo "Uso: $0 [-n] [carpeta]" &gt;&amp;2; exit 2 ;;</span>
+<span class="ln">    esac</span>
+<span class="ln">done</span>
+<span class="ln">shift $((OPTIND - 1))</span>
+<span class="ln"></span>
+<span class="ln">carpeta="${1:-.}"</span>
+<span class="ln">cd "$carpeta" || { registrar "ERROR: no existe la carpeta $carpeta"; exit 1; }</span>
+<span class="ln"></span>
+<span class="ln">movidos=0</span>
+<span class="ln">omitidos=0</span>
+<span class="ln">for archivo in *; do</span>
+<span class="ln">    [ -f "$archivo" ] || continue</span>
+<span class="ln">    case "$archivo" in</span>
+<span class="ln">        LEEME.txt|servidor.log|pedidos.json) continue ;;</span>
+<span class="ln">        *.*) ;;</span>
+<span class="ln">        *) continue ;;</span>
+<span class="ln">    esac</span>
+<span class="ln"></span>
+<span class="ln">    extension=$(printf '%s' "${archivo##*.}" | tr '[:upper:]' '[:lower:]')</span>
+<span class="ln">    case "$extension" in</span>
+<span class="ln">        csv)     destino=ventas ;;</span>
+<span class="ln">        txt|pdf) destino=documentos ;;</span>
+<span class="ln">        png|jpg) destino=imagenes ;;</span>
+<span class="ln">        *)       continue ;;</span>
+<span class="ln">    esac</span>
+<span class="ln"></span>
+<span class="ln">    if [ -e "$destino/$archivo" ]; then</span>
+<span class="ln">        registrar "omitido: $destino/$archivo ya existe"</span>
+<span class="ln">        omitidos=$((omitidos + 1))</span>
+<span class="ln">        continue</span>
+<span class="ln">    fi</span>
+<span class="ln"></span>
+<span class="ln">    if [ "$ensayo" -eq 1 ]; then</span>
+<span class="ln">        registrar "ensayo: mv \"$archivo\" $destino/"</span>
+<span class="ln">    else</span>
+<span class="ln">        mkdir -p "$destino"</span>
+<span class="ln">        mv -- "$archivo" "$destino/"</span>
+<span class="ln">        registrar "movido: $archivo -&gt; $destino/"</span>
+<span class="ln">        movidos=$((movidos + 1))</span>
+<span class="ln">    fi</span>
+<span class="ln">done</span>
+<span class="ln"></span>
+<span class="ln">registrar "listo: $movidos movidos, $omitidos omitidos"</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 57 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esta es la misma versión en PowerShell. Fíjate en que hace lo mismo y en el mismo orden: mira antes de actuar, omite y registra, mueve solo si <code>ShouldProcess</code> lo permite y termina con un resumen. En un ensayo (<code>-WhatIf</code>) no se mueve nada, así que el resumen dice «0 movidos»:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;#</span>
+<span class="ln">.SYNOPSIS</span>
+<span class="ln">Ordena los archivos sueltos de una carpeta según su extensión, y se puede correr dos veces.</span>
+<span class="ln"></span>
+<span class="ln">.DESCRIPTION</span>
+<span class="ln">Versión idempotente de Ordenar-Oficina.ps1. Mueve los archivos que están directamente</span>
+<span class="ln">en la carpeta: los csv a ventas, los txt y los pdf a documentos, los png y los jpg a</span>
+<span class="ln">imagenes. Si el destino ya tiene un archivo con ese nombre, no lo pisa: lo omite y lo</span>
+<span class="ln">registra. Escribe una línea con fecha por cada decisión y un resumen al final.</span>
+<span class="ln">Admite -WhatIf. Códigos de salida: 0 todo bien, 1 error.</span>
+<span class="ln"></span>
+<span class="ln">.PARAMETER Ruta</span>
+<span class="ln">Carpeta que se ordena. Si no se da, la carpeta actual.</span>
+<span class="ln"></span>
+<span class="ln">.EXAMPLE</span>
+<span class="ln">.\Ordenar-Oficina.ps1 -Ruta .\oficina -WhatIf</span>
+<span class="ln">#&gt;</span>
+<span class="ln">[CmdletBinding(SupportsShouldProcess)]</span>
+<span class="ln">param(</span>
+<span class="ln">    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Container })]</span>
+<span class="ln">    [string]$Ruta = (Get-Location).Path</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">Set-StrictMode -Version Latest</span>
+<span class="ln">$ErrorActionPreference = 'Stop'</span>
+<span class="ln"></span>
+<span class="ln">function Registrar([string]$Mensaje) {</span>
+<span class="ln">    $linea = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Mensaje</span>
+<span class="ln">    Write-Information $linea -InformationAction Continue</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">$destinos = @{</span>
+<span class="ln">    '.csv' = 'ventas'</span>
+<span class="ln">    '.txt' = 'documentos'</span>
+<span class="ln">    '.pdf' = 'documentos'</span>
+<span class="ln">    '.png' = 'imagenes'</span>
+<span class="ln">    '.jpg' = 'imagenes'</span>
+<span class="ln">}</span>
+<span class="ln">$sinTocar = @('LEEME.txt', 'servidor.log', 'pedidos.json')</span>
+<span class="ln"></span>
+<span class="ln">$movidos = 0</span>
+<span class="ln">$omitidos = 0</span>
+<span class="ln">foreach ($archivo in Get-ChildItem -LiteralPath $Ruta -File) {</span>
+<span class="ln">    if ($archivo.Name -in $sinTocar) { continue }</span>
+<span class="ln"></span>
+<span class="ln">    $carpeta = $destinos[$archivo.Extension.ToLowerInvariant()]</span>
+<span class="ln">    if (-not $carpeta) { continue }</span>
+<span class="ln"></span>
+<span class="ln">    $destino = Join-Path $Ruta $carpeta</span>
+<span class="ln">    if (Test-Path -LiteralPath (Join-Path $destino $archivo.Name)) {</span>
+<span class="ln">        Registrar "omitido: $carpeta/$($archivo.Name) ya existe"</span>
+<span class="ln">        $omitidos++</span>
+<span class="ln">        continue</span>
+<span class="ln">    }</span>
+<span class="ln"></span>
+<span class="ln">    if ($PSCmdlet.ShouldProcess($archivo.Name, "Mover a $carpeta")) {</span>
+<span class="ln">        New-Item -ItemType Directory -Path $destino -Force | Out-Null</span>
+<span class="ln">        Move-Item -LiteralPath $archivo.FullName -Destination $destino</span>
+<span class="ln">        Registrar "movido: $($archivo.Name) -&gt; $carpeta/"</span>
+<span class="ln">        $movidos++</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">Registrar "listo: $movidos movidos, $omitidos omitidos"</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 64 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las herramientas de la idempotencia son pocas: <code>mkdir -p</code> (no falla si existe), <code>[ -e "$destino/$archivo" ]</code> (mirar antes de actuar), <code>mv -n</code> (no sobrescribir), <code>rm -f</code> (no falla si no existe) y <code>ln -sf</code>. En PowerShell, la versión de arriba usa <code>Test-Path -LiteralPath (Join-Path $destino $archivo.Name)</code> antes del <code>Move-Item</code>, y <code>New-Item -ItemType Directory -Force</code> en lugar de comprobar si la carpeta existe. En ambos casos, correrlo dos veces dice «0 movidos» la segunda vez, y las pruebas de la sección anterior lo comprueban: con una carpeta de partida en el estado del capítulo 3, el árbol de carpetas queda idéntico tras la primera y tras la segunda corrida.</p><p>Una advertencia sobre <code>mv -n</code>: no se comporta igual en todas partes. En <b>GNU</b> coreutils (<i>GNU core utilities</i>, el paquete de herramientas básicas de Linux), de la 9.2 a la 9.4 salía con un código distinto de cero cuando saltaba un archivo (con <code>set -e</code>, eso detiene el script), y desde la 9.5 volvió a salir con 0 sin avisar; las propias notas de coreutils recomiendan evitarlo por las diferencias entre plataformas. Por eso los scripts de este capítulo comprueban con <code>[ -e ... ]</code> y deciden ellos qué hacer, y registran lo que omiten.</p></div><div class="lab" id="14-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Idempotencia: corre un script ingenuo y uno idempotente una, dos y tres veces</h3></div><p class="hint">Elige entre tres versiones del script, parte de una carpeta (la del capítulo 3 o una recién descomprimida), pulsa «Correr el script» varias veces y pulsa «Llegan archivos nuevos» entre una y otra. La tabla de abajo anota qué pasó cada vez. Mira cuál se rompe, cuál pisa un archivo y cuál termina siempre igual.</p><style>
+[id="14-lab-2"] .c14l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="14-lab-2"] .c14l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="14-lab-2"] .c14l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+[id="14-lab-2"] .c14l2-cod{margin:0;padding:8px 12px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.55 var(--f-mono);overflow-x:auto;font-variant-ligatures:none}
+[id="14-lab-2"] .c14l2-arb{font:12px/1.6 var(--f-mono);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+[id="14-lab-2"] .c14l2-arb .car{color:var(--accent);font-weight:700}
+[id="14-lab-2"] .c14l2-arb .nue{background:var(--good-soft);color:var(--good);font-weight:700}
+[id="14-lab-2"] .c14l2-arb .pis{background:var(--warm-soft);color:var(--warm);font-weight:700}
+[id="14-lab-2"] .c14l2-arb .ocu{color:var(--muted)}
+[id="14-lab-2"] .c14l2-sal{margin:0;padding:8px 10px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:5em;max-height:14em;overflow:auto}
+[id="14-lab-2"] .c14l2-sal .e{color:#ff8166}
+[id="14-lab-2"] .c14l2-sal .d{color:#7d89a8}
+[id="14-lab-2"] .c14l2-sc{overflow-x:auto;max-width:100%}
+[id="14-lab-2"] table.c14l2-tab{border-collapse:collapse;width:100%;min-width:480px;font:12px var(--f-mono)}
+[id="14-lab-2"] .c14l2-tab th{font:700 .68rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+[id="14-lab-2"] .c14l2-tab td{padding:4px 6px;border-bottom:1px dashed var(--line)}
+[id="14-lab-2"] .c14l2-tab td.ok{color:var(--good);font-weight:700}
+[id="14-lab-2"] .c14l2-tab td.er{color:var(--warm);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Versión del script
+    <select id="c14l2-ver">
+      <option value="A" selected>Ingenua A: mkdir sin -p</option>
+      <option value="B">Ingenua B: mkdir -p, pero mv a ciegas</option>
+      <option value="C">Idempotente: comprueba antes de actuar</option>
+    </select>
+  </label>
+  <label>Carpeta de partida
+    <select id="c14l2-ini">
+      <option value="a" selected>Como la deja el capítulo 3 (ventas/ ya existe)</option>
+      <option value="b">Recién descomprimida (sin ventas/ ni imagenes/; documentos/ ya viene en el zip)</option>
+    </select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Acciones">
+  <button type="button" class="primary" id="c14l2-run">Correr el script</button>
+  <button type="button" id="c14l2-nue">Llegan archivos nuevos (notas.txt y ventas-2026-12.csv)</button>
+  <button type="button" id="c14l2-rs">Reiniciar</button>
+</div>
+<div class="c14l2-pan">
+  <div class="c14l2-caja"><span class="c14l2-rot">El script</span><pre class="c14l2-cod" id="c14l2-cod"></pre></div>
+  <div class="c14l2-caja"><span class="c14l2-rot">La salida de la última corrida</span><pre class="c14l2-sal" id="c14l2-sal" aria-live="polite"></pre></div>
+</div>
+<div class="c14l2-pan">
+  <div class="c14l2-caja"><span class="c14l2-rot">La carpeta oficina ahora</span><pre class="c14l2-arb" id="c14l2-arb"></pre></div>
+  <div class="c14l2-caja"><span class="c14l2-rot">Historial de corridas</span><div class="c14l2-sc"><table class="c14l2-tab"><thead><tr><th>Corrida</th><th>Código</th><th>Movidos</th><th>Omitidos</th><th>Pisados</th><th>¿Igual que antes?</th></tr></thead><tbody id="c14l2-his"></tbody></table></div></div>
+</div>
+<div class="readout texto" id="c14l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación de los dos scripts del capítulo sobre la carpeta oficina. Corre el script dos veces seguidas, con cada versión y cada estado de partida, y compara la columna «¿Igual que antes?». Después pulsa «Llegan archivos nuevos» y corre otra vez: ahí se ve quién pisa un archivo y quién lo respeta. En verde, lo recién movido; en rojo, lo que se pisó.</p></div></section>
+<section><h2>Dejar rastro: registros con fecha y códigos de salida</h2><div class="prose"><p>Un script que corre solo, de madrugada, no tiene a nadie mirando. Cuando algo falla, el único testigo es lo que escribió. Un <b>registro</b> (<i>log</i>) es una línea por hecho, con <b>fecha y hora</b>, escrita siempre en el mismo formato, de modo que se pueda buscar con <code>grep</code> y ordenar con <code>sort</code>. Los scripts del capítulo escriben líneas como <code>2026-12-01 08:00:03 listo: ./reportes/reporte-2026-11.txt</code>: la fecha en formato <b>ISO</b> (<i>International Organization for Standardization</i>, la norma <code>AAAA-MM-DD HH:MM:SS</code>), el mensaje y nada más.</p><p>En Bash, <code>printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"</code> produce la línea, y <code>tee -a archivo</code> la escribe a la vez en pantalla y al final de un archivo (<code>-a</code> es <i>append</i>, añadir). En PowerShell, <code>Add-Content -LiteralPath $bitacora -Value $linea</code> agrega, y <code>Write-Information</code> la muestra. Vale la pena registrar lo que importa y no más: el inicio con sus parámetros, cada decisión relevante (qué se omitió y por qué), los errores con su mensaje, y el final con un resumen y la salida.</p><p>El otro rastro es el <b>código de salida</b>, que lee quien llamó al script. Los scripts del proyecto usan una convención pequeña: 0 todo bien, 1 error general, 2 uso incorrecto (el mes escrito de forma errónea, solo en Bash), 3 falta un archivo de entrada. En un script de Bash se lee con <code>$?</code>; en PowerShell, con <code>$LASTEXITCODE</code> tras llamar a un programa externo. Cuando el script corre programado (con cron o con el Programador de tareas), ese número es lo único que distingue un día bueno de uno malo. Dos detalles: un <code>catch</code> sin <code>exit 1</code> en PowerShell <b>devuelve 0</b>, por lo que el error se pierde; y la validación de parámetros de PowerShell cuando se invoca con <code>-File</code> sale con 1, no con 2.</p></div></section>
+<section><h2>Que corra solo: <code>cron</code>, <code>launchd</code> y el Programador de tareas</h2><div class="prose"><p>Cada sistema tiene su programador. Es la última pieza: cuando el script es confiable, se le pide al sistema que lo lance a una hora.</p><p><b><code>cron</code></b> (Linux y, aún, macOS) lee una tabla por usuario, la <b>crontab</b>, que se edita con <code>crontab -e</code> y se muestra con <code>crontab -l</code>. Cada línea tiene cinco campos de hora y luego el comando:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># minuto hora día-del-mes mes día-de-la-semana  comando</span>
+<span class="ln">0 8 1 * * cd /home/usuario/oficina &amp;&amp; ./reporte-del-mes.sh &gt;&gt; cron.log 2&gt;&amp;1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>0 8 1 * *</code> es «a las 08:00 del día 1 de cada mes». Un asterisco es «cualquiera»; <code>1,15</code> una lista; <code>1-5</code> un rango (lunes a viernes en el campo de la semana); <code>*/15</code> un paso (cada 15). El día de la semana va de 0 a 7, donde 0 y 7 son el domingo. Hay una <b>regla que sorprende</b>: si el día del mes <b>y</b> el día de la semana están ambos limitados, cron corre cuando coincide <b>cualquiera</b> de los dos, no los dos. <code>0 9 13 * 5</code> corre el 13 de cada mes <b>y</b> todos los viernes. Los atajos <code>@daily</code>, <code>@weekly</code> y <code>@monthly</code> (que equivale a <code>0 0 1 * *</code>) cubren los casos comunes. Los datos están en el manual de la sección 5 de <code>crontab</code> (<code>man 5 crontab</code>).</p></div><figure class="fig fig-esquema" id="14-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="Los cinco campos de una línea de cron, con el ejemplo 0 8 1 * *. De izquierda a derecha: minuto de 0 a 59, hora de 0 a 23, día del mes de 1 a 31, mes de 1 a 12 y día de la semana de 0 a 7, donde 0 y 7 son domingo. El asterisco significa cualquier valor; el ejemplo corre a las 08:00 el día 1 de cada mes. Debajo, las formas equivalentes: un archivo plist de launchd en macOS con StartCalendarInterval, y el Programador de tareas de Windows con schtasks. En los tres, el script debe trabajar en la carpeta oficina: cd en cron, WorkingDirectory en launchd y -Carpeta en schtasks. Cuando se limitan el día del mes y el día de la semana a la vez, cron corre si coincide cualquiera de los dos." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f145-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f145-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f145-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f145-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">cron: CINCO CAMPOS Y UN COMANDO</text>
+<rect x="20" y="50" width="150" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="95.0" y="76.0" class="t t-s t-mono" text-anchor="middle">0</text>
+<rect x="20" y="98" width="150" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="95.0" y="117.0" class="t t-s t-b" text-anchor="middle">minuto</text>
+<text x="95.0" y="133.0" class="t t-xs t-m" text-anchor="middle">0-59</text>
+<rect x="180" y="50" width="150" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="255.0" y="76.0" class="t t-s t-mono" text-anchor="middle">8</text>
+<rect x="180" y="98" width="150" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="255.0" y="117.0" class="t t-s t-b" text-anchor="middle">hora</text>
+<text x="255.0" y="133.0" class="t t-xs t-m" text-anchor="middle">0-23</text>
+<rect x="340" y="50" width="150" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="415.0" y="76.0" class="t t-s t-mono" text-anchor="middle">1</text>
+<rect x="340" y="98" width="150" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="415.0" y="117.0" class="t t-s t-b" text-anchor="middle">día del mes</text>
+<text x="415.0" y="133.0" class="t t-xs t-m" text-anchor="middle">1-31</text>
+<rect x="500" y="50" width="150" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="575.0" y="76.0" class="t t-s t-mono" text-anchor="middle">*</text>
+<rect x="500" y="98" width="150" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="575.0" y="117.0" class="t t-s t-b" text-anchor="middle">mes</text>
+<text x="575.0" y="133.0" class="t t-xs t-m" text-anchor="middle">1-12</text>
+<rect x="660" y="50" width="150" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="735.0" y="76.0" class="t t-s t-mono" text-anchor="middle">*</text>
+<rect x="660" y="98" width="150" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="735.0" y="117.0" class="t t-s t-b" text-anchor="middle">día de la semana</text>
+<text x="735.0" y="133.0" class="t t-xs t-m" text-anchor="middle">0-7 (0 y 7 = dom)</text>
+<rect x="820" y="50" width="60" height="94" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="850.0" y="101.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">comando</text>
+<text x="20" y="170" class="t t-s t-mono" text-anchor="start">0 8 1 * *  cd /home/usuario/oficina &amp;&amp; ./reporte-del-mes.sh &gt;&gt; cron.log 2&gt;&amp;1</text>
+<text x="20" y="187" class="t t-s t-m" text-anchor="start">«a las 08:00 del día 1 de cada mes». * = cualquier valor, */15 = cada 15, 1-5 = del 1 al 5, 1,15 = el 1 y el 15.</text>
+<rect x="20" y="220" width="270" height="160" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="155.0" y="264.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">cron (Linux y macOS)</text>
+<text x="155.0" y="280.0" class="t t-s t-mono" text-anchor="middle">crontab -e   edita las tuyas</text>
+<text x="155.0" y="296.0" class="t t-s t-mono" text-anchor="middle">crontab -l   las lista</text>
+<text x="155.0" y="312.0" class="t t-s" text-anchor="middle"></text>
+<text x="155.0" y="328.0" class="t t-s" text-anchor="middle">Entorno mínimo y otra carpeta:</text>
+<text x="155.0" y="344.0" class="t t-s" text-anchor="middle">cd a una ruta completa primero.</text>
+<rect x="315" y="220" width="270" height="160" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="450.0" y="264.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">launchd (macOS)</text>
+<text x="450.0" y="280.0" class="t t-s t-mono" text-anchor="middle">~/Library/LaunchAgents/</text>
+<text x="450.0" y="296.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  local.reporte-del-mes.plist</text>
+<text x="450.0" y="312.0" class="t t-s" text-anchor="middle">WorkingDirectory: …/oficina</text>
+<text x="450.0" y="328.0" class="t t-s" text-anchor="middle">StartCalendarInterval:</text>
+<text x="450.0" y="344.0" class="t t-s" text-anchor="middle">Day 1, Hour 8, Minute 0</text>
+<rect x="610" y="220" width="270" height="160" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="745.0" y="264.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Programador de tareas (Windows)</text>
+<text x="745.0" y="280.0" class="t t-s t-mono" text-anchor="middle">schtasks /Create /SC MONTHLY</text>
+<text x="745.0" y="296.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  /D 1 /ST 08:00</text>
+<text x="745.0" y="312.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  /TN ReporteDelMes</text>
+<text x="745.0" y="328.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  /TR "pwsh … -Carpeta …"</text>
+<text x="745.0" y="344.0" class="t t-xs t-m" text-anchor="middle">o la aplicación gráfica</text>
+<rect x="20" y="395" width="860" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1"/>
+<text x="450.0" y="416.0" class="t t-xs t-m" text-anchor="middle">Ojo: si el día del mes y el día de la semana están los dos limitados, cron corre cuando coincide cualquiera de los dos.</text>
+</svg></div><figcaption><b>Una expresión de <code>cron</code> y sus equivalentes.</b> Los cinco campos de <code>0 8 1 * *</code>, y debajo cómo se pide lo mismo en <code>launchd</code> (macOS, un archivo <code>plist</code>, de <i>property list</i>, «lista de propiedades», con <code>StartCalendarInterval</code>) y en el Programador de tareas de Windows (<code>schtasks /SC MONTHLY</code>).</figcaption></figure><div class="prose"><p>Dos advertencias de cron. La primera: el entorno es mínimo. Hay un <code>PATH</code> corto, ninguna de tus variables y, sobre todo, otra <b>carpeta de trabajo</b>: la personal, no <code>oficina/</code>. Los scripts del capítulo usan la carpeta actual si no se les da otra, y sin el <code>cd</code> buscarían <code>./ventas/ventas-2026-11.csv</code> en el lugar equivocado: saldrían con código 3 y no escribirían nada. Por eso el comando empieza con <code>cd</code> a una ruta <b>absoluta</b> y sigue con <code>&amp;&amp;</code>, de modo que, si el <code>cd</code> falla, el script ni se lanza (en el ejemplo, la copia programada vive dentro de <code>oficina/</code>). La salida se redirige a un archivo, como arriba (<code>&gt;&gt; cron.log 2&gt;&amp;1</code>, ya dentro de <code>oficina/</code>); si no, se envía por correo local, donde nadie la lee. La segunda: cron no sabe si tu máquina estaba apagada a las 08:00, y no recupera lo perdido. El editor del laboratorio muestra una expresión en un calendario.</p></div><div class="lab" id="14-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Editor de expresiones de <code>cron</code>: escribe los cinco campos y mira en un calendario cuándo correría</h3></div><p class="hint">Cambia los cinco campos o elige un ejemplo (<code>0 8 * * 1</code> es «todos los lunes a las 08:00»). El calendario marca los días que corre, y la lista, las próximas diez veces desde hoy. Prueba la trampa «el 13 o los viernes».</p><style>
+[id="14-lab-3"] .c14l3-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="14-lab-3"] .c14l3-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="14-lab-3"] .c14l3-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
+[id="14-lab-3"] .c14l3-campos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+[id="14-lab-3"] .c14l3-campos label{display:grid;gap:3px;font:600 .72rem var(--f-display);color:var(--muted);text-align:center;min-width:0}
+[id="14-lab-3"] .c14l3-campos input{width:100%;box-sizing:border-box;text-align:center;font:600 15px var(--f-mono);padding:7px 2px;border:1.5px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);min-width:0}
+[id="14-lab-3"] .c14l3-campos input.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="14-lab-3"] .c14l3-campos small{font:500 .66rem var(--f-display);color:var(--muted)}
+[id="14-lab-3"] .c14l3-fila{display:flex;gap:8px;align-items:center;background:#10141f;border-radius:8px;padding:6px 10px;margin-top:8px;overflow-x:auto}
+[id="14-lab-3"] .c14l3-fila code{color:#8aa4ff;font:13px var(--f-mono);white-space:nowrap}
+[id="14-lab-3"] .c14l3-fila span{color:#9ba6c3;font:12px var(--f-mono);white-space:nowrap}
+[id="14-lab-3"] .c14l3-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;font:12px var(--f-mono)}
+[id="14-lab-3"] .c14l3-cal b{font:700 .68rem var(--f-display);color:var(--muted);text-align:center;padding:2px 0}
+[id="14-lab-3"] .c14l3-cal div{aspect-ratio:1.25;border:1px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--paper);display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+[id="14-lab-3"] .c14l3-cal div.vac{border:0;background:none}
+[id="14-lab-3"] .c14l3-cal div.on{background:var(--good-soft);border-color:var(--good);color:var(--ink);font-weight:700}
+[id="14-lab-3"] .c14l3-cal div.hoy{box-shadow:inset 0 0 0 2px var(--accent)}
+[id="14-lab-3"] .c14l3-cal div i{font:600 .62rem var(--f-display);font-style:normal;color:var(--good);text-align:right}
+[id="14-lab-3"] .c14l3-nav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+[id="14-lab-3"] .c14l3-nav b{font:700 .9rem var(--f-display);flex:1;text-align:center;text-transform:capitalize}
+[id="14-lab-3"] .c14l3-lis{margin:0;padding:0;list-style:none;display:grid;gap:3px;font:12px var(--f-mono)}
+[id="14-lab-3"] .c14l3-lis li{padding:2px 8px;border-radius:5px;background:var(--paper)}
+[id="14-lab-3"] .c14l3-lis li:first-child{background:var(--accent-soft);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Un ejemplo para empezar
+    <select id="c14l3-ej"></select>
+  </label>
+</div>
+<div class="c14l3-caja"><span class="c14l3-rot">Los cinco campos de cron</span>
+  <div class="c14l3-campos" id="c14l3-campos">
+    <label>minuto<input id="c14l3-f0" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Minuto"><small>0-59</small></label>
+    <label>hora<input id="c14l3-f1" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Hora"><small>0-23</small></label>
+    <label>día del mes<input id="c14l3-f2" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Día del mes"><small>1-31</small></label>
+    <label>mes<input id="c14l3-f3" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Mes"><small>1-12</small></label>
+    <label>día de la semana<input id="c14l3-f4" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Día de la semana"><small>0-7 · 0 y 7 = dom</small></label>
+  </div>
+  <div class="c14l3-fila"><span>crontab -e:</span><code id="c14l3-linea"></code></div>
+</div>
+<div class="c14l3-pan">
+  <div class="c14l3-caja"><div class="c14l3-nav"><button type="button" id="c14l3-ant" aria-label="Mes anterior">‹</button><b id="c14l3-mes"></b><button type="button" id="c14l3-sig" aria-label="Mes siguiente">›</button></div><div class="c14l3-cal" id="c14l3-cal"></div></div>
+  <div class="c14l3-caja"><span class="c14l3-rot">Las próximas diez veces (desde hoy, martes 01-12-2026, 09:00)</span><ol class="c14l3-lis" id="c14l3-prox"></ol></div>
+</div>
+<div class="readout texto" id="c14l3-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Cron mira las líneas cada minuto. Acepta <code>*</code> (cualquiera), listas <code>1,15</code>, rangos <code>1-5</code>, pasos <code>*/15</code> y <code>8-18/2</code>, nombres de mes y de día (<code>jan</code>, <code>mon</code>) y los atajos <code>@daily</code>, <code>@weekly</code>, <code>@monthly</code>, <code>@hourly</code>, <code>@yearly</code> (en el campo del minuto). Prueba el ejemplo «el 13 o los viernes»: si el día del mes y el día de la semana están los dos limitados, cron corre cuando coincide cualquiera de los dos.</p></div><div class="prose"><p><b><code>launchd</code></b> es el programador de macOS (cron existe, pero Apple recomienda <code>launchd</code>). Los trabajos son archivos <code>.plist</code> en <code>~/Library/LaunchAgents</code>, con una clave <code>StartCalendarInterval</code> para la hora:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="ln">&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;</span>
+<span class="ln">&lt;plist version="1.0"&gt;</span>
+<span class="ln">&lt;dict&gt;</span>
+<span class="ln">    &lt;key&gt;Label&lt;/key&gt;</span>
+<span class="ln">    &lt;string&gt;local.reporte-del-mes&lt;/string&gt;</span>
+<span class="ln">    &lt;key&gt;ProgramArguments&lt;/key&gt;</span>
+<span class="ln">    &lt;array&gt;</span>
+<span class="ln">        &lt;string&gt;/Users/usuario/oficina/reporte-del-mes.sh&lt;/string&gt;</span>
+<span class="ln">    &lt;/array&gt;</span>
+<span class="ln">    &lt;key&gt;WorkingDirectory&lt;/key&gt;</span>
+<span class="ln">    &lt;string&gt;/Users/usuario/oficina&lt;/string&gt;</span>
+<span class="ln">    &lt;key&gt;StandardOutPath&lt;/key&gt;</span>
+<span class="ln">    &lt;string&gt;/Users/usuario/oficina/launchd.log&lt;/string&gt;</span>
+<span class="ln">    &lt;key&gt;StandardErrorPath&lt;/key&gt;</span>
+<span class="ln">    &lt;string&gt;/Users/usuario/oficina/launchd.log&lt;/string&gt;</span>
+<span class="ln">    &lt;key&gt;StartCalendarInterval&lt;/key&gt;</span>
+<span class="ln">    &lt;dict&gt;</span>
+<span class="ln">        &lt;key&gt;Day&lt;/key&gt;&lt;integer&gt;1&lt;/integer&gt;</span>
+<span class="ln">        &lt;key&gt;Hour&lt;/key&gt;&lt;integer&gt;8&lt;/integer&gt;</span>
+<span class="ln">        &lt;key&gt;Minute&lt;/key&gt;&lt;integer&gt;0&lt;/integer&gt;</span>
+<span class="ln">    &lt;/dict&gt;</span>
+<span class="ln">&lt;/dict&gt;</span>
+<span class="ln">&lt;/plist&gt;</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 24 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Sin <code>WorkingDirectory</code>, <code>launchd</code> lanza el trabajo desde la carpeta raíz (<code>/</code>) y el script no encontraría <code>ventas/</code>; <code>StandardOutPath</code> y <code>StandardErrorPath</code> guardan lo que el script imprime. Se carga con <code>launchctl</code> y, a diferencia de cron, si el Mac estaba dormido a la hora, <code>launchd</code> lanza el trabajo al despertar. En Linux, con <code>systemd</code> (el sistema que arranca y vigila los servicios, como viste en el capítulo de <a href="09-procesos-y-servicios.html">procesos y servicios</a>), la pieza equivalente es un <b>temporizador</b> (<i>timer</i>) con <code>OnCalendar=*-*-01 08:00:00</code>. El curso no carga estos archivos: se dejan como referencia a la documentación de Apple.</p><p>En Windows, el <b>Programador de tareas</b> (<i>Task Scheduler</i>) tiene su interfaz gráfica (<code>taskschd.msc</code>) y dos formas de línea de comandos. Con PowerShell: <code>New-ScheduledTaskAction</code>, <code>New-ScheduledTaskTrigger</code> (diario, semanal, una vez) y <code>Register-ScheduledTask</code>; pero el disparador <b>mensual</b> no existe como parámetro, y para «el día 1 de cada mes» se usa la herramienta clásica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">schtasks /Create /TN "ReporteDelMes" /SC MONTHLY /D 1 /ST 08:00 /TR "pwsh -NoProfile -File C:\Users\usuario\oficina\reporte-del-mes.ps1 -Carpeta C:\Users\usuario\oficina"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Con <code>/SC MONTHLY /D 1 /ST 08:00</code> se pide el día 1 a las 08:00. Aquí también la carpeta de trabajo no es <code>oficina\</code>, y por eso el comando le pasa <code>-Carpeta</code> con la ruta completa. El Programador de tareas no guarda lo que el script imprime: el rastro es la bitácora <code>reportes\reporte-del-mes.log</code> y el código de salida, que la aplicación gráfica muestra como «resultado de la última ejecución». <code>schtasks /Query</code> lista tareas y <code>schtasks /Delete /TN "ReporteDelMes"</code> la quita. En esta práctica no se crea nada: solo se mira lo que ya hay.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira las tareas programadas que ya corren en tu equipo, sin cambiar nada</h3></div><p>Solo se leen: no se crea, edita ni borra ninguna tarea. Es normal ver pocas o ninguna cosa en <code>crontab</code>: el mensaje «no crontab for …» es una respuesta válida.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-ScheduledTask | Where-Object State -eq Ready | Select-Object -First 10 TaskName</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>crontab -l</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>launchctl list | head -n 10</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>crontab -l</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>systemctl list-timers --no-pager | head -n 10</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> cuántas tareas hay ya funcionando sin que nadie las lance: actualizaciones de programas, copias, limpiezas, comprobaciones de licencias. En una máquina de escritorio de Windows suele haber decenas. Cada una es un script o un programa con una hora, un lugar donde escribe y un código de salida; ahora sabes lo que tendría que cumplir para fiarse de él.</p></div></section>
+<section><h2>Proyecto final: el reporte del mes en PowerShell y en Bash</h2><div class="prose"><p>El proyecto junta todo: un script que lee las ventas de un mes y el registro del servidor web y escribe un resumen. Se hace <b>dos veces</b>, en PowerShell y en Bash, y los dos deben producir <b>exactamente el mismo archivo, byte por byte</b>. Es una buena prueba de que se entendió lo que cada lenguaje hace por su cuenta: la configuración regional de los números, el orden de ordenar, la codificación y los finales de línea.</p></div><figure class="fig fig-flujo" id="14-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:760px" role="img" aria-label="El proyecto final: el reporte del mes. Dos entradas, el archivo ventas/ventas-2026-11.csv y el registro servidor.log, entran a un script, que existe en dos versiones, reporte-del-mes.ps1 para PowerShell y reporte-del-mes.sh para Bash. Cada versión suma las ventas por vendedor, cuenta las peticiones y los errores 404 y 500 y ordena las páginas más pedidas. Escriben el mismo archivo reportes/reporte-2026-11.txt, byte por byte, y un registro con fecha, reportes/reporte-del-mes.log. El código de salida es 0 si todo salió bien, 3 si falta un archivo de entrada y 1 en los demás errores; el script de Bash usa 2 para un mes mal escrito, y el de PowerShell sale con 1." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f146-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f146-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f146-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f146-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">PROYECTO FINAL: DOS ENTRADAS, DOS SCRIPTS, UN MISMO REPORTE</text>
+<rect x="20" y="50" width="230" height="70" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="135.0" y="73.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">ventas/ventas-2026-11.csv</text>
+<text x="135.0" y="89.0" class="t t-s" text-anchor="middle">fecha,vendedor,monto,cliente,…</text>
+<text x="135.0" y="105.0" class="t t-xs t-m" text-anchor="middle">60 filas</text>
+<rect x="20" y="150" width="230" height="70" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="135.0" y="173.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">servidor.log</text>
+<text x="135.0" y="189.0" class="t t-s" text-anchor="middle">198.51.100.35 - - [30/Nov/2026…</text>
+<text x="135.0" y="205.0" class="t t-xs t-m" text-anchor="middle">1.200 peticiones</text>
+<rect x="300" y="40" width="300" height="100" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="450.0" y="70.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Bash: reporte-del-mes.sh</text>
+<text x="450.0" y="86.0" class="t t-s t-mono" text-anchor="middle">awk -F, | sort | printf</text>
+<text x="450.0" y="102.0" class="t t-s t-mono" text-anchor="middle">cut | sort | uniq -c</text>
+<text x="450.0" y="118.0" class="t t-xs t-m" text-anchor="middle">LC_ALL=C, set -euo pipefail</text>
+<rect x="300" y="160" width="300" height="100" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="450.0" y="190.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">PowerShell: reporte-del-mes.ps1</text>
+<text x="450.0" y="206.0" class="t t-s t-mono" text-anchor="middle">Import-Csv | Group-Object</text>
+<text x="450.0" y="222.0" class="t t-s t-mono" text-anchor="middle">[decimal] · [cultureinfo]::Invariant</text>
+<text x="450.0" y="238.0" class="t t-xs t-m" text-anchor="middle">Set-StrictMode, try/catch</text>
+<line x1="252" y1="85" x2="275" y2="85" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="252" y1="185" x2="275" y2="185" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="275" y1="85" x2="275" y2="210" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="275" y1="90" x2="298" y2="90" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f146-g)"/>
+<line x1="275" y1="210" x2="298" y2="210" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f146-a)"/>
+<rect x="650" y="50" width="230" height="120" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="765.0" y="82.0" class="t t-s t-b" text-anchor="middle">reportes/reporte-2026-11.txt</text>
+<text x="765.0" y="98.0" class="t t-s" text-anchor="middle"></text>
+<text x="765.0" y="114.0" class="t t-s" text-anchor="middle">Ventas: 60, total 12212.30 USD</text>
+<text x="765.0" y="130.0" class="t t-s" text-anchor="middle" style="white-space:pre">    4133.20  Ximena Prado</text>
+<text x="765.0" y="146.0" class="t t-s" text-anchor="middle" style="white-space:pre">  172 /producto/SKU-00088</text>
+<line x1="602" y1="95" x2="648" y2="100" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f146-g)"/>
+<line x1="602" y1="215" x2="648" y2="140" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f146-a)"/>
+<rect x="650" y="190" width="230" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="765.0" y="213.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--muted)">reportes/reporte-del-mes.log</text>
+<text x="765.0" y="229.0" class="t t-s" text-anchor="middle">2026-12-01 08:00:01 listo: …</text>
+<text x="765.0" y="245.0" class="t t-xs t-m" text-anchor="middle">lo escribe cada corrida</text>
+<rect x="20" y="290" width="860" height="140" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="324.0" class="t t-s t-b" text-anchor="middle">Lo que los dos tienen que hacer igual, para que el archivo salga byte por byte igual</text>
+<text x="450.0" y="340.0" class="t t-s" text-anchor="middle"></text>
+<text x="450.0" y="356.0" class="t t-s" text-anchor="middle">Punto decimal siempre (12212.30, no 12212,30)  ·  UTF-8 sin BOM  ·  saltos de línea \n también en Windows</text>
+<text x="450.0" y="372.0" class="t t-s" text-anchor="middle">Vendedores de mayor a menor monto  ·  las 5 páginas más pedidas  ·  una línea final con salto de línea</text>
+<text x="450.0" y="388.0" class="t t-s" text-anchor="middle">Códigos de salida: 0 bien · 1 error · 2 mes mal escrito (Bash; PowerShell lo valida y sale con 1) · 3 falta una entrada</text>
+<text x="450.0" y="404.0" class="t t-xs t-m" text-anchor="middle">Se escribe en un archivo temporal y se mueve al final: si algo falla, no queda un reporte a medias.</text>
+</svg></div><figcaption><b>El proyecto final.</b> Dos entradas (<code>ventas/ventas-AAAA-MM.csv</code> y <code>servidor.log</code>), un script en cada lenguaje con las mismas defensas, un archivo temporal que se mueve a su sitio al final, y el mismo <code>reportes/reporte-AAAA-MM.txt</code> como resultado, más un registro con fecha.</figcaption></figure><div class="prose"><p>El resultado para <code>2026-11</code> con los archivos de <code>oficina/</code> es este:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Reporte de ventas de noviembre de 2026</span>
+<span class="ln">Equipo de ventas a empresas, Tienda Ejemplo</span>
+<span class="ln">Ventas: 60, total 12212.30 USD</span>
+<span class="ln">Por vendedor:</span>
+<span class="ln">    4133.20  Ximena Prado</span>
+<span class="ln">    3587.20  Gabriela Núñez</span>
+<span class="ln">    2319.40  Mateo Ortega</span>
+<span class="ln">    2172.50  Camilo Leiva</span>
+<span class="ln">Web del 30-11-2026: 1200 peticiones, 54 con error 404, 10 con error 500</span>
+<span class="ln">Páginas más pedidas:</span>
+<span class="ln">  172 /producto/SKU-00088</span>
+<span class="ln">  127 /producto/SKU-00017</span>
+<span class="ln">  111 /static/app.css</span>
+<span class="ln">  107 /</span>
+<span class="ln">   91 /static/app.js</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esta es la versión de Bash (<code>reporte-del-mes.sh</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">#!/usr/bin/env bash</span>
+<span class="ln"># reporte-del-mes.sh: resume las ventas de un mes y la actividad del servidor web.</span>
+<span class="ln"># Uso: ./reporte-del-mes.sh [AAAA-MM] [carpeta]</span>
+<span class="ln">#   AAAA-MM  el mes; si falta, el mes anterior al de hoy</span>
+<span class="ln">#   carpeta  la carpeta oficina; si falta, la actual</span>
+<span class="ln"># Lee ventas/ventas-AAAA-MM.csv y servidor.log, y escribe reportes/reporte-AAAA-MM.txt.</span>
+<span class="ln"># Códigos de salida: 0 todo bien, 1 error, 2 uso incorrecto, 3 falta un archivo de entrada.</span>
+<span class="ln">set -euo pipefail</span>
+<span class="ln">export LC_ALL=C          # punto decimal y orden de bytes iguales en cualquier equipo</span>
+<span class="ln"></span>
+<span class="ln">meses=(enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre)</span>
+<span class="ln"></span>
+<span class="ln">if [ $# -ge 1 ]; then</span>
+<span class="ln">    mes_pedido="$1"</span>
+<span class="ln">else</span>
+<span class="ln">    anio=$(date +%Y)</span>
+<span class="ln">    numero=$((10#$(date +%m) - 1))</span>
+<span class="ln">    if [ "$numero" -eq 0 ]; then numero=12; anio=$((anio - 1)); fi</span>
+<span class="ln">    mes_pedido=$(printf '%04d-%02d' "$anio" "$numero")</span>
+<span class="ln">fi</span>
+<span class="ln">carpeta="${2:-.}"</span>
+<span class="ln"></span>
+<span class="ln">if [[ ! "$mes_pedido" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]]; then</span>
+<span class="ln">    echo "Uso: $0 [AAAA-MM] [carpeta]" &gt;&amp;2</span>
+<span class="ln">    exit 2</span>
+<span class="ln">fi</span>
+<span class="ln">anio="${mes_pedido%-*}"</span>
+<span class="ln">numero=$((10#${mes_pedido#*-}))</span>
+<span class="ln">nombre_mes="${meses[numero - 1]}"</span>
+<span class="ln"></span>
+<span class="ln">csv="$carpeta/ventas/ventas-$mes_pedido.csv"</span>
+<span class="ln">registro="$carpeta/servidor.log"</span>
+<span class="ln">salida="$carpeta/reportes/reporte-$mes_pedido.txt"</span>
+<span class="ln">bitacora="$carpeta/reportes/reporte-del-mes.log"</span>
+<span class="ln"></span>
+<span class="ln"># La bitácora solo se escribe si reportes/ ya existe: se crea después de validar las entradas.</span>
+<span class="ln">registrar() {</span>
+<span class="ln">    local linea</span>
+<span class="ln">    linea="$(date '+%Y-%m-%d %H:%M:%S') $*"</span>
+<span class="ln">    echo "$linea" &gt;&amp;2</span>
+<span class="ln">    if [ -d "$carpeta/reportes" ]; then echo "$linea" &gt;&gt; "$bitacora"; fi</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">for entrada in "$csv" "$registro"; do</span>
+<span class="ln">    if [ ! -f "$entrada" ]; then</span>
+<span class="ln">        registrar "ERROR: falta $entrada"</span>
+<span class="ln">        exit 3</span>
+<span class="ln">    fi</span>
+<span class="ln">done</span>
+<span class="ln"></span>
+<span class="ln">mkdir -p "$carpeta/reportes"</span>
+<span class="ln">temporal=$(mktemp "$carpeta/reportes/.reporte.XXXXXX")</span>
+<span class="ln">trap 'rm -f "$temporal"' EXIT</span>
+<span class="ln"></span>
+<span class="ln">registrar "inicio: reporte de $mes_pedido"</span>
+<span class="ln"></span>
+<span class="ln"># Ventas: filas, total y suma por vendedor (la columna 3 es el monto, la 2 el vendedor).</span>
+<span class="ln">resumen=$(awk -F, 'NR &gt; 1 { sub(/\r$/, ""); filas++; total += $3; suma[$2] += $3 }</span>
+<span class="ln">    END { printf "%d %.2f\n", filas, total</span>
+<span class="ln">          for (v in suma) printf "%.2f\t%s\n", suma[v], v }' "$csv")</span>
+<span class="ln">read -r filas total &lt;&lt;&lt; "$(head -n 1 &lt;&lt;&lt; "$resumen")"</span>
+<span class="ln"></span>
+<span class="ln"># Fecha y conteos del registro web (formato combinado: campo 4 fecha, campo 9 código).</span>
+<span class="ln">fecha=$(awk 'NR == 1 {</span>
+<span class="ln">    split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", m, " ")</span>
+<span class="ln">    for (i = 1; i &lt;= 12; i++) num[m[i]] = i</span>
+<span class="ln">    split($4, p, /[\[\/:]/)</span>
+<span class="ln">    printf "%02d-%02d-%s", p[2], num[p[3]], p[4]; exit }' "$registro")</span>
+<span class="ln">read -r peticiones e404 e500 &lt;&lt;&lt; "$(awk '{ n++ } $9 == 404 { a++ } $9 == 500 { b++ }</span>
+<span class="ln">    END { printf "%d %d %d", n, a, b }' "$registro")"</span>
+<span class="ln"></span>
+<span class="ln">{</span>
+<span class="ln">    echo "Reporte de ventas de $nombre_mes de $anio"</span>
+<span class="ln">    echo "Equipo de ventas a empresas, Tienda Ejemplo"</span>
+<span class="ln">    echo "Ventas: $filas, total $total USD"</span>
+<span class="ln">    echo "Por vendedor:"</span>
+<span class="ln">    tail -n +2 &lt;&lt;&lt; "$resumen" | sort -t $'\t' -k1,1nr | while IFS=$'\t' read -r monto vendedor; do</span>
+<span class="ln">        printf '  %9.2f  %s\n' "$monto" "$vendedor"</span>
+<span class="ln">    done</span>
+<span class="ln">    echo "Web del $fecha: $peticiones peticiones, $e404 con error 404, $e500 con error 500"</span>
+<span class="ln">    echo "Páginas más pedidas:"</span>
+<span class="ln">    cut -d' ' -f7 "$registro" | sort | uniq -c | sort -k1,1nr -k2 | awk 'NR &lt;= 5' | while read -r cuantas ruta; do</span>
+<span class="ln">        printf '%5d %s\n' "$cuantas" "$ruta"</span>
+<span class="ln">    done</span>
+<span class="ln">} &gt; "$temporal"</span>
+<span class="ln"></span>
+<span class="ln">chmod 644 "$temporal"</span>
+<span class="ln">mv "$temporal" "$salida"</span>
+<span class="ln">registrar "listo: $salida"</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 89 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Varias decisiones están ahí por una razón concreta. <code>LC_ALL=C</code> fija el punto decimal y el orden por bytes, para que dos equipos con idioma distinto produzcan lo mismo. <code>10#</code> fuerza base 10 (sin él, <code>08</code> se tomaría por un octal inválido). El resultado se escribe en un archivo temporal (<code>mktemp</code>) y solo se <b>mueve</b> a su sitio al final: quien lee el reporte nunca ve uno a medias. <code>chmod 644</code> es porque <code>mktemp</code> crea el archivo con permisos <code>600</code>. Y <code>printf '%9.2f'</code> rellena por <b>bytes</b> y no por caracteres: «Gabriela Núñez» tiene 14 caracteres y 16 bytes en UTF-8, de modo que si el relleno fuera después del nombre, quedaría desalineado. Aquí el relleno va antes del número, así que no hace falta.</p><p>Y esta es la versión de PowerShell (<code>reporte-del-mes.ps1</code>):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;#</span>
+<span class="ln">.SYNOPSIS</span>
+<span class="ln">Resume las ventas de un mes y la actividad del servidor web.</span>
+<span class="ln"></span>
+<span class="ln">.DESCRIPTION</span>
+<span class="ln">Lee ventas/ventas-AAAA-MM.csv y servidor.log de la carpeta oficina y escribe</span>
+<span class="ln">reportes/reporte-AAAA-MM.txt. Códigos de salida: 0 todo bien, 1 error (un mes mal</span>
+<span class="ln">escrito también sale con 1), 3 falta un archivo de entrada. Requiere PowerShell 7.</span>
+<span class="ln"></span>
+<span class="ln">.PARAMETER Mes</span>
+<span class="ln">El mes, como AAAA-MM. Si falta, el mes anterior al de hoy.</span>
+<span class="ln"></span>
+<span class="ln">.PARAMETER Carpeta</span>
+<span class="ln">La carpeta oficina. Si falta, la actual.</span>
+<span class="ln">#&gt;</span>
+<span class="ln">#Requires -Version 7</span>
+<span class="ln">[CmdletBinding()]</span>
+<span class="ln">param(</span>
+<span class="ln">    [ValidatePattern('^\d{4}-(0[1-9]|1[0-2])$')]</span>
+<span class="ln">    [string]$Mes = (Get-Date).AddMonths(-1).ToString('yyyy-MM', [cultureinfo]::InvariantCulture),</span>
+<span class="ln"></span>
+<span class="ln">    [string]$Carpeta = (Get-Location).Path</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">Set-StrictMode -Version Latest</span>
+<span class="ln">$ErrorActionPreference = 'Stop'</span>
+<span class="ln">$inv = [cultureinfo]::InvariantCulture</span>
+<span class="ln"></span>
+<span class="ln">$meses = 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',</span>
+<span class="ln">         'septiembre', 'octubre', 'noviembre', 'diciembre'</span>
+<span class="ln">$anio, $numero = $Mes -split '-'</span>
+<span class="ln">$nombreMes = $meses[[int]$numero - 1]</span>
+<span class="ln"></span>
+<span class="ln">$csv = Join-Path $Carpeta "ventas/ventas-$Mes.csv"</span>
+<span class="ln">$registro = Join-Path $Carpeta 'servidor.log'</span>
+<span class="ln">$reportes = Join-Path $Carpeta 'reportes'</span>
+<span class="ln">$salida = Join-Path $reportes "reporte-$Mes.txt"</span>
+<span class="ln">$bitacora = Join-Path $reportes 'reporte-del-mes.log'</span>
+<span class="ln"></span>
+<span class="ln"># La bitácora solo se escribe si reportes/ ya existe: se crea después de validar las entradas.</span>
+<span class="ln">function Registrar([string]$Mensaje) {</span>
+<span class="ln">    $linea = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Mensaje</span>
+<span class="ln">    if (Test-Path -LiteralPath $reportes -PathType Container) {</span>
+<span class="ln">        Add-Content -LiteralPath $bitacora -Value $linea</span>
+<span class="ln">    }</span>
+<span class="ln">    Write-Information $linea -InformationAction Continue</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">foreach ($entrada in $csv, $registro) {</span>
+<span class="ln">    if (-not (Test-Path -LiteralPath $entrada -PathType Leaf)) {</span>
+<span class="ln">        Registrar "ERROR: falta $entrada"</span>
+<span class="ln">        exit 3</span>
+<span class="ln">    }</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">New-Item -ItemType Directory -Path $reportes -Force | Out-Null</span>
+<span class="ln">$temporal = Join-Path $reportes ".reporte.$([guid]::NewGuid().ToString('N'))"</span>
+<span class="ln">try {</span>
+<span class="ln">    Registrar "inicio: reporte de $Mes"</span>
+<span class="ln"></span>
+<span class="ln">    # Ventas: filas, total y suma por vendedor.</span>
+<span class="ln">    $ventas = Import-Csv -LiteralPath $csv -Encoding utf8 | ForEach-Object {</span>
+<span class="ln">        [pscustomobject]@{ Vendedor = $_.vendedor; Monto = [decimal]::Parse($_.monto, $inv) }</span>
+<span class="ln">    }</span>
+<span class="ln">    $total = ($ventas | Measure-Object -Property Monto -Sum).Sum</span>
+<span class="ln">    $porVendedor = $ventas | Group-Object Vendedor | ForEach-Object {</span>
+<span class="ln">        [pscustomobject]@{</span>
+<span class="ln">            Vendedor = $_.Name</span>
+<span class="ln">            Total    = ($_.Group | Measure-Object -Property Monto -Sum).Sum</span>
+<span class="ln">        }</span>
+<span class="ln">    } | Sort-Object Total -Descending</span>
+<span class="ln"></span>
+<span class="ln">    # Registro web: campo 4 la fecha, campo 7 la ruta, campo 9 el código.</span>
+<span class="ln">    $lineas = [IO.File]::ReadAllLines($registro)</span>
+<span class="ln">    $campos = $lineas[0] -split ' '</span>
+<span class="ln">    $dia, $mesLog, $anioLog = ($campos[3].TrimStart('[') -split ':')[0] -split '/'</span>
+<span class="ln">    $numMes = [array]::IndexOf(('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'), $mesLog) + 1</span>
+<span class="ln">    $fecha = '{0}-{1:00}-{2}' -f $dia, $numMes, $anioLog</span>
+<span class="ln">    $e404 = 0</span>
+<span class="ln">    $e500 = 0</span>
+<span class="ln">    $rutas = foreach ($linea in $lineas) {</span>
+<span class="ln">        $c = $linea -split ' '</span>
+<span class="ln">        if ($c[8] -eq '404') { $e404++ }</span>
+<span class="ln">        if ($c[8] -eq '500') { $e500++ }</span>
+<span class="ln">        $c[6]</span>
+<span class="ln">    }</span>
+<span class="ln">    $masPedidas = $rutas | Group-Object | Sort-Object @{ Expression = 'Count'; Descending = $true }, Name |</span>
+<span class="ln">        Select-Object -First 5</span>
+<span class="ln"></span>
+<span class="ln">    $texto = [System.Collections.Generic.List[string]]::new()</span>
+<span class="ln">    $texto.Add("Reporte de ventas de $nombreMes de $anio")</span>
+<span class="ln">    $texto.Add('Equipo de ventas a empresas, Tienda Ejemplo')</span>
+<span class="ln">    $texto.Add("Ventas: $($ventas.Count), total $($total.ToString('F2', $inv)) USD")</span>
+<span class="ln">    $texto.Add('Por vendedor:')</span>
+<span class="ln">    foreach ($v in $porVendedor) {</span>
+<span class="ln">        $texto.Add(('  {0,9}  {1}' -f $v.Total.ToString('F2', $inv), $v.Vendedor))</span>
+<span class="ln">    }</span>
+<span class="ln">    $texto.Add("Web del ${fecha}: $($lineas.Count) peticiones, $e404 con error 404, $e500 con error 500")</span>
+<span class="ln">    $texto.Add('Páginas más pedidas:')</span>
+<span class="ln">    foreach ($p in $masPedidas) {</span>
+<span class="ln">        $texto.Add(('{0,5} {1}' -f $p.Count, $p.Name))</span>
+<span class="ln">    }</span>
+<span class="ln"></span>
+<span class="ln">    # UTF-8 sin BOM y saltos de línea LF, también en Windows.</span>
+<span class="ln">    Set-Content -LiteralPath $temporal -Value (($texto -join "`n") + "`n") -Encoding utf8NoBOM -NoNewline</span>
+<span class="ln">    Move-Item -LiteralPath $temporal -Destination $salida -Force</span>
+<span class="ln">    Registrar "listo: $salida"</span>
+<span class="ln">}</span>
+<span class="ln">catch {</span>
+<span class="ln">    Registrar "ERROR: $($_.Exception.Message)"</span>
+<span class="ln">    exit 1</span>
+<span class="ln">}</span>
+<span class="ln">finally {</span>
+<span class="ln">    if (Test-Path -LiteralPath $temporal) { Remove-Item -LiteralPath $temporal }</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 115 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Tres cosas del lado de PowerShell son las que de otro modo harían diferir los dos archivos. Los números pasan por la <b>cultura invariante</b> (<i>invariant culture</i>, una configuración regional neutra que siempre usa el punto decimal), con <code>[cultureinfo]::InvariantCulture</code>, para que <code>12212.30</code> no salga como <code>12212,30</code> en un equipo con configuración regional en español. El archivo se escribe con <code>-Encoding utf8NoBOM</code> y <code>-NoNewline</code>, con saltos de línea <code>LF</code> explícitos: en Windows PowerShell 5.1 el valor por omisión sería <b>ANSI</b> (la codificación antigua de Windows, de un byte por carácter, que no guarda bien todas las tildes) y <code>Set-Content</code> terminaría cada línea con <b>CRLF</b> (<i>carriage return</i> y <i>line feed</i>, el fin de línea de Windows; <code>LF</code> es el de macOS y Linux). Y los empates en «páginas más pedidas» (dos rutas con la misma cantidad) no ocurren con estos datos: las cinco primeras cuentas son distintas. Si ocurrieran, los dos scripts podrían desempatar distinto: <code>Group-Object</code> no distingue mayúsculas (<code>-CaseSensitive</code> lo corrige) y <code>Sort-Object</code> ordena según la cultura, mientras que <code>sort</code> con <code>LC_ALL=C</code> ordena por bytes; para garantizarlo en el caso general habría que comparar con <code>[string]::CompareOrdinal</code>. Por eso el script exige PowerShell 7 con <code>#Requires -Version 7</code>.</p><p>Se invocan sobre una copia de <code>oficina/</code> (con los <b>CSV</b>, <i>valores separados por comas</i>, ya en <code>ventas/</code>) así: <code>pwsh -NoProfile -File reporte-del-mes.ps1 -Mes 2026-11 -Carpeta ./oficina</code> y <code>bash reporte-del-mes.sh 2026-11 oficina</code>. Ambos terminan con código 0 y escriben un archivo idéntico, byte por byte, al bloque de arriba; la práctica siguiente lo comprueba. Si no das el mes, usan el mes anterior al de hoy, que es lo que quieres cuando los lanza un programador el día 1. Los dos crean <code>reportes/</code> solo después de comprobar que existen sus entradas: si falta una, salen con código 3 y no dejan carpetas vacías.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Corre el reporte del mes sobre <code>oficina/</code>, compáralo con el resultado esperado y córrelo otra vez</h3></div><p>Guarda el script de tu sistema junto a la carpeta <code>oficina/</code> (<code>reporte-del-mes.ps1</code> en Windows, <code>reporte-del-mes.sh</code> en macOS y Linux) y guarda el bloque «El resultado para 2026-11» como <code>esperado.txt</code>. Necesitas los CSV en <code>ventas/</code>, como los dejó el capítulo 3; si ordenaste <code>oficina/</code> en el capítulo 12 o 13, ya están ahí. El script solo escribe dentro de <code>oficina/reportes/</code>, y puedes borrar esa carpeta cuando termines.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>pwsh -NoProfile -File .\reporte-del-mes.ps1 -Mes 2026-11 -Carpeta .\oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>((Get-Content esperado.txt -Encoding utf8) -join "`n") -ceq ((Get-Content oficina\reportes\reporte-2026-11.txt -Encoding utf8) -join "`n")</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -File .\reporte-del-mes.ps1 -Mes 2026-11 -Carpeta .\oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -File .\reporte-del-mes.ps1 -Mes 2026-12 -Carpeta .\oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$LASTEXITCODE</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content oficina\reportes\reporte-del-mes.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem oficina\reportes -Force -Name</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>chmod +x reporte-del-mes.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./reporte-del-mes.sh 2026-11 oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>diff esperado.txt oficina/reportes/reporte-2026-11.txt &amp;&amp; echo "igual"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./reporte-del-mes.sh 2026-11 oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>./reporte-del-mes.sh 2026-12 oficina; echo "código: $?"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cat oficina/reportes/reporte-del-mes.log</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -a oficina/reportes</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre el reporte de noviembre y compáralo con <code>esperado.txt</code>. En Windows la comparación imprime <code>True</code>; en macOS y Linux, <code>diff</code> no imprime nada y aparece «igual».</span></li><li><span>Corre el mismo reporte otra vez.</span></li><li><span>Pide un mes que no tiene archivo (<code>2026-12</code>) y mira el código de salida.</span></li><li><span>Lee la bitácora y la lista de <code>reportes/</code>.</span></li></ol><p><b>Qué observar:</b> el archivo coincide con el esperado, línea por línea y tilde por tilde («Gabriela Núñez»). La segunda corrida deja el mismo reporte (el script lo reescribe con el mismo contenido) y suma dos líneas a la bitácora. El mes sin datos termina con código 3, escribe <code>ERROR: falta …/ventas-2026-12.csv</code> (en pantalla y en la bitácora) y no toca el reporte que ya estaba. En <code>reportes/</code> solo hay el reporte y la bitácora: el archivo temporal se borra siempre.</p></div><div class="ml"><b>En la práctica</b><p>El reporte del mes, tal como está aquí, es la forma que toman muchos trabajos reales de un operador: un script pequeño que lee lo que el sistema ya genera (un export de ventas, un registro de servidor), calcula lo que alguien necesita y lo deja en un archivo a una hora fija. Lo que lo distingue de un script improvisado es lo que ya se vio: entradas comprobadas, un resultado que nunca queda a medias, un registro con fecha, un código de salida y pruebas. Cuando falla un día 1 a las 08:00, alguien lo sabe a las 08:01.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Un script es confiable cuando falla en voz alta, se puede correr dos veces y deja registro de lo que hizo. Para fallar en voz alta, <code>set -euo pipefail</code>, <code>trap</code> y <code>Set-StrictMode</code>; antes de correrlo, ShellCheck y PSScriptAnalyzer lo leen; con bats y Pester se comprueba que hace lo que dice; la idempotencia lo hace seguro de relanzar; las líneas con fecha y los códigos de salida dejan rastro; y <code>cron</code>, <code>launchd</code> o el Programador de tareas lo lanzan sin ti. Con esto terminas el curso: ya sabes mover, buscar, filtrar, automatizar y programar desde la terminal, y puedes seguir con <a href="https://aaramirez.github.io/fundamentos-programacion/" target="_blank" rel="noopener">Fundamentos de programación</a> para los lenguajes en los que escribirás los programas más grandes, o con <a href="https://aaramirez.github.io/devops/" target="_blank" rel="noopener">DevOps</a> para llevar estos scripts a pipelines de despliegue.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué hacen <code>-e</code>, <code>-u</code> y <code>-o pipefail</code> de <code>set -euo pipefail</code>?</summary><p><code>-e</code> termina el script al fallar un comando; <code>-u</code> trata una variable inexistente como un error; <code>pipefail</code> hace que una tubería falle si falla cualquiera de sus comandos, no solo el último.</p></details><details><summary>¿Por qué <code>((x++))</code> puede terminar un script con <code>set -e</code> cuando <code>x</code> vale 0?</summary><p>Porque la expresión devuelve el valor anterior, 0, y para el shell un resultado de 0 en <code>(( ))</code> es «falso», o sea código de salida 1.</p></details><details><summary>¿Qué diferencia hay entre un analizador como ShellCheck y una prueba de bats?</summary><p>El analizador lee el script sin ejecutarlo y avisa de patrones peligrosos; la prueba lo ejecuta en una situación conocida y comprueba el resultado. Atrapan errores distintos.</p></details><details><summary>¿Por qué <code>mkdir -p ventas</code> es idempotente y <code>mkdir ventas</code> no?</summary><p>Porque <code>-p</code> no falla si la carpeta ya existe: correrlo dos veces deja el mismo estado. Sin <code>-p</code>, la segunda vez da error.</p></details><details><summary>En cron, ¿cuándo corre <code>0 9 13 * 5</code>?</summary><p>A las 09:00 del día 13 de cada mes <b>y</b> a las 09:00 de todos los viernes: cuando el día del mes y el de la semana están los dos limitados, basta con que coincida uno.</p></details><details><summary>¿Por qué la línea de cron del reporte empieza con <code>cd /home/usuario/oficina &amp;&amp;</code>?</summary><p>Porque cron arranca en la carpeta personal, no en <code>oficina/</code>, y los scripts usan la carpeta actual por omisión: sin el <code>cd</code> buscarían <code>./ventas/…</code> en el lugar equivocado y saldrían con código 3. El <code>&amp;&amp;</code> evita lanzar el script si el <code>cd</code> falla.</p></details><details><summary>¿Por qué los dos scripts del reporte escriben primero a un archivo temporal y luego lo mueven?</summary><p>Para que quien lea <code>reporte-AAAA-MM.txt</code> nunca vea un archivo a medias: si el script falla, el temporal se borra y el reporte anterior queda intacto.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un <i>lock file</i> y cómo evita que dos copias del mismo script corran a la vez?<small>Pista: busca «bash flock script single instance».</small></li><li>¿Qué hace <code>set -x</code> y cómo ayuda a depurar un script de Bash?<small>Pista: busca «bash set -x debug».</small></li><li>¿Qué es <code>Set-PSDebug -Trace 1</code> y qué se puede depurar paso a paso en Visual Studio Code?<small>Pista: busca «PowerShell debugging VS Code breakpoints».</small></li><li>¿Qué diferencia hay entre un <i>timer</i> de <code>systemd</code> y una línea de <code>cron</code>?<small>Pista: busca «systemd timer vs cron».</small></li><li>¿Qué es la integración continua y cómo corre ShellCheck y Pester en cada cambio de un repositorio?<small>Pista: busca «GitHub Actions shellcheck Pester».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.shellcheck.net/wiki/SC2086" target="_blank" rel="noopener">ShellCheck, la wiki <small>una página por cada aviso, con el error y su arreglo, en inglés</small></a><a class="vid" href="https://bats-core.readthedocs.io/en/stable/" target="_blank" rel="noopener">bats-core, documentación <small>cómo se escriben y corren las pruebas de Bash, en inglés</small></a><a class="vid" href="https://pester.dev/docs/quick-start" target="_blank" rel="noopener">Pester, inicio rápido <small>pruebas en PowerShell, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/overview" target="_blank" rel="noopener">PSScriptAnalyzer <small>reglas y uso, en inglés</small></a><a class="vid" href="https://man7.org/linux/man-pages/man5/crontab.5.html" target="_blank" rel="noopener">crontab(5), el manual <small>los cinco campos y la regla del día del mes y de la semana, en inglés</small></a><a class="vid" href="https://crontab.guru/" target="_blank" rel="noopener">crontab guru <small>un editor en línea de expresiones de cron, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create" target="_blank" rel="noopener">schtasks create, Microsoft Learn <small>tareas programadas desde la línea de comandos, en inglés</small></a><a class="vid" href="https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html" target="_blank" rel="noopener">Creating Launch Daemons and Agents, Apple <small>los trabajos de <code>launchd</code> y <code>StartCalendarInterval</code>, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=typeof document==='undefined'?null:document.querySelector('[id="14-lab-1"]');
+const SEV={error:0,warning:1,info:2,style:3};
+const EXPLICA={
+ SC2148:['Sin primera línea que diga qué intérprete usar, nadie sabe si es sh, Bash o zsh, y el analizador no puede aplicar las reglas correctas.','Agrega #!/usr/bin/env bash en la línea 1.'],
+ SC2164:['Si el cd falla (la carpeta no existe), el script sigue en la carpeta equivocada y el siguiente mv o rm actúa donde no debe.','Escribe cd ... || exit (o activa set -e).'],
+ SC2086:['Sin comillas, el valor de la variable se divide en palabras en cada espacio y los comodines se expanden. «Acta reunión.txt» se vuelve tres argumentos.','Pon comillas dobles: "$variable".'],
+ SC2006:['Las comillas invertidas son la sintaxis antigua; no se pueden anidar bien y se confunden con comillas simples.','Usa $(comando).'],
+ SC2045:['ls escribe nombres separados por saltos de línea y los espacios los parten: iterar sobre su salida rompe los nombres raros.','Usa un comodín: for f in *.csv; do.'],
+ SC2035:['Un nombre de archivo que empiece con guion (-r.csv) se leería como una opción del comando.','Escribe ./*.csv o usa -- antes de los nombres.'],
+ SC2046:['Sin comillas, la salida del comando se divide en palabras y se expande como comodín.','Pon comillas: "$(comando)".'],
+ SC2013:['for recorre palabras, no líneas: un renglón con espacios se parte.','Usa while IFS= read -r linea; do ... done < archivo.'],
+ SC2034:['Una variable que se asigna y no se usa suele ser un error de escritura o código sobrante.','Bórrala o úsala; si la usa otro programa, expórtala.'],
+ SC2154:['Usas una variable en minúsculas que nadie asignó: casi siempre es un error de escritura, y vacía puede ser peligrosa (rm -rf $carpeta/*).','Asígnala antes, o escribe "${carpeta:?}" para detener el script si está vacía.'],
+ SC2155:['local x=$(cmd) devuelve el estado de local (siempre 0) y esconde si cmd falló.','Declara y asigna en dos líneas: local x; x=$(cmd).'],
+ SC2162:['Sin -r, read interpreta las barras invertidas y las come.','Usa read -r.'],
+ SC2115:['Si la variable queda vacía, $carpeta/* se vuelve /* y rm -rf borra desde la raíz.','Usa "${carpeta:?}"/* para que el script se detenga si está vacía.'],
+ SC2181:['Probar $? en una línea aparte es frágil: otra línea en medio lo cambia.','Pon el comando dentro del if: if mycmd; then.'],
+ SC2068:['$@ sin comillas parte los argumentos con espacios.','Usa "$@".']
+};
+function escanea(t,m,i,sub){ // marca cada carácter: 0 libre, 1 comillas simples, 2 dobles, 3 comentario; $( ) abre un contexto nuevo
+  let q=0,prof=0;
+  for(;i<t.length;i++){const c=t[i];
+    if(q===1){m[i]=1;if(c==="'")q=0;continue;}
+    if(q===2){m[i]=2;
+      if(c==='\\'){if(i+1<t.length)m[i+1]=2;i++;}
+      else if(c==='"')q=0;
+      else if(c==='$'&&t[i+1]==='('){m[i+1]=2;i=escanea(t,m,i+2,true);}
+      continue;}
+    if(c==='\\'){i++;continue;}
+    if(c==="'"){q=1;m[i]=1;}
+    else if(c==='"'){q=2;m[i]=2;}
+    else if(c==='$'&&t[i+1]==='('){i=escanea(t,m,i+2,true);}
+    else if(c==='#'&&(i===0||/\s/.test(t[i-1]))){while(i<t.length&&t[i]!=='\n'){m[i]=3;i++;}i--;}
+    else if(sub){if(c==='(')prof++;else if(c===')'){if(prof===0)return i;prof--;}}
+  }
+  return i;
+}
+function marcasGlobal(t){const m=new Array(t.length).fill(0);escanea(t,m,0,false);return m;}
+function expansiones(l,m){
+  const r=[];
+  for(let i=0;i<l.length;i++){
+    if(l[i]==='\\'){i++;continue;}
+    if(m[i]===1)continue;
+    if(l[i]==='`'){const j=l.indexOf('`',i+1);if(j>0){r.push({t:'bt',i:i,f:j+1,q:m[i]});i=j;}continue;}
+    if(l[i]!=='$')continue;
+    const n=l[i+1];
+    if(n==='('||n==='{'){const a=n,c=n==='('?')':'}';let d=0,f=-1;for(let j=i+1;j<l.length;j++){if(l[j]===a)d++;else if(l[j]===c){d--;if(d===0){f=j+1;break;}}}
+      if(f<0)continue;r.push({t:a==='('?(l[i+2]==='('?'ar':'cmd'):'llave',i:i,f:f,q:m[i]});i=f-1;continue;}
+    let mt=/^[A-Za-z_]\w*/.exec(l.slice(i+1));
+    if(mt){r.push({t:'var',nombre:mt[0],i:i,f:i+1+mt[0].length,q:m[i]});i+=mt[0].length;continue;}
+    if(/[0-9]/.test(n)){r.push({t:'var',nombre:n,i:i,f:i+2,q:m[i],pos:true});i++;continue;}
+    if(n==='@'||n==='*'){r.push({t:'arr',nombre:n,i:i,f:i+2,q:m[i]});i++;continue;}
+    if(n&&'?#$!-'.indexOf(n)>=0){r.push({t:'esp',i:i,f:i+2,q:m[i]});i++;}
+  }
+  return r;
+}
+function prefijoDeComando(l,mk,i){ // NAME=valor comando: la variable es solo del comando
+  let j=i;
+  while(j<l.length&&(mk[j]!==0||!/\s/.test(l[j]))){
+    if(l[j]==='$'&&l[j+1]==='('){let d=0;for(;j<l.length;j++){if(l[j]==='(')d++;else if(l[j]===')'){d--;if(d===0)break;}}}
+    else if(l[j]==='`'){const k=l.indexOf('`',j+1);j=k<0?l.length:k;}
+    else if(mk[j]===0&&';|&)'.indexOf(l[j])>=0)return false;
+    j++;}
+  while(j<l.length&&/\s/.test(l[j]))j++;
+  if(j>=l.length)return false;
+  return ';|&)#'.indexOf(l[j])<0&&!/^[A-Za-z_]\w*\+?=/.test(l.slice(j));
+}
+function dentroDe(l,pos,ab,ce){const a=l.lastIndexOf(ab,pos);if(a<0)return false;const c=l.indexOf(ce,a+ab.length);return c<0||c>=pos;}
+function analiza(texto){
+  const lineas=texto.split('\n');const F=[];
+  const add=(n,col,len,codigo,sev,msg,fix)=>F.push({linea:n,col:col,len:len,codigo:codigo,sev:sev,msg:msg,fix:fix||null});
+  const asignadas=new Set(),usadas=new Set();let setE=false;const primerAsig={};const refs=[];
+  const M=marcasGlobal(texto);const marcasL=[];let off=0;
+  lineas.forEach(l=>{marcasL.push(M.slice(off,off+l.length));off+=l.length+1;});
+  const sinCom=lineas.map((l,i)=>[...l].map((c,j)=>marcasL[i][j]===3?' ':c).join(''));
+  const seguras=new Set(),veces={};
+  sinCom.forEach((l,ix)=>{
+    let m;const re=/(?:^|[\s;&|({])(?:(?:export|local|declare|readonly|typeset)\s+(?:-\w+\s+)*)?([A-Za-z_]\w*)\+?=/g;
+    while((m=re.exec(l))){asignadas.add(m[1]);if(prefijoDeComando(l,marcasL[ix],m.index+m[0].length))continue;if(!(m[1] in primerAsig))primerAsig[m[1]]={linea:ix+1,col:m.index+m[0].length-m[1].length-1-(m[0].endsWith('+=')?1:0)+1};}
+    m=/\bfor\s+([A-Za-z_]\w*)\s+in\b/.exec(l);if(m)asignadas.add(m[1]);
+    m=/\bread\s+(?:-\w+\s+)*([A-Za-z_][\w\s]*)/.exec(l);if(m)m[1].split(/\s+/).forEach(v=>asignadas.add(v));
+    m=/\bgetopts\s+\S+\s+([A-Za-z_]\w*)/.exec(l);if(m)asignadas.add(m[1]);
+    const ur=/\$\{?[!#]?([A-Za-z_]\w*)/g;while((m=ur.exec(l)))usadas.add(m[1]);
+    const ar=/\(\(([^)]*)\)\)/g;while((m=ar.exec(l)))(m[1].match(/[A-Za-z_]\w*/g)||[]).forEach(v=>usadas.add(v));
+  });
+  sinCom.forEach(l=>{const re=/(?:^|[\s;&|({])([A-Za-z_]\w*)=(\S*)/g;let m;while((m=re.exec(l))){veces[m[1]]=(veces[m[1]]||0)+1;if(m[2]!==''&&!/[\s$`*?\[\]{}'"\\~]/.test(m[2]))seguras.add(m[1]);}});
+  if(lineas.length&&!/^#!/.test(lineas[0])&&!/shellcheck\s+shell=/.test(lineas[0]))add(1,1,Math.max(1,(lineas[0]||'').length),'SC2148','error','Tips depend on target shell and yours is unknown. Add a shebang or a \'shell\' directive.');
+  const yaRef=new Set();
+  sinCom.forEach((l,ix)=>{
+    const n=ix+1;if(!l.trim())return;
+    if(/^\s*set\s+(-\w*e|-o\s+errexit)/.test(l))setE=true;
+    const m=marcasL[ix].map(x=>x===3?0:x);const ex=expansiones(l,m);
+    const asign=/^\s*(?:(?:export|local|declare|readonly|typeset)\s+(?:-\w+\s+)*)?[A-Za-z_]\w*=/.exec(l);
+    const finAsig=asign?asign[0].length:-1;
+    const esCase=/^\s*case\s/.test(l);const iniFor=/^\s*for\s+\w+\s+in\s/.exec(l);
+    ex.forEach(e=>{
+      const txt=l.slice(e.i,e.f);const enDoble=dentroDe(l,e.i,'[[',']]')||dentroDe(l,e.i,'((','))');
+      const enCase=esCase&&e.i<l.indexOf(' in ');
+      const ini=Math.max(l.lastIndexOf(' ',e.i),l.lastIndexOf(';',e.i),l.lastIndexOf('{',e.i),l.lastIndexOf('(',e.i-1),l.lastIndexOf('|',e.i),l.lastIndexOf('&',e.i))+1;
+      const enAsig=/^[A-Za-z_]\w*\+?=/.test(l.slice(ini,e.i));
+      if(e.t==='bt'){add(n,e.i+1,e.f-e.i,'SC2006','style','Use $(...) notation instead of legacy backticks `...`.',()=>l.slice(0,e.i)+'$('+l.slice(e.i+1,e.f-1)+')'+l.slice(e.f));return;}
+      if(e.t==='var'&&!e.pos&&!(e.nombre in primerAsig)&&!/^[A-Z_][A-Z0-9_]*$/.test(e.nombre)&&!asignadas.has(e.nombre)&&!yaRef.has(e.nombre)&&e.q!==1){yaRef.add(e.nombre);refs.push(e.nombre);add(n,e.i+1,e.f-e.i,'SC2154','warning',e.nombre+' is referenced but not assigned.');}
+      if(e.q===2||enDoble||enCase)return;
+      if(e.t==='var'||e.t==='llave'){
+        if(enAsig||(e.t==='var'&&seguras.has(e.nombre)&&veces[e.nombre]===1))return;
+        add(n,e.i+1,e.f-e.i,'SC2086','info','Double quote to prevent globbing and word splitting.',()=>l.slice(0,e.i)+'"'+txt+'"'+l.slice(e.f));
+      }else if(e.t==='arr'&&e.nombre==='@'){add(n,e.i+1,2,'SC2068','error','Double quote array expansions to avoid re-splitting elements.',()=>l.slice(0,e.i)+'"$@"'+l.slice(e.f));}
+      else if(e.t==='cmd'){
+        const cmd=txt.slice(2,-1);
+        if(enAsig)return;
+        if(iniFor&&e.i>=iniFor[0].length-0&&/^\s*ls\b/.test(cmd))add(n,e.i+1,e.f-e.i,'SC2045','error','Iterating over ls output is fragile. Use globs.');
+        else if(iniFor&&/^\s*cat\b/.test(cmd))add(n,e.i+1,e.f-e.i,'SC2013','info','To read lines rather than words, pipe/redirect to a \'while read\' loop.');
+        else add(n,e.i+1,e.f-e.i,'SC2046','warning','Quote this to prevent word splitting.',()=>l.slice(0,e.i)+'"'+txt+'"'+l.slice(e.f));
+      }
+    });
+    // cd sin || exit
+    let mc=/^(\s*)(cd\s+[^|&;]*)$/.exec(l);
+    if(mc&&!setE&&!/\|\||&&/.test(l))add(n,mc[1].length+1,mc[2].trimEnd().length,'SC2164','warning','Use \'cd ... || exit\' or \'cd ... || return\' in case cd fails.',()=>l.trimEnd()+' || exit');
+    // globos sin ./
+    const rg=/\b(ls|cat|rm|mv|cp|wc|head|tail|sort|chmod|grep)\s+((?:-\S+\s+)*)(\*\S*)/g;let g;
+    while((g=rg.exec(l))){const pos=g.index+g[0].length-g[3].length;if(m[pos]===0)add(n,pos+1,g[3].length,'SC2035','info','Use ./*glob* or -- *glob* so names with dashes won\'t become options.',()=>l.slice(0,pos)+'./'+l.slice(pos));}
+    // read sin -r
+    const rr=/\bread\b(?!\s+-[A-Za-z]*r)/.exec(l);
+    if(rr&&m[rr.index]===0&&!/^\s*echo\b/.test(l))add(n,rr.index+1,4,'SC2162','info','read without -r will mangle backslashes.',()=>l.slice(0,rr.index)+'read -r'+l.slice(rr.index+4));
+    // rm -rf $var/*
+    const rm=/\brm\s+(?:-\S+\s+)*"?(\$\{?\w+\}?)\/?"?\/?\*/.exec(l);
+    if(rm){const pos=l.indexOf(rm[1],rm.index)+0;add(n,pos+1,l.indexOf('*',pos)-pos+1,'SC2115','warning','Use "${var:?}" to ensure this never expands to /* .');}
+    // declarar y asignar
+    const dl=/\b(?:local|export|declare|readonly|typeset)\s+(?:-\w+\s+)*([A-Za-z_]\w*)=.*\$\(/.exec(l);
+    if(dl){const pos=l.indexOf(dl[1],dl.index);add(n,pos+1,l.slice(pos).replace(/[;}\s]+$/,'').length,'SC2155','warning','Declare and assign separately to avoid masking return values.');}
+    // $?
+    const q1=/\[\s+"?\$\?"?\s+-(?:eq|ne|gt|lt)\s+\d+\s+\]/.exec(l);
+    if(q1){const pos=l.indexOf('$?',q1.index);add(n,pos+1,2,'SC2181','info','Check exit code directly with e.g. \'if mycmd;\', not indirectly with $?.');}
+  });
+  Object.keys(primerAsig).forEach(v=>{if(v!=='IFS'&&v!=='PATH'&&!usadas.has(v)&&!sinCom.some(l=>new RegExp('^\\s*export\\s+'+v+'\\b').test(l))){const p=primerAsig[v];add(p.linea,p.col,v.length,'SC2034','warning',v+' appears unused. Verify use (or export if used externally).');}});
+  F.sort((a,b)=>a.linea-b.linea||a.col-b.col||SEV[a.sev]-SEV[b.sev]);
+  return F;
+}
+const EJEMPLOS=[
+ ['sucio.sh: el script con muchos tropiezos','#!/bin/bash\ncd $1\nhoy=`date +%F`\nfor f in $(ls *.csv); do\n    mv $f ventas/\ndone\ntotal=$(wc -l < ventas/ventas-2026-11.csv)\nwhile read linea; do\n    echo $linea\ndone < notas.txt\nsobrante=1\nrm -rf $carpeta/*\n'],
+ ['limpio.sh: el mismo trabajo, bien escrito','#!/usr/bin/env bash\nset -euo pipefail\ncd "$1"\nhoy=$(date +%F)\nfor f in ./*.csv; do\n    mv -- "$f" ventas/\ndone\nwhile IFS= read -r linea; do\n    echo "$linea"\ndone < notas.txt\necho "listo el $hoy"\n'],
+ ['Sin primera línea ni set -e','cd oficina\nmv *.txt documentos/\necho $@\n'],
+ ['Una función con local y $(…)','#!/usr/bin/env bash\ncontar() {\n    local filas=$(wc -l < "$1")\n    echo "$filas"\n}\ncontar ventas/ventas-2026-11.csv\nif [ $? -eq 0 ]; then echo "ok"; fi\n']
+];
+if(!raiz){if(typeof module!=='undefined')module.exports={analiza};return;}
+const $=s=>raiz.querySelector(s);
+function pinta(){
+  const txt=$('#c14l1-txt').value;const F=analiza(txt);const lineas=txt.split('\n');
+  const cu=$('#c14l1-cuenta');cu.textContent='';
+  const cnt={error:0,warning:0,info:0,style:0};F.forEach(f=>cnt[f.sev]++);
+  [['error','errores'],['warning','advertencias'],['info','notas'],['style','estilo']].forEach(([k,n])=>{const s=document.createElement('span');s.textContent=cnt[k]+' '+n;cu.appendChild(s);});
+  const ul=$('#c14l1-res');ul.textContent='';
+  F.forEach(f=>{
+    const li=document.createElement('li');li.className='c14l1-av '+f.sev;
+    const cab=document.createElement('div');cab.className='c14l1-cab';cab.textContent=f.codigo+' ('+f.sev+')';
+    const sm=document.createElement('small');sm.textContent='línea '+f.linea+', columna '+f.col;cab.appendChild(sm);li.appendChild(cab);
+    const lin=document.createElement('div');lin.className='c14l1-lin';const L=lineas[f.linea-1]||'';
+    const a=f.col-1,b=Math.min(L.length,a+f.len);
+    lin.appendChild(document.createTextNode(L.slice(0,a)));const mk=document.createElement('mark');mk.textContent=L.slice(a,b)||' ';lin.appendChild(mk);lin.appendChild(document.createTextNode(L.slice(b)));li.appendChild(lin);
+    const ms=document.createElement('p');ms.className='c14l1-msg';ms.textContent=f.msg;li.appendChild(ms);
+    const ex=document.createElement('p');ex.className='c14l1-exp';ex.textContent=EXPLICA[f.codigo][0]+' '+EXPLICA[f.codigo][1];li.appendChild(ex);
+    if(f.fix){const fx=document.createElement('p');fx.className='c14l1-fix';fx.textContent='¿Quisiste decir?  '+f.fix().trim();li.appendChild(fx);}
+    ul.appendChild(li);
+  });
+  const out=$('#c14l1-out');out.textContent='';const sp=document.createElement('span');
+  if(!F.length)sp.textContent='Cero avisos: este script pasa las 15 reglas de la simulación. (El ShellCheck de verdad tiene más de trescientas, así que corre el programa antes de fiarte.)';
+  else{const fx=F.filter(f=>f.fix).length;sp.textContent=F.length+(F.length===1?' aviso':' avisos')+' en '+new Set(F.map(f=>f.linea)).size+' líneas. '+cnt.error+' son errores (lo que casi seguro falla algún día) y '+(F.length-cnt.error)+' son advertencias, notas o estilo. '+(fx?fx+' tienen corrección automática: pulsa el botón y mira cuántos desaparecen.':'Ninguno tiene corrección automática aquí: hay que decidir a mano.');}
+  out.appendChild(sp);
+}
+function corrige(){
+  let lineas=$('#c14l1-txt').value.split('\n');
+  for(let v=0;v<30;v++){const F=analiza(lineas.join('\n'));const f=F.find(x=>x.fix);if(!f)break;lineas[f.linea-1]=f.fix();}
+  $('#c14l1-txt').value=lineas.join('\n');pinta();
+}
+const sel=$('#c14l1-ej');EJEMPLOS.forEach((e,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=e[0];sel.appendChild(o);});
+function carga(){$('#c14l1-txt').value=EJEMPLOS[+sel.value][1];pinta();}
+sel.addEventListener('change',carga);$('#c14l1-rs').addEventListener('click',carga);
+$('#c14l1-txt').addEventListener('input',pinta);$('#c14l1-fix').addEventListener('click',corrige);
+carga();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="14-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const SIN=['LEEME.txt','servidor.log','pedidos.json'];
+const DEST={csv:'ventas',txt:'documentos',pdf:'documentos',png:'imagenes',jpg:'imagenes'};
+const CODIGOS={
+ A:'set -e\nmkdir ventas documentos imagenes\nfor archivo in *; do\n    [ -f "$archivo" ] || continue\n    # ... (calcula $destino según la extensión)\n    mv "$archivo" "$destino/"\ndone',
+ B:'set -e\nfor archivo in *; do\n    [ -f "$archivo" ] || continue\n    # ... (calcula $destino según la extensión)\n    mkdir -p "$destino"\n    mv "$archivo" "$destino/"\ndone',
+ C:'set -euo pipefail\nfor archivo in *; do\n    [ -f "$archivo" ] || continue\n    # ... (calcula $destino según la extensión)\n    if [ -e "$destino/$archivo" ]; then\n        echo "omitido: $destino/$archivo ya existe"\n        continue\n    fi\n    mkdir -p "$destino"\n    mv -- "$archivo" "$destino/"\ndone'
+};
+function inicial(t){
+  const raiz=[['acta reunion 10-nov.TXT','v1'],['Acta reunión 3-nov.txt','v1'],['cotizacion.pdf','v1'],['foto vitrina.jpg','v1'],['LEEME.txt','v1'],['logo.png','v1'],['notas.txt','viejo'],['pedidos.json','v1'],['Presupuesto 2027 FINAL (2).txt','v1'],['presupuesto 2027 final final.txt','v1'],['servidor.log','v1']].map(x=>({n:x[0],c:x[1]}));
+  const csv=['ventas-2026-09.csv','ventas-2026-10.csv','ventas-2026-11.csv'].map(n=>({n:n,c:'v1'}));
+  const d={ventas:null,documentos:[],imagenes:null,documentosExiste:true};
+  if(t==='a'){d.ventas=csv;}else{csv.forEach(x=>raiz.push(x));}
+  return {raiz:raiz,d:d};
+}
+function copia(e){return JSON.parse(JSON.stringify(e));}
+function ext(n){const i=n.lastIndexOf('.');return i<0?'':n.slice(i+1).toLowerCase();}
+function foto(e){return JSON.stringify([e.raiz.map(x=>x.n+x.c).sort(),['ventas','documentos','imagenes'].map(k=>e.d[k]===null?null:e.d[k].map(x=>x.n+x.c).sort())]);}
+let E,H=[],salida=[],marcas={nue:new Set(),pis:new Set()},ultimoCodigo=null;
+function corre(ver){
+  const sal=[];let movidos=0,omitidos=0,pisados=0,codigo=0;marcas={nue:new Set(),pis:new Set()};
+  const dir=k=>{if(E.d[k]===null)E.d[k]=[];};
+  if(ver==='A'){
+    let fallo=false;
+    ['ventas','documentos','imagenes'].forEach(k=>{
+      const existe=E.d[k]!==null;
+      if(existe){sal.push(['e',"mkdir: cannot create directory ‘"+k+"’: File exists"]);fallo=true;}else{E.d[k]=[];}});
+    if(fallo){sal.push(['d','set -e: el script se detiene en el primer fallo (mkdir terminó con código 1)']);return {sal:sal,codigo:1,movidos:0,omitidos:0,pisados:0};}
+  }
+  E.raiz.slice().sort((a,b)=>a.n.localeCompare(b.n,'es',{sensitivity:'base'})).forEach(a=>{
+    if(SIN.indexOf(a.n)>=0)return;const k=DEST[ext(a.n)];if(!k)return;
+    if(ver==='C'){const ya=E.d[k]&&E.d[k].some(x=>x.n===a.n);if(ya){sal.push(['n','omitido: '+k+'/'+a.n+' ya existe']);omitidos++;return;}}
+    if(ver!=='A')dir(k);
+    const ex=E.d[k].findIndex(x=>x.n===a.n);
+    if(ex>=0){E.d[k][ex]=a;pisados++;marcas.pis.add(k+'/'+a.n);sal.push(['e','mv "'+a.n+'" '+k+'/  → reemplazó sin avisar el que ya estaba (era «'+'viejo'+'»)']);}
+    else{E.d[k].push(a);marcas.nue.add(k+'/'+a.n);}
+    E.raiz=E.raiz.filter(x=>x!==a);movidos++;
+    if(ex<0)sal.push(['n','movido: '+a.n+' → '+k+'/']);
+  });
+  sal.push(['d','listo: '+movidos+' movidos, '+omitidos+' omitidos'+(pisados?', '+pisados+' PISADOS':'')]);
+  return {sal:sal,codigo:0,movidos:movidos,omitidos:omitidos,pisados:pisados};
+}
+function pinta(){
+  const ver=$('#c14l2-ver').value;
+  $('#c14l2-cod').textContent=CODIGOS[ver];
+  const sal=$('#c14l2-sal');sal.textContent='';
+  if(!salida.length){const d=document.createElement('div');d.className='d';d.textContent='(todavía no has corrido el script)';sal.appendChild(d);}
+  salida.forEach(([c,t])=>{const d=document.createElement('div');if(c==='e'||c==='d')d.className=c;d.textContent=t;sal.appendChild(d);});
+  const arb=$('#c14l2-arb');arb.textContent='';
+  const add=(t,c)=>{const s=document.createElement('span');if(c)s.className=c;s.textContent=t;arb.appendChild(s);};
+  add('oficina/\n','car');
+  E.raiz.slice().sort((a,b)=>a.n.localeCompare(b.n,'es',{sensitivity:'base'})).forEach(a=>add('├── '+a.n+(a.c==='nuevo'?'   (nuevo)':a.c==='viejo'?'   (viejo)':'')+'\n',a.c==='nuevo'?'nue':''));
+  ['documentos','imagenes','ventas'].forEach(k=>{
+    if(E.d[k]===null){add('├── '+k+'/   (no existe)\n','ocu');return;}
+    add('├── '+k+'/\n','car');
+    if(k==='documentos'){add('│   ├── plantillas/\n│   ├── politicas/\n','ocu');}
+    E.d[k].slice().sort((a,b)=>a.n.localeCompare(b.n,'es',{sensitivity:'base'})).forEach(a=>{const clave=k+'/'+a.n;add('│   └── '+a.n+(a.c==='nuevo'?'   (nuevo)':a.c==='viejo'?'   (viejo)':'')+'\n',marcas.pis.has(clave)?'pis':marcas.nue.has(clave)?'nue':'');});
+  });
+  add('(y respaldo/ y .preferencias, que el script no toca)','ocu');
+  const tb=$('#c14l2-his');tb.textContent='';
+  H.forEach((h,i)=>{const tr=document.createElement('tr');
+    [String(i+1),String(h.codigo),String(h.movidos),String(h.omitidos),String(h.pisados),i===0?'(primera)':h.igual?'sí, igual':'no, cambió'].forEach((t,j)=>{const td=document.createElement('td');td.textContent=t;
+      if(j===1)td.className=h.codigo?'er':'ok';if(j===4&&h.pisados)td.className='er';if(j===5&&i>0)td.className=h.igual?'ok':'er';tr.appendChild(td);});tb.appendChild(tr);});
+  if(!H.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=6;td.textContent='Sin corridas.';tr.appendChild(td);tb.appendChild(tr);}
+  const out=$('#c14l2-out');out.textContent='';const sp=document.createElement('span');
+  const h=H[H.length-1];
+  if(!h)sp.textContent='Elige una versión y corre el script dos veces seguidas.';
+  else if(h.codigo)sp.textContent='La corrida '+H.length+' falló con código 1 sin hacer nada: mkdir no sabe que la carpeta ya existe. Un script que falla porque ya hizo su trabajo no es idempotente; con la partida del capítulo 3 ni siquiera funciona la primera vez.';
+  else if(h.pisados)sp.textContent='Esta corrida pisó '+h.pisados+(h.pisados===1?' archivo':' archivos')+' sin avisar: el contenido viejo se perdió. Sin ninguna comprobación, mv trata el destino como borrable.';
+  else if(H.length>1&&h.igual&&!h.movidos)sp.textContent='Idempotente: la corrida '+H.length+' no movió nada, no falló y dejó la carpeta exactamente como estaba. Se puede programar sin miedo.';
+  else if(h.omitidos)sp.textContent='Respetó '+h.omitidos+(h.omitidos===1?' archivo':' archivos')+' que ya estaban en el destino y lo dijo en voz alta: lo que no se pudo hacer queda a la vista, sin pisar nada.';
+  else sp.textContent='Corrida '+H.length+': '+h.movidos+' archivos movidos. Córrelo otra vez y fíjate en la columna «¿Igual que antes?».';
+  out.appendChild(sp);
+}
+function reinicia(){E=inicial($('#c14l2-ini').value);H=[];salida=[];marcas={nue:new Set(),pis:new Set()};pinta();}
+$('#c14l2-run').addEventListener('click',()=>{const antes=foto(E);const r=corre($('#c14l2-ver').value);salida=r.sal;
+  H.push({codigo:r.codigo,movidos:r.movidos,omitidos:r.omitidos,pisados:r.pisados,igual:foto(E)===antes&&H.length>0?true:false});
+  if(H.length>1){H[H.length-1].igual=foto(E)===antes;}
+  pinta();});
+$('#c14l2-nue').addEventListener('click',()=>{
+  if(!E.raiz.some(x=>x.n==='notas.txt'))E.raiz.push({n:'notas.txt',c:'nuevo'});
+  if(!E.raiz.some(x=>x.n==='ventas-2026-12.csv'))E.raiz.push({n:'ventas-2026-12.csv',c:'nuevo'});
+  marcas={nue:new Set(),pis:new Set()};pinta();});
+$('#c14l2-rs').addEventListener('click',reinicia);
+$('#c14l2-ver').addEventListener('change',reinicia);$('#c14l2-ini').addEventListener('change',reinicia);
+reinicia();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="14-lab-3"]');
+const $=s=>raiz.querySelector(s);
+const AHORA=new Date(2026,11,1,9,0,0);
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],DN=['sun','mon','tue','wed','thu','fri','sat'];
+const ATAJOS={'@yearly':'0 0 1 1 *','@annually':'0 0 1 1 *','@monthly':'0 0 1 * *','@weekly':'0 0 * * 0','@daily':'0 0 * * *','@midnight':'0 0 * * *','@hourly':'0 * * * *'};
+const EJ=[
+ ['0 8 1 * *','El reporte del mes: a las 08:00 del día 1'],
+ ['0 8 * * 1','Todos los lunes a las 08:00'],
+ ['*/15 * * * *','Cada 15 minutos'],
+ ['0 8 * * 1-5','De lunes a viernes a las 08:00'],
+ ['30 18 28-31 * *','A las 18:30 los días 28 a 31 de cada mes'],
+ ['0 9 13 * 5','El día 13 O los viernes a las 09:00 (la trampa)'],
+ ['0 8 1 */3 *','El día 1 de cada trimestre, a las 08:00'],
+ ['@monthly','Atajo: a medianoche del día 1']
+];
+const RANGOS=[[0,59,'minuto',null],[0,23,'hora',null],[1,31,'día del mes',null],[1,12,'mes',MN],[0,7,'día de la semana',DN]];
+function campo(txt,i){
+  const [lo,hi,nom,nombres]=RANGOS[i];const t=txt.trim().toLowerCase();
+  if(!t)return {error:'El campo «'+nom+'» está vacío.'};
+  const set=new Set();let estrella=t[0]==='*';
+  const val=v=>{if(/^\d+$/.test(v))return +v;if(nombres){const k=nombres.indexOf(v.slice(0,3));if(k>=0&&v.length===3)return i===3?k+1:k;}return NaN;};
+  for(const parte of t.split(',')){
+    const m=/^(\*|[^\/]+?)(?:\/(\d+))?$/.exec(parte);if(!m)return {error:'No entiendo «'+parte+'» en el campo «'+nom+'».'};
+    let a,b;if(m[1]==='*'){a=lo;b=hi;if(i===4)b=6;}
+    else{const r=m[1].split('-');if(r.length>2)return {error:'Rango mal escrito: «'+m[1]+'».'};a=val(r[0]);b=r.length===2?val(r[1]):(m[2]?hi:a);if(i===4&&b===7&&r.length===2)b=7;}
+    if(isNaN(a)||isNaN(b))return {error:'«'+parte+'» no es un valor válido en el campo «'+nom+'».'};
+    if(a<lo||b>hi)return {error:'En el campo «'+nom+'» los valores van de '+lo+' a '+hi+': «'+parte+'» se sale.'};
+    if(a>b)return {error:'El rango «'+parte+'» está al revés.'};
+    const paso=m[2]?+m[2]:1;if(paso<1)return {error:'El paso debe ser 1 o más.'};
+    for(let v=a;v<=b;v+=paso)set.add(i===4&&v===7?0:v);
+  }
+  return {set:set,estrella:estrella};
+}
+function analiza(campos){
+  const r=campos.map((c,i)=>campo(c,i));
+  return r;
+}
+function dia(r,d){
+  const mes=r[3].set.has(d.getMonth()+1);if(!mes)return false;
+  const domOk=r[2].set.has(d.getDate()),dowOk=r[4].set.has(d.getDay());
+  return (r[2].estrella||r[4].estrella)?(domOk&&dowOk):(domOk||dowOk);
+}
+function horas(r){const h=[...r[1].set].sort((a,b)=>a-b),m=[...r[0].set].sort((a,b)=>a-b);const o=[];h.forEach(x=>m.forEach(y=>o.push([x,y])));return o;}
+function proximas(r,n){
+  const res=[];const hm=horas(r);
+  for(let k=0;k<1500&&res.length<n;k++){const d=new Date(AHORA.getFullYear(),AHORA.getMonth(),AHORA.getDate()+k);
+    if(!dia(r,d))continue;
+    for(const [h,m] of hm){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m);if(t>AHORA){res.push(t);if(res.length>=n)break;}}}
+  return res;
+}
+function p2(n){return (n<10?'0':'')+n;}
+function describe(c,r){
+  const [mi,ho,dm,me,ds]=c.map(x=>x.trim().toLowerCase());
+  let cuando;
+  const unico=s=>s.set.size===1?[...s.set][0]:null;
+  const mu=unico(r[0]),hu=unico(r[1]);
+  if(mi.indexOf('*/')===0&&ho==='*')cuando='cada '+mi.slice(2)+' minutos';
+  else if(mi==='*'&&ho==='*')cuando='cada minuto';
+  else if(mu!==null&&ho==='*')cuando='al minuto '+mu+' de cada hora';
+  else if(mu!==null&&hu!==null)cuando='a las '+p2(hu)+':'+p2(mu);
+  else if(hu!==null)cuando='a las '+hu+' h, en los minutos '+[...r[0].set].join(', ');
+  else cuando='en las horas '+[...r[1].set].join(', ')+' y los minutos '+[...r[0].set].join(', ');
+  const partes=[];
+  const dmEst=r[2].estrella&&dm==='*',dsEst=r[4].estrella&&ds==='*';
+  const dsTxt=ds.indexOf('-')>0&&!/[,\/]/.test(ds)?'de '+DIAS[[...r[4].set][0]]+' a '+DIAS[[...r[4].set].slice(-1)[0]]:[...r[4].set].sort().map(x=>DIAS[x]).join(', ');
+  const dmTxt=dm.indexOf('-')>0&&!/[,\/]/.test(dm)?'los días '+dm.replace('-',' a '):'el día '+[...r[2].set].join(', ');
+  if(dmEst&&dsEst)partes.push('todos los días');
+  else if(!dmEst&&dsEst)partes.push(dmTxt+' del mes');
+  else if(dmEst&&!dsEst)partes.push(ds.indexOf('-')>0&&!/[,\/]/.test(ds)?dsTxt:'los '+dsTxt);
+  else partes.push(dmTxt+' del mes O '+(ds.indexOf('-')>0&&!/[,\/]/.test(ds)?dsTxt:'los '+dsTxt)+' (basta con que coincida uno)');
+  if(me==='*')partes.push('de todos los meses');
+  else if(me.indexOf('*/')===0)partes.push('cada '+me.slice(2)+' meses');
+  else partes.push('en '+[...r[3].set].map(x=>MESES[x-1]).join(', '));
+  return cuando.charAt(0).toUpperCase()+cuando.slice(1)+', '+partes.join(', ')+'.';
+}
+let vista=new Date(AHORA.getFullYear(),AHORA.getMonth(),1);
+let ultimoOk=null;
+function lee(){return [0,1,2,3,4].map(i=>$('#c14l3-f'+i).value);}
+function pinta(){
+  let c=lee();
+  const r=analiza(c);const errores=r.map(x=>x.error);
+  [0,1,2,3,4].forEach(i=>$('#c14l3-f'+i).className=errores[i]?'mal':'');
+  $('#c14l3-linea').textContent=c.map(x=>x.trim()||'?').join(' ')+'  cd /home/usuario/oficina && ./reporte-del-mes.sh >> cron.log 2>&1';
+  const out=$('#c14l3-out');out.textContent='';const sp=document.createElement('span');
+  const prox=$('#c14l3-prox');prox.textContent='';const cal=$('#c14l3-cal');cal.textContent='';
+  $('#c14l3-mes').textContent=MESES[vista.getMonth()]+' de '+vista.getFullYear();
+  const mal=errores.find(Boolean);
+  if(mal){sp.textContent=mal;out.appendChild(sp);
+    const li=document.createElement('li');li.textContent='(corrige el campo marcado)';prox.appendChild(li);return;}
+  const lista=proximas(r,10);
+  if(!lista.length){const li=document.createElement('li');li.textContent='Nunca en los próximos años (¿un 31 de febrero?).';prox.appendChild(li);}
+  lista.forEach(t=>{const li=document.createElement('li');li.textContent=DIAS[t.getDay()].slice(0,3)+' '+p2(t.getDate())+'-'+p2(t.getMonth()+1)+'-'+t.getFullYear()+' a las '+p2(t.getHours())+':'+p2(t.getMinutes());prox.appendChild(li);});
+  ['lun','mar','mié','jue','vie','sáb','dom'].forEach(d=>{const b=document.createElement('b');b.textContent=d;cal.appendChild(b);});
+  const primero=new Date(vista.getFullYear(),vista.getMonth(),1);const desfase=(primero.getDay()+6)%7;
+  for(let i=0;i<desfase;i++){const v=document.createElement('div');v.className='vac';cal.appendChild(v);}
+  const total=new Date(vista.getFullYear(),vista.getMonth()+1,0).getDate();const porDia=horas(r).length;
+  let diasMarcados=0;
+  for(let d=1;d<=total;d++){const f=new Date(vista.getFullYear(),vista.getMonth(),d);const el=document.createElement('div');
+    const on=dia(r,f);if(on)diasMarcados++;
+    el.className=(on?'on':'')+(f.getTime()===new Date(AHORA.getFullYear(),AHORA.getMonth(),AHORA.getDate()).getTime()?' hoy':'');
+    const n=document.createElement('span');n.textContent=String(d);el.appendChild(n);
+    if(on&&porDia>1){const i=document.createElement('i');i.textContent=porDia+'×';el.appendChild(i);}
+    cal.appendChild(el);}
+  const todos=horas(r).length;
+  sp.textContent=describe(c,r)+' En '+MESES[vista.getMonth()]+' de '+vista.getFullYear()+(diasMarcados===0?' no corre ningún día':' corre '+diasMarcados+(diasMarcados===1?' día':' días'))+(todos>1&&diasMarcados?', '+todos+' veces cada uno':'')+'.';
+  out.appendChild(sp);
+}
+function ponExpresion(t){
+  t=t.trim();if(ATAJOS[t])t=ATAJOS[t];
+  const p=t.split(/\s+/);for(let i=0;i<5;i++)$('#c14l3-f'+i).value=p[i]||'';pinta();
+}
+const sel=$('#c14l3-ej');EJ.forEach((e,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=e[0]+'  ·  '+e[1];sel.appendChild(o);});
+sel.addEventListener('change',()=>ponExpresion(EJ[+sel.value][0]));
+[0,1,2,3,4].forEach(i=>{$('#c14l3-f'+i).addEventListener('input',()=>{const v=$('#c14l3-f'+i).value.trim();if(i===0&&ATAJOS[v]){ponExpresion(v);return;}pinta();});});
+$('#c14l3-ant').addEventListener('click',()=>{vista=new Date(vista.getFullYear(),vista.getMonth()-1,1);pinta();});
+$('#c14l3-sig').addEventListener('click',()=>{vista=new Date(vista.getFullYear(),vista.getMonth()+1,1);pinta();});
+ponExpresion(EJ[0][0]);
+})();
+</script>
+</body>
+</html>

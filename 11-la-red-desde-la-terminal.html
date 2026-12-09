@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La red desde la terminal · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="la-red-desde-la-terminal">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 14</span><h1>La red desde la terminal</h1><p class="lede">Cuando «no hay internet», casi nunca hay una sola causa: puede faltarte una dirección, puede cortarse el camino, puede fallar la traducción de un nombre o puede estar caído el servicio al otro lado. La terminal separa esas causas con cuatro preguntas hechas en orden y un comando para cada una. En este capítulo las haces tú contra `example.com`, ves en un simulador cómo un paquete salta de enrutador en enrutador y qué mide cada línea de `traceroute`, desarmas una petición `curl -v` en sus capas (nombre, conexión, cifrado y página) y entras a otra máquina por SSH, en un reto público hecho para practicar.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Mi dirección y mi puerta de enlace: <code>ip a</code>, <code>ifconfig</code>, <code>ipconfig</code> y <code>Get-NetIPAddress</code></h2><div class="prose"><p>Un equipo que «no tiene internet» puede estar fallando en cuatro lugares distintos, y el error más común es saltarse el orden. Por eso todo el capítulo sigue una sola secuencia de preguntas, de lo más cercano a lo más lejano: <b>¿tengo dirección?, ¿llego?, ¿resuelve el nombre?, ¿responde el servicio?</b> Cada una tiene su comando y su sección.</p></div><figure class="fig fig-flujo" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:700px" role="img" aria-label="El diagnóstico de red en cuatro preguntas, en orden. Uno: ¿tengo dirección? Comandos ip a, ipconfig o Get-NetIPAddress; si falla, el problema es local, del Wi-Fi o del cable. Dos: ¿llego? Comandos ping y traceroute; si responde la puerta de enlace pero no el destino, el corte está en el camino. Tres: ¿resuelve el nombre? Comandos dig, nslookup o Resolve-DnsName; si el ping a la IP funciona pero al nombre no, falla el DNS. Cuatro: ¿responde el servicio? Comandos curl -v o Test-NetConnection con un puerto; si todo lo anterior va bien, el fallo está en el programa del otro lado." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f111-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f111-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f111-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f111-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">EL DIAGNÓSTICO DE RED: CUATRO PREGUNTAS, EN ORDEN</text>
+<rect x="20" y="44" width="200" height="190" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="42" cy="66" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="42" y="70" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="60" y="71" class="t t-s t-b" text-anchor="start">¿Tengo dirección?</text>
+<text x="34" y="108" class="t t-s t-mono" text-anchor="start">ip a</text>
+<text x="34" y="130" class="t t-s t-mono" text-anchor="start">ipconfig</text>
+<text x="34" y="152" class="t t-s t-mono" text-anchor="start">Get-NetIPAddress</text>
+<text x="34" y="190" class="t t-xs t-b t-m" text-anchor="start" style="fill:var(--warm)">SI FALLA</text>
+<text x="34" y="206" class="t t-s" text-anchor="start">Si no: es local (Wi-Fi,</text>
+<text x="34" y="220" class="t t-s" text-anchor="start">cable).</text>
+<line x1="222" y1="140" x2="238" y2="140" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f111-a)"/>
+<rect x="240" y="44" width="200" height="190" rx="6" class="caja"/>
+<circle cx="262" cy="66" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="262" y="70" class="t t-s t-b" text-anchor="middle">2</text>
+<text x="280" y="71" class="t t-s t-b" text-anchor="start">¿Llego?</text>
+<text x="254" y="108" class="t t-s t-mono" text-anchor="start">ping</text>
+<text x="254" y="130" class="t t-s t-mono" text-anchor="start">traceroute</text>
+<text x="254" y="152" class="t t-s t-mono" text-anchor="start">tracert</text>
+<text x="254" y="190" class="t t-xs t-b t-m" text-anchor="start" style="fill:var(--warm)">SI FALLA</text>
+<text x="254" y="206" class="t t-s" text-anchor="start">Si la puerta responde y el</text>
+<text x="254" y="220" class="t t-s" text-anchor="start">destino no: el corte está</text>
+<text x="254" y="234" class="t t-s" text-anchor="start">en el camino.</text>
+<line x1="442" y1="140" x2="458" y2="140" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f111-a)"/>
+<rect x="460" y="44" width="200" height="190" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<circle cx="482" cy="66" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="482" y="70" class="t t-s t-b" text-anchor="middle">3</text>
+<text x="500" y="71" class="t t-s t-b" text-anchor="start">¿Resuelve el nombre?</text>
+<text x="474" y="108" class="t t-s t-mono" text-anchor="start">dig</text>
+<text x="474" y="130" class="t t-s t-mono" text-anchor="start">nslookup</text>
+<text x="474" y="152" class="t t-s t-mono" text-anchor="start">Resolve-DnsName</text>
+<text x="474" y="190" class="t t-xs t-b t-m" text-anchor="start" style="fill:var(--warm)">SI FALLA</text>
+<text x="474" y="206" class="t t-s" text-anchor="start">Si el ping a la IP va y al</text>
+<text x="474" y="220" class="t t-s" text-anchor="start">nombre no: falla el DNS.</text>
+<line x1="662" y1="140" x2="678" y2="140" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f111-a)"/>
+<rect x="680" y="44" width="200" height="190" rx="6" class="caja"/>
+<circle cx="702" cy="66" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="702" y="70" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="720" y="71" class="t t-s t-b" text-anchor="start">¿Responde el servicio?</text>
+<text x="694" y="108" class="t t-s t-mono" text-anchor="start">curl -v</text>
+<text x="694" y="130" class="t t-s t-mono" text-anchor="start">Test-NetConnection</text>
+<text x="694" y="152" class="t t-s t-mono" text-anchor="start">-Port 443</text>
+<text x="694" y="190" class="t t-xs t-b t-m" text-anchor="start" style="fill:var(--warm)">SI FALLA</text>
+<text x="694" y="206" class="t t-s" text-anchor="start">Si todo va bien y no abre:</text>
+<text x="694" y="220" class="t t-s" text-anchor="start">falla el programa del otro</text>
+<text x="694" y="234" class="t t-s" text-anchor="start">lado.</text>
+<text x="20" y="262" class="t t-xs t-b t-m" text-anchor="start">LO CERCANO PRIMERO, LO LEJANO DESPUÉS</text>
+<line x1="20" y1="280" x2="880" y2="280" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f111-m)"/>
+<text x="20" y="304" class="t t-s t-b" text-anchor="start">mi equipo</text>
+<text x="880" y="304" class="t t-s t-b" text-anchor="end">el servicio del otro lado</text>
+<rect x="20" y="330" width="860" height="120" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="30" y="349" class="t t-s t-b" text-anchor="start">Cada pregunta descarta una capa de causas</text>
+<text x="30" y="368" class="t t-s" text-anchor="start">Responder en orden evita culpar al lugar equivocado: de nada sirve revisar el servicio si ni siquiera tienes dirección.</text>
+<text x="30" y="384" class="t t-s" text-anchor="start">Los comandos de los tres sistemas contestan la misma pregunta; cambia el nombre y cómo imprimen el resultado.</text>
+<text x="30" y="400" class="t t-s" text-anchor="start">En el simulador de este capítulo y en las prácticas, el destino siempre es example.com o un nombre de ejemplo.</text>
+</svg></div><figcaption><b>El diagnóstico de red en cuatro preguntas.</b> Se pregunta en orden y se para en la primera que falla. 1) ¿Tengo dirección? (<code>ip a</code>, <code>ipconfig</code>, <code>Get-NetIPAddress</code>): si no, el problema es local, del Wi-Fi o del cable. 2) ¿Llego? (<code>ping</code> a la puerta de enlace y después a un destino, <code>traceroute</code>): si responde la puerta de enlace pero no el destino, el corte está en el camino. 3) ¿Resuelve el nombre? (<code>dig</code>, <code>nslookup</code>, <code>Resolve-DnsName</code>): si el <code>ping</code> a la dirección funciona pero al nombre no, falla el <b>DNS</b> (<i>Domain Name System</i>, el sistema que traduce nombres en direcciones). 4) ¿Responde el servicio? (<code>curl -v</code>, <code>Test-NetConnection -Port</code>): si todo lo anterior va bien, el fallo está en el programa del otro lado.</figcaption></figure><div class="analogia"><b>Imagínalo así</b><p>Tu computador en una red es como una casa en una calle. Tiene una <b>dirección</b> (para que le puedan escribir), y una <b>puerta</b> por donde sale todo lo que no es para la propia casa: el correo que va a otra calle pasa siempre por esa puerta hacia la oficina de correos. Si no tienes dirección, nadie puede contestarte. Si la dirección está bien pero la puerta no abre, solo hablas con tus vecinos.</p></div><div class="prose"><p>La <b>dirección IP</b> (<i>IP address</i>, <i>Internet Protocol</i>, protocolo de internet) es el número que identifica a tu equipo en una red, como <code>192.168.1.23</code> (una dirección <b>IPv4</b>, <i>Internet Protocol version 4</i>: cuatro números; la versión 6, <b>IPv6</b>, usa direcciones más largas escritas en hexadecimal, como <code>2001:db8::1</code>). Viene acompañada de un <b>prefijo</b> (<i>prefix length</i>), que dice cuántos bits de la dirección identifican a la red: <code>/24</code> significa que los tres primeros números (<code>192.168.1</code>) son la «calle» y el último (<code>.23</code>) es la «casa»; todos los equipos de la misma calle se hablan directamente. Para hablar con cualquier otra calle, el equipo manda todo a la <b>puerta de enlace predeterminada</b> (<i>default gateway</i>), que casi siempre es el router de tu casa u oficina, por ejemplo <code>192.168.1.1</code>. Y cada conexión (el Wi-Fi, el cable, la conexión interna del propio equipo) es una <b>interfaz de red</b> (<i>network interface</i>) con su propia dirección.</p><p>Los rangos <code>192.168.x.x</code>, <code>10.x.x.x</code> y <code>172.16.x.x</code> a <code>172.31.x.x</code> son <b>direcciones privadas</b>: sirven dentro de la casa u oficina y nunca viajan tal cual por internet. Tu router las traduce a una dirección que sí vale afuera, y en algunos operadores esa traducción ocurre dos veces (el rango <code>100.64.0.0/10</code> es el de ese segundo paso, llamado <b>CGNAT</b>, <i>carrier-grade NAT</i>, traducción de direcciones a escala de operador). Por eso la dirección que ves aquí <b>no es la que ve el sitio al que te conectas</b>. Cómo se reparten y se traducen las direcciones es el tema de <a href="https://aaramirez.github.io/redes-de-computadoras/04-ip-y-direccionamiento.html" target="_blank" rel="noopener">Redes de computadoras, capítulo 4</a>.</p><p>Cada sistema tiene su comando, y cada uno imprime mucho más de lo que necesitas:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>ipconfig</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-NetIPAddress -AddressFamily IPv4</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-NetRoute -DestinationPrefix 0.0.0.0/0</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>ifconfig</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ipconfig getifaddr en0</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>route -n get default</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>ip address</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ip -brief address</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ip route</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>ipconfig</code> (Windows) y <code>ifconfig</code> (macOS) son los clásicos y muestran todo en una pantalla. <code>Get-NetIPAddress</code> devuelve <b>objetos</b>, así que se filtra y se elige como en el <a href="06-powershell-y-los-objetos.html">capítulo 6</a>. En Linux, <code>ip</code> (del paquete <code>iproute2</code>) reemplazó a <code>ifconfig</code>, que sigue existiendo en el paquete <code>net-tools</code> pero ya no viene instalado en muchas distribuciones; <code>ip a</code> es la forma corta de <code>ip address</code>. La puerta de enlace es la entrada <code>default</code> de la <b>tabla de rutas</b> (<i>routing table</i>): <code>Get-NetRoute</code> y <code>ip route</code> la muestran, y <code>route -n get default</code> en macOS. En un equipo de ejemplo, <code>ip -brief address</code> responde:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">lo        UNKNOWN   127.0.0.1/8</span>
+<span class="ln">wlan0     UP        192.168.1.23/24</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>y <code>ip route</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">default via 192.168.1.1 dev wlan0</span>
+<span class="ln">192.168.1.0/24 dev wlan0 proto kernel scope link src 192.168.1.23</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dos interfaces: <code>lo</code>, la <b>interfaz de bucle local</b> (<i>loopback</i>, la dirección <code>127.0.0.1</code>, que siempre significa «yo mismo» y a la que también se llama <code>localhost</code>) y <code>wlan0</code>, el Wi-Fi, con <code>192.168.1.23/24</code>. La ruta <code>default via 192.168.1.1</code> dice que lo que no es de la red <code>192.168.1.0/24</code> sale por la puerta <code>192.168.1.1</code>. Los nombres de las interfaces cambian (en Linux <code>eth0</code>, <code>enp3s0</code> o <code>wlp2s0</code>; en macOS, <code>en0</code> suele ser el Wi-Fi de un portátil; en Windows, «Wi-Fi» o «Ethernet»), así que se leen, no se memorizan. Las direcciones de estos ejemplos, igual que las del resto del capítulo, son inventadas para enseñar.</p><p>Si esta primera pregunta falla (no hay interfaz activa, o la dirección empieza por <code>169.254</code>, que es lo que se asigna a sí mismo un equipo cuando no encontró quien le diera una), el problema es local: el Wi-Fi, el cable o el servicio que reparte direcciones. Ningún comando más lejano va a servir hasta que esto se arregle.</p></div></section>
+<section><h2>¿Hay conexión?: <code>ping</code> y <code>Test-NetConnection</code></h2><div class="prose"><p>La forma más rápida de saber si algo responde al otro lado es <b>golpear la puerta y esperar</b>. Eso hace <code>ping</code>: envía a un destino un mensaje corto, <b>ICMP</b> (<i>Internet Control Message Protocol</i>, protocolo de mensajes de control de internet; el tipo «echo request», definido en el documento <b>RFC</b> (<i>Request for Comments</i>, la serie de normas de internet) 792) y espera el «echo reply» de vuelta. De ese ir y volver saca dos datos: si hubo respuesta y cuánto tardó, el <b>tiempo de ida y vuelta</b> (<i>round-trip time</i>, RTT).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>ping -n 4 localhost</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ping -n 4 example.com</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ping -c 4 localhost</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ping -c 4 example.com</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La diferencia entre sistemas es de las que más tropiezan: en Windows <code>ping</code> envía <b>cuatro</b> mensajes y se detiene (con <code>-t</code> sigue hasta Ctrl+C, y <code>-n 4</code> fija el número), y en macOS y Linux sigue <b>sin parar</b> hasta que lo interrumpes con Ctrl+C, y se limita con <code>-c 4</code>. Una respuesta de ejemplo (de un destino a 20 ms, con los datos de la red de juguete de este capítulo) se ve así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">64 bytes from 203.0.113.10: icmp_seq=1 ttl=57 time=20.1 ms</span>
+<span class="ln">64 bytes from 203.0.113.10: icmp_seq=2 ttl=57 time=20.0 ms</span>
+<span class="ln">4 packets transmitted, 4 received, 0% packet loss</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se leen tres cosas. El <b>tiempo</b> (<code>time=20.1 ms</code>): cuanto más lejos, más; es de las pocas medidas de la red que puedes comparar contigo mismo en dos momentos. La <b>pérdida</b> (<code>0% packet loss</code>): cualquier valor distinto de cero en una conexión sana es una pista. Y el <b>TTL</b> (<i>Time To Live</i>, tiempo de vida): un contador que cada enrutador del camino resta en uno; la respuesta sale con un valor inicial (64 en el ejemplo) y llega con el que le sobró (57), de modo que <code>64 - 57 = 7</code> enrutadores atravesó. La siguiente sección explica por qué ese contador es lo que hace posible <code>traceroute</code>.</p><p>Lo que <b>no</b> responde un <code>ping</code> también cuenta, pero hay que leerlo con cuidado. Un tiempo de espera agotado puede significar un destino caído o un camino cortado, y puede significar solo que un cortafuegos del destino (<i>firewall</i>) descarta los mensajes ICMP aunque el servicio funcione perfectamente: muchos servidores lo hacen a propósito. Que <code>ping</code> funcione, en cambio, prueba que hay camino y que alguien contesta, pero no prueba que el servicio que te interesa funcione.</p><p>Para eso existe la pregunta más precisa: <b>¿responde ese servicio en esa puerta?</b> En Windows, <code>Test-NetConnection example.com -Port 443</code> intenta una conexión <b>TCP</b> (<i>Transmission Control Protocol</i>, protocolo de control de transmisión) real al <b>puerto</b> (<i>port</i>, el número que indica qué servicio de la máquina atiende la conexión) 443, el de las páginas seguras, y responde <code>TcpTestSucceeded : True</code> o <code>False</code>. Existe solo en Windows; en macOS y Linux esa pregunta se contesta con <code>curl</code>, que verás en la sección de las páginas. Hay un orden útil para el diagnóstico: primero <code>ping localhost</code> (si falla, el problema es de tu propio equipo), después <code>ping</code> a tu puerta de enlace (si falla, el problema es la red de tu casa), después <code>ping</code> a un destino lejano y, solo entonces, sospechar del otro lado.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira tu dirección, tu puerta de enlace y comprueba si hay conexión</h3></div><p>Solo lees datos de tu equipo y mandas cuatro mensajes <code>ping</code> a tu propio equipo y a <code>example.com</code>, un dominio que existe justamente para ejemplos y pruebas. Nada cambia en tu configuración.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress, PrefixLength</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Select-Object InterfaceAlias, NextHop</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ping -n 4 localhost</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ping -n 4 example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Test-NetConnection example.com -Port 443</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>ifconfig | grep "inet "</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>route -n get default | grep gateway</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ping -c 4 localhost</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ping -c 4 example.com</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>ip -brief address</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ip route show default</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ping -c 4 localhost</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ping -c 4 example.com</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la dirección de tu equipo empieza casi seguro por <code>192.168</code>, <code>10</code> o <code>172.16</code>: es privada, y la puerta de enlace está en la <b>misma red</b> (comparte los primeros números). <code>localhost</code> responde en menos de un milisegundo porque nunca sale de tu equipo; <code>example.com</code> tarda decenas de milisegundos porque sí lo hace. Si hubo pérdida o no respondió, anota qué pregunta falló antes de seguir: <code>Test-NetConnection</code> (en Windows) debe decir <code>TcpTestSucceeded : True</code> aunque <code>ping</code> no responda, porque son dos pruebas distintas.</p></div></section>
+<section><h2>Por dónde pasan los paquetes: <code>traceroute</code>, <code>tracert</code> y <code>pathping</code></h2><div class="prose"><p><code>ping</code> dice si llegas y cuánto tardas; <b>no dice por dónde pasa el camino</b>. Cuando algo es lento o se corta, interesa saber <b>en qué punto</b>. <code>traceroute</code> (macOS y Linux), <code>tracert</code> (Windows) y <code>pathping</code> (Windows, con estadísticas) lo averiguan con un truco ingenioso que usa el contador TTL de la sección anterior.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina que mandas una carta a otra ciudad con un sello que dice «caduca tras 1 oficina». La primera oficina de correos le resta uno, ve que llegó a cero y te la devuelve con una nota: «se venció aquí, soy la oficina de tal calle». Ahora mandas otra carta con «caduca tras 2». Llega a la segunda oficina, que la devuelve con su nota. Repites con 3, 4, 5…, y al final tienes la lista de todas las oficinas por las que pasa tu correspondencia, en orden, y cuánto tardó cada nota en volver.</p></div><div class="prose"><p>Eso es exactamente <code>traceroute</code>. Envía sondas con TTL 1, después 2, después 3, y así hasta llegar al destino. Cada <b>enrutador</b> (<i>router</i>, el equipo que reenvía paquetes de una red a la siguiente) resta uno al TTL; cuando le llega una sonda con TTL en 1, la descarta y devuelve un mensaje ICMP «tiempo excedido» (<i>time exceeded</i>) con su propia dirección. Así cada respuesta delata a un enrutador del camino. Al destino la sonda llega con TTL de sobra y recibe su respuesta normal.</p></div><figure class="fig fig-flujo" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:700px" role="img" aria-label="Cómo traceroute descubre el camino. Tu equipo envía sondas con TTL creciente. Con TTL 1, el primer enrutador, 192.168.1.1, descarta la sonda y responde tiempo excedido. Con TTL 2 la sonda pasa el primero, llega al segundo, 100.64.0.1, que responde lo mismo. Con TTL 8, suficiente para llegar al destino 203.0.113.10, la sonda llega y el destino responde, con lo que termina la traza. El tiempo de cada respuesta es lo que se imprime en cada línea." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f112-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f112-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f112-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f112-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">CÓMO TRACEROUTE DESCUBRE EL CAMINO: SONDAS CON TTL CRECIENTE</text>
+<rect x="20" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="120.0" y="56" class="t t-s t-b" text-anchor="middle">Tu equipo</text>
+<text x="120.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">192.168.1.23</text>
+<line x1="120" y1="82" x2="120" y2="450" class="vida"/>
+<rect x="240" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="340.0" y="56" class="t t-s t-b" text-anchor="middle">Enrutador 1</text>
+<text x="340.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">192.168.1.1</text>
+<line x1="340" y1="82" x2="340" y2="450" class="vida"/>
+<rect x="460" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="560.0" y="56" class="t t-s t-b" text-anchor="middle">Enrutador 2</text>
+<text x="560.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">100.64.0.1</text>
+<line x1="560" y1="82" x2="560" y2="450" class="vida"/>
+<rect x="680" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="780.0" y="56" class="t t-s t-b" text-anchor="middle">Destino</text>
+<text x="780.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">203.0.113.10</text>
+<line x1="780" y1="82" x2="780" y2="450" class="vida"/>
+<circle cx="150" cy="112" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="150" y="116" class="t t-s t-b" text-anchor="middle">1</text>
+<line x1="124" y1="120" x2="336" y2="120" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f112-a)"/>
+<text x="230" y="108" class="t t-s" text-anchor="middle">sonda  TTL = 1</text>
+<text x="340" y="146" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">TTL llega a 0: la descarta</text>
+<line x1="336" y1="160" x2="124" y2="160" style="stroke:var(--warm);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f112-w)"/>
+<text x="230" y="176" class="t t-s" text-anchor="middle">ICMP «tiempo excedido» desde 192.168.1.1  (1,5 ms)</text>
+<circle cx="150" cy="208" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="150" y="212" class="t t-s t-b" text-anchor="middle">2</text>
+<line x1="124" y1="216" x2="556" y2="216" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f112-a)"/>
+<text x="240" y="204" class="t t-s" text-anchor="middle">sonda  TTL = 2</text>
+<text x="340" y="232" class="t t-s" text-anchor="middle">TTL baja a 1: la reenvía</text>
+<text x="560" y="252" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">TTL llega a 0: la descarta</text>
+<line x1="556" y1="266" x2="124" y2="266" style="stroke:var(--warm);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f112-w)"/>
+<text x="340" y="284" class="t t-s" text-anchor="middle">ICMP «tiempo excedido» desde 100.64.0.1  (4,8 ms)</text>
+<text x="450" y="318" class="t t-s t-m" text-anchor="middle">…  una sonda más por cada TTL: 3, 4, 5, 6, 7  …</text>
+<circle cx="150" cy="350" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="150" y="354" class="t t-s t-b" text-anchor="middle">8</text>
+<line x1="124" y1="358" x2="776" y2="358" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f112-a)"/>
+<text x="300" y="346" class="t t-s" text-anchor="middle">sonda  TTL = 8: pasa los siete enrutadores</text>
+<text x="780" y="392" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">llega con TTL de sobra</text>
+<line x1="776" y1="408" x2="124" y2="408" style="stroke:var(--good);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f112-g)"/>
+<text x="450" y="426" class="t t-s" text-anchor="middle">respuesta del destino 203.0.113.10  (20,0 ms): fin de la traza</text>
+<text x="20" y="480" class="t t-s t-m" text-anchor="start">El tiempo de cada respuesta es el que se imprime en la línea de ese salto, tres veces (tres sondas por TTL).</text>
+</svg></div><figcaption><b>Cómo <code>traceroute</code> descubre el camino.</b> Tu equipo envía sondas con TTL creciente. Con TTL 1, el primer enrutador (<code>192.168.1.1</code>) descarta la sonda y responde «tiempo excedido». Con TTL 2 llega al segundo y lo mismo ocurre, y así sucesivamente. Cuando el TTL es suficiente, la sonda alcanza el destino, que responde y termina la traza. El tiempo de cada respuesta es lo que se imprime en cada línea.</figcaption></figure><div class="prose"><p>Se invoca así. <code>-n</code> en <code>traceroute</code> y <code>-d</code> en <code>tracert</code> evitan resolver el nombre de cada enrutador, lo que acelera la traza:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>tracert -d example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pathping -q 10 -p 100 example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Test-NetConnection example.com -TraceRoute</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>traceroute -n example.com</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>traceroute -n example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tracepath example.com</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>traceroute</code> puede no venir instalado en una distribución mínima de Linux (en Debian y Ubuntu es el paquete <code>traceroute</code>); <code>tracepath</code>, que usa un truco parecido, suele estar. <code>pathping</code> combina una traza con un informe de pérdida y tiempo por salto; por omisión mide cada salto durante unos 25 segundos, así que tarda varios minutos (<code>-q 10 -p 100</code> lo acorta a costa de precisión): úsalo cuando <code>tracert</code> no basta. Ten en cuenta que <code>tracert</code> y <code>traceroute</code> no mandan lo mismo: en Windows <code>tracert</code> envía mensajes ICMP, y <code>traceroute</code> en Linux y macOS usa por omisión paquetes <b>UDP</b> (<i>User Datagram Protocol</i>, protocolo de datagramas de usuario); a los cortafuegos, por eso, no los trata igual.</p><p>Una traza de ejemplo, con las direcciones de la red de juguete de este capítulo (una casa, un operador <b>FTTH</b> (<i>fiber to the home</i>, fibra hasta el hogar) de la región, su troncal y un centro de datos a unos 1.000 km), se ve así. Los tiempos reales de <code>traceroute</code> traen más decimales:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">traceroute to 203.0.113.10 (203.0.113.10), 30 hops max, 60 byte packets</span>
+<span class="ln"> 1  192.168.1.1    1.5 ms   1.4 ms   1.7 ms</span>
+<span class="ln"> 2  100.64.0.1     4.8 ms   4.7 ms   5.0 ms</span>
+<span class="ln"> 3  10.255.0.8     5.4 ms   5.3 ms   5.6 ms</span>
+<span class="ln"> 4  10.255.0.2     5.9 ms   5.8 ms   6.1 ms</span>
+<span class="ln"> 5  10.255.0.1     6.4 ms   6.3 ms   6.6 ms</span>
+<span class="ln"> 6  192.0.2.20     7.1 ms   7.0 ms   7.3 ms</span>
+<span class="ln"> 7  203.0.113.1   18.2 ms  18.1 ms  18.4 ms</span>
+<span class="ln"> 8  203.0.113.10  20.0 ms  19.9 ms  20.2 ms</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada línea es un salto (<i>hop</i>): el número, la dirección del enrutador que respondió y <b>tres</b> tiempos, uno por cada sonda que se envió con ese TTL. Se leen así:</p><ul><li><b>Los tiempos crecen</b> porque cada salto está más lejos. Lo que importa son los <b>saltos grandes entre dos líneas seguidas</b>: del 6 al 7, la traza sube de 7,1 a 18,2 ms, once milisegundos de diferencia. En fibra, la luz recorre unos 200.000 km por segundo, de modo que 1.000 km cuestan unos 5 ms de ida y 5 de vuelta: ese salto es el enlace largo hasta el centro de datos. Un salto grande es donde hay que mirar: aquí tiene explicación (la distancia); si no la tuviera, ahí estaría la pista.</li><li><b><code>* * *</code></b> significa que esa sonda no recibió respuesta. Muchos enrutadores no contestan este tipo de mensajes (o los atienden con baja prioridad), así que un <code>*</code> aislado <b>no</b> es una avería. La traza que se queda en <code>*</code> desde cierto salto hasta el final sí es una pista (o un cortafuegos).</li><li><b>Un tiempo alto en un salto intermedio que no se mantiene en los siguientes no es un problema:</b> el enrutador tarda en contestar a la traza, pero reenvía sin problema el tráfico real.</li><li><b>El camino de ida no es necesariamente el de vuelta</b>, y puede cambiar de una vez a otra; una traza es una fotografía, no un contrato.</li></ul></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Traza animada: mira cómo un paquete salta de enrutador en enrutador y qué mide cada línea de <code>traceroute</code></h3></div><p class="hint">Pulsa «Paso» y mira cómo sale una sonda con TTL 1, llega al primer enrutador y regresa con «tiempo excedido»; cada paso aumenta el TTL en uno y añade una línea a la traza de la derecha. Mueve el control del TTL para lanzar una sonda a mano y ver en qué enrutador se acaba. La figura resalta el salto con mayor aumento de tiempo (de 7,1 a 18,2 ms, el enlace de 1.000 km hasta el centro de datos). Con «Un enrutador no responde» eliges uno que calle: su línea aparece con <code>* * *</code>, pero la traza sigue y llega al destino. Alterna «Mostrar nombres» para ver cómo cambia la salida cuando no usas <code>-n</code>.</p><style>
+[id="11-lab-1"] .c11l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="11-lab-1"] .c11l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="11-lab-1"] .c11l1-sv{overflow-x:auto;max-width:100%}
+[id="11-lab-1"] svg.c11l1-svg{display:block;width:100%;min-width:700px;height:auto;font-family:var(--f-display)}
+[id="11-lab-1"] .c11l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="11-lab-1"] .c11l1-nodo{fill:var(--card);stroke:var(--line);stroke-width:1.4}
+[id="11-lab-1"] .c11l1-nodo.vis{fill:var(--accent-soft);stroke:var(--accent)}
+[id="11-lab-1"] .c11l1-nodo.fin{fill:var(--good-soft);stroke:var(--good)}
+[id="11-lab-1"] .c11l1-nodo.mudo{fill:var(--paper);stroke:var(--warm);stroke-dasharray:4 3}
+[id="11-lab-1"] .c11l1-nodo.cae{fill:var(--warm-soft);stroke:var(--warm)}
+[id="11-lab-1"] .c11l1-enl{stroke:var(--muted);stroke-width:2;fill:none}
+[id="11-lab-1"] .c11l1-enl.largo{stroke:var(--warm);stroke-width:3.5}
+[id="11-lab-1"] .c11l1-tx{fill:var(--ink);font:600 10.5px var(--f-display)}
+[id="11-lab-1"] .c11l1-ts{fill:var(--muted);font:500 9.5px var(--f-mono)}
+[id="11-lab-1"] .c11l1-tw{fill:var(--warm);font:700 10.5px var(--f-display)}
+[id="11-lab-1"] .c11l1-tg{fill:var(--good);font:700 10.5px var(--f-display)}
+[id="11-lab-1"] .c11l1-pkt{stroke-width:1.5}
+[id="11-lab-1"] .c11l1-pkt.ida{fill:var(--accent);stroke:var(--accent)}
+[id="11-lab-1"] .c11l1-pkt.vuelta{fill:var(--warm);stroke:var(--warm)}
+[id="11-lab-1"] .c11l1-pkt.ok{fill:var(--good);stroke:var(--good)}
+[id="11-lab-1"] .c11l1-ttl{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+[id="11-lab-1"] .c11l1-ttlt{fill:var(--ink);font:700 9.5px var(--f-mono)}
+[id="11-lab-1"] .c11l1-term{background:#14171f;color:#e8ecf4;border-radius:8px;padding:10px 12px;font:500 .78rem/1.55 var(--f-mono);overflow-x:auto;white-space:pre;min-height:12.5em}
+[id="11-lab-1"] .c11l1-term .p{color:#8b93a7}
+[id="11-lab-1"] .c11l1-term .e{color:#9db4ff}
+[id="11-lab-1"] .c11l1-term .x{color:#ff8166}
+[id="11-lab-1"] .c11l1-term .g{color:#7be0b0}
+[id="11-lab-1"] .c11l1-tabla{width:100%;border-collapse:collapse;font:500 .76rem var(--f-mono)}
+[id="11-lab-1"] .c11l1-tabla th,[id="11-lab-1"] .c11l1-tabla td{padding:2px 6px;border-bottom:1px solid var(--line);text-align:left}
+[id="11-lab-1"] .c11l1-tabla th{font:700 .66rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="11-lab-1"] .c11l1-tabla tr.mx td{background:var(--warm-soft);font-weight:700}
+[id="11-lab-1"] .c11l1-bar{display:inline-block;height:.7em;background:var(--accent);border-radius:3px;vertical-align:middle}
+[id="11-lab-1"] .c11l1-bar.mx{background:var(--warm)}
+[id="11-lab-1"] .c11l1-chk{display:flex;align-items:center;gap:8px;align-self:end}
+[id="11-lab-1"] .c11l1-rng{display:flex;align-items:center;gap:8px}
+[id="11-lab-1"] .c11l1-rng input{width:130px}
+[id="11-lab-1"] .c11l1-rng output{font:700 .9rem var(--f-mono);min-width:1.5em}
+</style>
+<div class="opciones">
+  <label>TTL de la sonda
+    <span class="c11l1-rng"><input id="c11l1-ttl" type="range" min="1" max="10" step="1" value="1"><output id="c11l1-ttlo" for="c11l1-ttl">1</output></span>
+  </label>
+  <label>Un enrutador no responde
+    <select id="c11l1-mudo">
+      <option value="0" selected>Todos responden</option>
+      <option value="4">El salto 4 (R-P) no responde</option>
+      <option value="6">El salto 6 (192.0.2.20) no responde</option>
+    </select>
+  </label>
+  <label class="c11l1-chk"><input type="checkbox" id="c11l1-nom"> Mostrar nombres (sin <code>-n</code>)</label>
+</div>
+<div class="btns" role="group" aria-label="Control de la traza" style="margin-top:10px">
+  <button type="button" class="primary" id="c11l1-paso">Paso (siguiente TTL)</button>
+  <button type="button" id="c11l1-send">Enviar con el TTL elegido</button>
+  <button type="button" id="c11l1-todo">Toda la traza</button>
+  <button type="button" id="c11l1-rs">Reiniciar</button>
+</div>
+<div class="c11l1-caja" style="margin-top:12px"><span class="c11l1-rot">El camino de la sonda, salto por salto</span><div class="c11l1-sv"><svg id="c11l1-svg" class="c11l1-svg" viewBox="0 0 860 170" role="img" aria-label="Camino de ocho saltos entre tu equipo y el destino 203.0.113.10; una sonda con un TTL creciente sale de tu equipo, se agota en el enrutador que corresponde a su TTL y regresa con un mensaje de tiempo excedido"></svg></div></div>
+<div class="c11l1-pan">
+  <div class="c11l1-caja"><span class="c11l1-rot">La salida de traceroute</span><div class="c11l1-term" id="c11l1-term" aria-live="polite"></div></div>
+  <div class="c11l1-caja"><span class="c11l1-rot">Cuánto sube el tiempo en cada salto</span><table class="c11l1-tabla" id="c11l1-tabla"></table></div>
+</div>
+<div class="readout texto" id="c11l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Es la red de juguete del capítulo (una casa, un operador FTTH de la región, su troncal y un centro de datos a unos 1.000 km); no hay red real ni se envía nada. Los tiempos del primer envío de cada salto son 1,5 · 4,8 · 5,4 · 5,9 · 6,4 · 7,1 · 18,2 · 20,0 ms; las otras dos sondas de cada línea varían unas décimas, como en una traza real. Los nombres de la opción «Mostrar nombres» también son de ejemplo (el dominio <code>.example</code> no existe en internet).</p></div></section>
+<section><h2>Preguntar al DNS: <code>nslookup</code>, <code>dig</code> y <code>Resolve-DnsName</code></h2><div class="prose"><p>Las personas usan nombres (<code>example.com</code>) y las redes usan direcciones (<code>203.0.113.10</code>). El <b>DNS</b> (<i>Domain Name System</i>, sistema de nombres de dominio) es la guía telefónica que los traduce, y su pregunta se hace antes que cualquier otra en una conexión: sin dirección no hay a quién mandar nada. Cómo funciona por dentro, con servidores raíz, autoritativos y cachés, es el tema de <a href="https://aaramirez.github.io/redes-de-computadoras/11-dns-a-fondo.html" target="_blank" rel="noopener">Redes de computadoras, capítulo 11</a>; aquí solo importa cómo preguntarle y cómo leer lo que responde.</p><p>Tu equipo no habla con el DNS del mundo: le pregunta a un <b>resolvedor</b> (<i>resolver</i>), que suele ser el router de tu casa o un servidor de tu operador, y ese hace el trabajo y se queda con la respuesta un tiempo para la próxima (la <b>caché</b>). Cada respuesta es un <b>registro</b> (<i>record</i>) con un tipo y un tiempo de vida (otro TTL, ahora en segundos, que no tiene que ver con el del <code>ping</code>: dice cuánto tiempo puede guardarse la respuesta). Los tipos que más se ven: <b>A</b> (nombre → dirección IPv4), <b>AAAA</b> (nombre → dirección IPv6), <b>MX</b> (qué servidor recibe el correo de un dominio), <b>NS</b> (quién responde por un dominio), <b>TXT</b> (texto libre, usado para verificaciones) y <b>CNAME</b> (un nombre que es alias de otro).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Resolve-DnsName example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Resolve-DnsName example.com -Type MX</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nslookup example.com</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>dig example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>dig +short example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>dig example.com MX</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>nslookup example.com</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>nslookup</code> existe en los tres sistemas, es el más antiguo y siempre estará a mano. <code>dig</code> (macOS lo trae; en Linux es el paquete <code>dnsutils</code> en Debian y Ubuntu y <code>bind-utils</code> en Fedora) imprime la respuesta completa, con una sección de <b>respuesta</b> y datos como el servidor que contestó y el tiempo. <code>Resolve-DnsName</code> es la versión de PowerShell en Windows y devuelve objetos. Con los nombres de este capítulo, que no existen en el DNS real (<code>.example</code> es un dominio reservado para eso), <code>dig chat.redes.example</code> daría algo así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">;; ANSWER SECTION:</span>
+<span class="ln">chat.redes.example.   300   IN   A   203.0.113.10</span>
+<span class="ln"></span>
+<span class="ln">;; Query time: 6 msec</span>
+<span class="ln">;; SERVER: 198.51.100.53#53(198.51.100.53)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>El nombre <code>chat.redes.example</code> tiene un registro <b>A</b> que apunta a <code>203.0.113.10</code>, la respuesta se puede guardar 300 segundos, y contestó el resolvedor <code>198.51.100.53</code> en 6 ms. Con <code>example.com</code> verás algo parecido, y podrás notar que hoy responde con <b>varias</b> direcciones (los grandes sitios reparten la carga entre varias) y que su registro MX es un solo punto, <code>.</code>: es la forma estándar de decir «este dominio no recibe correo» (<a href="https://www.rfc-editor.org/rfc/rfc7505" target="_blank" rel="noopener">RFC 7505</a>).</p><p>Tres fallos distintos, tres mensajes distintos: <code>NXDOMAIN</code> (<i>non-existent domain</i>) o «DNS name does not exist» es que el nombre no existe, casi siempre un error de escritura; <code>SERVFAIL</code> es que el servidor de nombres tuvo un problema al resolverlo; y un <b>tiempo de espera agotado</b> (<i>timeout</i>) sin respuesta suele ser que no llegas a tu resolvedor. Y una pista que aclara muchos misterios: <code>ping</code> y <code>curl</code> usan el <b>mismo traductor que usa el sistema</b> (que también lee el archivo <code>hosts</code>, visto en el <a href="08-usuarios-y-permisos.html">capítulo 8</a>, y la caché local), pero <code>dig</code> y <code>nslookup</code> <b>preguntan al DNS directamente</b>. Si un nombre resuelve con <code>dig</code> y no con <code>ping</code>, sospecha de ese archivo.</p></div><figure class="fig fig-flujo" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 390" style="min-width:700px" role="img" aria-label="Cómo se resuelve un nombre, en tres pasos. Uno: tu equipo le pregunta a su resolvedor, 198.51.100.53, cuál es la dirección de chat.redes.example. Dos: si el resolvedor no la tiene guardada, la pregunta al servidor autoritativo ns1.redes.example, 203.0.113.53, que responde con un registro A, 203.0.113.10, válido 300 segundos. Tres: el resolvedor responde a tu equipo con esa dirección y la guarda 300 segundos. Con la dirección, tu equipo ya puede abrir la conexión." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f113-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f113-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f113-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f113-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">CÓMO SE RESUELVE UN NOMBRE: TRES PASOS</text>
+<rect x="30" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="130.0" y="56" class="t t-s t-b" text-anchor="middle">Tu equipo</text>
+<text x="130.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">192.168.1.23</text>
+<line x1="130" y1="82" x2="130" y2="330" class="vida"/>
+<rect x="350" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="450.0" y="56" class="t t-s t-b" text-anchor="middle">Resolvedor</text>
+<text x="450.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">198.51.100.53</text>
+<line x1="450" y1="82" x2="450" y2="330" class="vida"/>
+<rect x="670" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="770.0" y="56" class="t t-s t-b" text-anchor="middle">Servidor autoritativo</text>
+<text x="770.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">ns1.redes.example</text>
+<line x1="770" y1="82" x2="770" y2="330" class="vida"/>
+<circle cx="160" cy="112" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="160" y="116" class="t t-s t-b" text-anchor="middle">1</text>
+<line x1="134" y1="120" x2="446" y2="120" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f113-a)"/>
+<text x="290" y="108" class="t t-s" text-anchor="middle">¿chat.redes.example?  (tipo A)</text>
+<circle cx="480" cy="160" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="480" y="164" class="t t-s t-b" text-anchor="middle">2</text>
+<line x1="454" y1="168" x2="766" y2="168" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f113-a)"/>
+<text x="610" y="156" class="t t-s" text-anchor="middle">(si no la tiene en caché) pregunta</text>
+<line x1="766" y1="214" x2="454" y2="214" style="stroke:var(--good);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f113-g)"/>
+<text x="610" y="206" class="t t-s" text-anchor="middle">203.0.113.10  (válida 300 s)</text>
+<circle cx="160" cy="252" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="160" y="256" class="t t-s t-b" text-anchor="middle">3</text>
+<line x1="446" y1="262" x2="134" y2="262" style="stroke:var(--good);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f113-g)"/>
+<text x="290" y="250" class="t t-s" text-anchor="middle">203.0.113.10  (la guarda 300 s)</text>
+<rect x="20" y="290" width="860" height="80" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="30" y="309" class="t t-s t-b" text-anchor="start">Con la dirección en la mano, tu equipo abre la conexión</text>
+<text x="30" y="328" class="t t-s" text-anchor="start">Una segunda consulta dentro de los 300 segundos ya no sale del resolvedor: responde desde su caché, en un par de milisegundos.</text>
+<text x="30" y="344" class="t t-s" text-anchor="start">ping y curl usan el traductor del sistema (que lee también el archivo hosts); dig y nslookup preguntan al DNS directamente.</text>
+</svg></div><figcaption><b>Cómo se resuelve un nombre, en tres pasos.</b> Tu equipo le pregunta «¿cuál es la dirección de <code>chat.redes.example</code>?» a su resolvedor (<code>198.51.100.53</code>). Si el resolvedor no la tiene guardada, la pide a los servidores que son autoridad para ese dominio (<code>ns1.redes.example</code>, <code>203.0.113.53</code>) y responde con ella, que guarda 300 segundos. Tu equipo recibe <code>203.0.113.10</code> y recién entonces puede abrir la conexión.</figcaption></figure></section>
+<section><h2>Pedir una página sin navegador: <code>curl</code> e <code>Invoke-WebRequest</code></h2><div class="prose"><p>Un navegador hace por ti muchas cosas a la vez. <code>curl</code> hace <b>una sola</b>, la que le pides, y te deja ver cada detalle. Es la herramienta que usan quienes escriben scripts que bajan datos, prueban un servicio web o dicen «a mí sí me responde». La pregunta que contesta es la cuarta: <b>¿responde el servicio?</b></p><p>El navegador, cuando pides una página, envía una <b>petición</b> HTTP (<i>Hypertext Transfer Protocol</i>, protocolo de transferencia de hipertexto) con un <b>método</b> (<code>GET</code> para pedir una página, el más común), una <b>ruta</b> (<code>/</code>, <code>/producto/SKU-00088</code>) y unas <b>cabeceras</b> (<i>headers</i>: líneas con datos como el sitio al que preguntas, el programa que lo pide o los tipos de contenido que aceptas). El servidor responde con un <b>código de estado</b> (<i>status code</i>), sus propias cabeceras y el cuerpo (el <b>HTML</b>, <i>HyperText Markup Language</i>, el lenguaje en que está escrita la página). Los códigos son los que contaste en el registro del servidor de <code>oficina/</code> en el <a href="04-ver-y-buscar.html">capítulo 4</a>: <b>200</b> (todo bien), <b>302</b> (redirige a otra dirección), <b>404</b> (no existe esa ruta) y <b>500</b> (el servidor falló). Las reglas completas del protocolo están en el <a href="https://www.rfc-editor.org/rfc/rfc9110" target="_blank" rel="noopener">RFC 9110</a>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>curl.exe https://example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -I https://example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Invoke-WebRequest https://example.com).StatusCode</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>curl https://example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -I https://example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s -o /dev/null -w '%{http_code}\n' https://example.com</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>curl https://example.com</code> imprime el cuerpo de la página. <code>-I</code> pide solo las cabeceras (el método <code>HEAD</code>): para saber si responde y qué código da, es lo más barato. <code>-s</code> (silencioso) quita la barra de progreso, <code>-o</code> manda el cuerpo a un archivo (<code>/dev/null</code> en Bash es «a ninguna parte», <code>NUL</code> en Windows) y <code>-w '%{http_code}\n'</code> imprime el código de estado al final. <code>-L</code> sigue las redirecciones (los 301 y 302) en lugar de detenerse en ellas. Dos precauciones: <b>en Windows PowerShell 5.1, <code>curl</code> es un alias de <code>Invoke-WebRequest</code></b> y no el programa de este capítulo, por eso se escribe <code>curl.exe</code>; en PowerShell 7 ese alias ya no existe. Y <code>curl</code> de Windows 10 (versión 1803 o posterior) y de Windows 11 viene instalado en <code>C:\Windows\System32</code>.</p><p><code>Invoke-WebRequest</code> es la forma «de objetos» de pedir una página: devuelve un objeto con <code>StatusCode</code>, <code>Headers</code> y <code>Content</code>, que se filtra y se elige como cualquier otro del <a href="06-powershell-y-los-objetos.html">capítulo 6</a>. Su hermano <code>Invoke-RestMethod</code> es el que se usa con servicios que devuelven datos (<b>JSON</b>, <i>JavaScript Object Notation</i>, un formato de datos): convierte la respuesta directamente en objetos. En Windows PowerShell 5.1 conviene añadir <code>-UseBasicParsing</code>.</p><p><code>curl -v</code> (<i>verbose</i>, detallado) es el que revela las capas, y es la mejor excusa para entender qué ocurre entre que escribes una dirección y que ves la página. Un extracto real, recortado, contra <code>example.com</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">* Host example.com:443 was resolved.</span>
+<span class="ln">* IPv4: 172.66.147.243, 104.20.23.154</span>
+<span class="ln">*   Trying 172.66.147.243:443...</span>
+<span class="ln">* ALPN: curl offers http/1.1</span>
+<span class="ln">* ALPN: server accepted http/1.1</span>
+<span class="ln">* Established connection to example.com (172.66.147.243 port 443)</span>
+<span class="ln">&gt; GET / HTTP/1.1</span>
+<span class="ln">&gt; Host: example.com</span>
+<span class="ln">&gt; User-Agent: curl/8.18.0</span>
+<span class="ln">&gt; Accept: */*</span>
+<span class="ln">&gt;</span>
+<span class="ln">&lt; HTTP/1.1 200 OK</span>
+<span class="ln">&lt; Content-Type: text/html; charset=utf-8</span>
+<span class="ln">&lt; Server: cloudflare</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>ALPN</code> (<i>Application-Layer Protocol Negotiation</i>, negociación del protocolo de aplicación) es el paso en que cliente y servidor acuerdan qué versión de HTTP usarán. Las líneas que empiezan con <code>*</code> son comentarios de <code>curl</code> sobre lo que está haciendo (resolver el nombre, conectar). Las que empiezan con <code>&gt;</code> son lo que <b>envías</b>, la petición. Las que empiezan con <code>&lt;</code> son lo que <b>recibes</b>, la respuesta. (Los detalles del cifrado cambian con la versión y la biblioteca de cada equipo: en Windows verás menos líneas de las que mostraría un Linux.) Cada fase tarda, y <code>curl</code> puede decirte cuánto: <code>-w</code> acepta variables como <code>%{time_namelookup}</code> (cuánto tardó el DNS), <code>%{time_connect}</code> (cuándo terminó la conexión TCP), <code>%{time_appconnect}</code> (cuándo terminó el cifrado <b>TLS</b>, <i>Transport Layer Security</i>, seguridad de la capa de transporte) y <code>%{time_total}</code>; son tiempos <b>acumulados</b> desde el inicio.</p></div><figure class="fig fig-flujo" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 620" style="min-width:700px" role="img" aria-label="Una petición curl -v en cuatro capas. DNS: curl pregunta al resolvedor la dirección de chat.redes.example y recibe 203.0.113.10. TCP: se abre la conexión con tres mensajes, SYN, SYN-ACK y ACK, un viaje de ida y vuelta de unos 20 milisegundos. TLS: el saludo de cifrado, un viaje de ida y vuelta en TLS 1.3, con ClientHello, ServerHello con certificado y Finished. HTTP: la petición GET barra y la respuesta 200 OK, otro viaje de ida y vuelta. Cada capa se apoya en la anterior. Abajo, los tiempos acumulados que mide curl con la opción -w." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f114-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f114-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f114-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f114-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">UNA PETICIÓN  curl -v  EN CUATRO CAPAS</text>
+<rect x="10" y="92" width="880" height="98" rx="6" style="fill:var(--accent-soft);opacity:.5"/>
+<rect x="10" y="194" width="880" height="102" rx="6" style="fill:var(--good-soft);opacity:.5"/>
+<rect x="10" y="300" width="880" height="94" rx="6" style="fill:var(--warm-soft);opacity:.5"/>
+<rect x="10" y="398" width="880" height="92" rx="6" style="fill:var(--card);opacity:.5"/>
+<rect x="175" y="36" width="190" height="44" rx="6" class="caja"/>
+<text x="270.0" y="56" class="t t-s t-b" text-anchor="middle">curl (tu equipo)</text>
+<text x="270.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">192.168.1.23</text>
+<line x1="270" y1="82" x2="270" y2="490" class="vida"/>
+<rect x="445" y="36" width="190" height="44" rx="6" class="caja"/>
+<text x="540.0" y="56" class="t t-s t-b" text-anchor="middle">Resolvedor DNS</text>
+<text x="540.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">198.51.100.53</text>
+<line x1="540" y1="82" x2="540" y2="490" class="vida"/>
+<rect x="695" y="36" width="190" height="44" rx="6" class="caja"/>
+<text x="790.0" y="56" class="t t-s t-b" text-anchor="middle">Servidor</text>
+<text x="790.0" y="72" class="t t-s t-mono t-m" text-anchor="middle">203.0.113.10</text>
+<line x1="790" y1="82" x2="790" y2="490" class="vida"/>
+<text x="22" y="116" class="t t-s t-b" text-anchor="start">1 · DNS</text>
+<text x="22" y="134" class="t t-s t-m" text-anchor="start">un viaje al resolvedor</text>
+<text x="22" y="218" class="t t-s t-b" text-anchor="start">2 · TCP</text>
+<text x="22" y="236" class="t t-s t-m" text-anchor="start">SYN, SYN-ACK, ACK</text>
+<text x="22" y="324" class="t t-s t-b" text-anchor="start">3 · TLS 1.3</text>
+<text x="22" y="342" class="t t-s t-m" text-anchor="start">saludo y certificado</text>
+<text x="22" y="422" class="t t-s t-b" text-anchor="start">4 · HTTP</text>
+<text x="22" y="440" class="t t-s t-m" text-anchor="start">petición y respuesta</text>
+<line x1="274" y1="126" x2="536" y2="126" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f114-a)"/>
+<text x="405" y="118" class="t t-s" text-anchor="middle">¿chat.redes.example?</text>
+<line x1="536" y1="160" x2="274" y2="160" style="stroke:var(--accent);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f114-a)"/>
+<text x="405" y="152" class="t t-s" text-anchor="middle">203.0.113.10</text>
+<line x1="274" y1="226" x2="786" y2="226" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f114-g)"/>
+<text x="665" y="218" class="t t-s" text-anchor="middle">SYN</text>
+<line x1="786" y1="254" x2="274" y2="254" style="stroke:var(--good);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f114-g)"/>
+<text x="665" y="246" class="t t-s" text-anchor="middle">SYN-ACK</text>
+<line x1="274" y1="282" x2="786" y2="282" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f114-g)"/>
+<text x="665" y="274" class="t t-s" text-anchor="middle">ACK  (conexión abierta)</text>
+<line x1="274" y1="326" x2="786" y2="326" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f114-w)"/>
+<text x="665" y="318" class="t t-s" text-anchor="middle">ClientHello (suites de cifrado)</text>
+<line x1="786" y1="354" x2="274" y2="354" style="stroke:var(--warm);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f114-w)"/>
+<text x="665" y="346" class="t t-s" text-anchor="middle">ServerHello + certificado + Finished</text>
+<line x1="274" y1="382" x2="786" y2="382" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f114-w)"/>
+<text x="665" y="374" class="t t-s" text-anchor="middle">Finished: desde aquí, todo va cifrado</text>
+<line x1="274" y1="430" x2="786" y2="430" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f114-m)"/>
+<text x="665" y="422" class="t t-s t-mono" text-anchor="middle">GET /  (Host: chat.redes.example)</text>
+<line x1="786" y1="470" x2="274" y2="470" style="stroke:var(--muted);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f114-m)"/>
+<text x="665" y="462" class="t t-s t-mono" text-anchor="middle">HTTP/2 200 + cabeceras + la página</text>
+<rect x="20" y="506" width="860" height="100" rx="6" class="caja"/>
+<text x="30" y="525" class="t t-s t-b" text-anchor="start">Qué mide  curl -w  (tiempos acumulados desde el inicio; ejemplo con 20 ms de ida y vuelta)</text>
+<text x="30" y="544" class="t t-s t-mono" text-anchor="start">time_namelookup 0,006 s   time_connect 0,026 s   time_appconnect 0,048 s   time_total 0,073 s</text>
+<text x="30" y="560" class="t t-s" text-anchor="start">Si falla el DNS, curl termina con código 6; si nadie atiende en el puerto, con 7; si el certificado no vale, con 60.</text>
+<text x="30" y="576" class="t t-s" text-anchor="start">Si llegó hasta HTTP y el servidor responde 404 o 500, curl termina con 0: el transporte funcionó.</text>
+</svg></div><figcaption><b>Una petición <code>curl -v</code> en cuatro capas.</b> Primero el DNS: se resuelve el nombre en una dirección. Después TCP: la conexión se abre con tres mensajes (<i>synchronize</i>, <i>synchronize-acknowledge</i> y <i>acknowledge</i>: SYN, SYN-ACK y ACK), un viaje de ida y vuelta. Después TLS (<i>Transport Layer Security</i>): el saludo de cifrado, que en TLS 1.3 cuesta otro viaje de ida y vuelta. Al final HTTP: la petición <code>GET /</code> y la respuesta <code>200 OK</code>, un último viaje. Cada capa se apoya en la anterior; si falla una, no existen las siguientes, y <code>curl</code> responde con un código de salida distinto en cada caso.</figcaption></figure><div class="prose"><p>Esas cuatro capas son el mapa de lo que puede fallar al abrir una página. Si falla el nombre, <code>curl</code> termina con el código de salida 6 (<i>Could not resolve host</i>); si el nombre resuelve pero nadie atiende en el puerto, con 7 (<i>Failed to connect</i>); si el certificado no es válido, con 60; y si todo el transporte funcionó y el servidor responde <code>404</code> o <code>500</code>, <b><code>curl</code> termina con 0</b>, porque el problema no es de la red: es de la aplicación. La conexión TCP está en <a href="https://aaramirez.github.io/redes-de-computadoras/08-tcp.html" target="_blank" rel="noopener">Redes de computadoras, capítulo 8</a>; el protocolo HTTP actual y <b>QUIC</b> (un protocolo de transporte moderno, sobre UDP), en <a href="https://aaramirez.github.io/redes-de-computadoras/10-quic-y-http-por-debajo.html" target="_blank" rel="noopener">el capítulo 10</a>.</p></div><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Una petición HTTP con <code>curl -v</code>, desarmada: qué es de DNS, qué de TCP, qué de TLS y qué de HTTP</h3></div><p class="hint">Elige la dirección (<code>https://</code> o <code>http://</code>) y qué falla: nada, el nombre, el puerto, el certificado o la página. Con «Paso» avanza línea por línea por la salida de <code>curl -v</code>; cada línea se pinta del color de su capa (DNS, TCP, TLS, HTTP) y a la derecha se acumulan los tiempos que mediría <code>-w</code>. Cuando la falla que elegiste ocurre, la salida se detiene exactamente en esa capa y aparece el mensaje y el código de salida reales de <code>curl</code>. Con <code>http://</code> no hay capa TLS: compara cuánto menos tarda y por qué no deberías usarla para enviar datos.</p><style>
+[id="11-lab-2"] .c11l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="11-lab-2"] .c11l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="11-lab-2"] .c11l2-pan{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
+[id="11-lab-2"] .c11l2-capas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+[id="11-lab-2"] .c11l2-capa{border:1.5px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 9px;min-width:0}
+[id="11-lab-2"] .c11l2-capa b{display:block;font:700 .8rem var(--f-display)}
+[id="11-lab-2"] .c11l2-capa span{display:block;font:500 .72rem var(--f-display);color:var(--muted)}
+[id="11-lab-2"] .c11l2-capa.d{border-color:var(--accent)} [id="11-lab-2"] .c11l2-capa.d b{color:var(--accent)}
+[id="11-lab-2"] .c11l2-capa.t{border-color:var(--good)} [id="11-lab-2"] .c11l2-capa.t b{color:var(--good)}
+[id="11-lab-2"] .c11l2-capa.s{border-color:var(--ink)} [id="11-lab-2"] .c11l2-capa.s b{color:var(--ink)}
+[id="11-lab-2"] .c11l2-capa.h{border-color:var(--muted)} [id="11-lab-2"] .c11l2-capa.h b{color:var(--muted)}
+[id="11-lab-2"] .c11l2-capa.act{background:var(--accent-soft)}
+[id="11-lab-2"] .c11l2-capa.fallo{background:var(--warm-soft);border-color:var(--warm)}
+[id="11-lab-2"] .c11l2-capa.fallo span{color:var(--warm);font-weight:700}
+[id="11-lab-2"] .c11l2-capa.pend{opacity:.45}
+[id="11-lab-2"] .c11l2-capa.hecho span{color:var(--good);font-weight:700}
+[id="11-lab-2"] .c11l2-term{background:#14171f;color:#e8ecf4;border-radius:8px;padding:10px 12px;font:500 .74rem/1.55 var(--f-mono);overflow-x:auto;min-height:18em}
+[id="11-lab-2"] .c11l2-l{display:block;white-space:pre;border-left:3px solid transparent;padding-left:6px}
+[id="11-lab-2"] .c11l2-l.d{border-left-color:#9db4ff}
+[id="11-lab-2"] .c11l2-l.t{border-left-color:#7be0b0}
+[id="11-lab-2"] .c11l2-l.s{border-left-color:#e8ecf4}
+[id="11-lab-2"] .c11l2-l.h{border-left-color:#8b93a7}
+[id="11-lab-2"] .c11l2-l.err{color:#ff8166;font-weight:700;background:rgba(255,129,102,.12)}
+[id="11-lab-2"] .c11l2-l.act{background:rgba(157,180,255,.18)}
+[id="11-lab-2"] .c11l2-l.fin{color:#8b93a7}
+[id="11-lab-2"] .c11l2-tabla{width:100%;border-collapse:collapse;font:500 .76rem var(--f-mono)}
+[id="11-lab-2"] .c11l2-tabla td{padding:3px 6px;border-bottom:1px solid var(--line)}
+[id="11-lab-2"] .c11l2-tabla td:last-child{text-align:right;font-weight:700}
+[id="11-lab-2"] .c11l2-tabla tr.vacio td{color:var(--muted);font-weight:500}
+[id="11-lab-2"] .c11l2-gl{font:500 .8rem var(--f-display);margin:8px 0 0;color:var(--ink)}
+@media (max-width:700px){[id="11-lab-2"] .c11l2-pan{grid-template-columns:1fr}[id="11-lab-2"] .c11l2-capas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="opciones">
+  <label>Dirección que pides
+    <select id="c11l2-url">
+      <option value="https" selected>https://chat.redes.example/</option>
+      <option value="http">http://chat.redes.example/</option>
+    </select>
+  </label>
+  <label>Qué falla
+    <select id="c11l2-falla">
+      <option value="nada" selected>Nada: todo funciona</option>
+      <option value="dns">El nombre no resuelve (DNS)</option>
+      <option value="tcp">Nadie atiende en el puerto (TCP)</option>
+      <option value="tls">El certificado no es válido (TLS; solo con https://)</option>
+      <option value="http">La página no existe (404)</option>
+    </select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Control de la petición" style="margin-top:10px">
+  <button type="button" class="primary" id="c11l2-paso">Paso</button>
+  <button type="button" id="c11l2-fase">Hasta el final de la capa</button>
+  <button type="button" id="c11l2-todo">Todos los pasos</button>
+  <button type="button" id="c11l2-rs">Reiniciar</button>
+</div>
+<div class="c11l2-capas" id="c11l2-capas"></div>
+<div class="c11l2-pan">
+  <div class="c11l2-caja"><span class="c11l2-rot" id="c11l2-cab">La salida de curl -v</span><div class="c11l2-term" id="c11l2-term" aria-live="polite"></div><p class="c11l2-gl" id="c11l2-gl"></p></div>
+  <div class="c11l2-caja"><span class="c11l2-rot">Lo que mediría curl -w (acumulado)</span><table class="c11l2-tabla" id="c11l2-tabla"></table></div>
+</div>
+<div class="readout texto" id="c11l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación didáctica de <code>curl -v</code> con un servidor de juguete (<code>chat.redes.example</code>, <code>203.0.113.10</code>, resolvedor <code>198.51.100.53</code>, 20 ms de ida y vuelta). Los nombres y las direcciones no existen en internet. Las líneas son representativas: el texto exacto de los avisos de TLS cambia con la versión de <code>curl</code> y con la biblioteca de cifrado de tu equipo (en Windows verás menos líneas que en Linux). <code>*</code> son comentarios de <code>curl</code>, <code>&gt;</code> lo que envías y <code>&lt;</code> lo que recibes.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Contesta las preguntas 2, 3 y 4 sobre <code>example.com</code> y mide el camino</h3></div><p>Es la parte final del diagnóstico: preguntas al DNS, miras el camino y pides la página. Solo lees, contra un dominio hecho para pruebas. Los números cambiarán según tu conexión, y la traza de <code>tracert</code> o <code>traceroute</code> puede llevar unos segundos.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Resolve-DnsName example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tracert -d example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -I https://example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -s -o NUL -w "dns %{time_namelookup} tcp %{time_connect} tls %{time_appconnect} total %{time_total}\n" https://example.com</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>dig example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>traceroute -n example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -I https://example.com</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -s -o /dev/null -w 'dns %{time_namelookup} tcp %{time_connect} tls %{time_appconnect} total %{time_total}\n' https://example.com</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el DNS devuelve <b>más de una dirección</b>. La traza tiene varios saltos, con tiempos que crecen, y probablemente alguna línea con <code>*</code> en la que no hubo respuesta pero la traza continuó. La respuesta de <code>curl -I</code> empieza por <code>HTTP/1.1 200 OK</code> o <code>HTTP/2 200</code>. En la última línea, los tiempos van <b>creciendo</b> (son acumulados): la diferencia entre <code>dns</code> y <code>tcp</code> es lo que tardó la conexión, y entre <code>tcp</code> y <code>tls</code>, el saludo de cifrado. En Linux, si <code>dig</code> o <code>traceroute</code> no existen, el mensaje será «command not found» (código 127, del <a href="10-entorno-y-programas.html">capítulo 10</a>): instálalos con <code>apt</code> (<code>dnsutils</code> y <code>traceroute</code>) o usa <code>nslookup</code> y <code>tracepath</code>.</p></div></section>
+<section><h2>Entrar a otra máquina: SSH, claves y <code>ssh-keygen</code></h2><div class="prose"><p>Hasta aquí, todos los comandos se ejecutaron en tu equipo. <b>SSH</b> (<i>Secure Shell</i>, intérprete de comandos seguro) te deja abrir una terminal <b>en otra máquina</b>, por la red, con todo el tráfico cifrado. Es la forma habitual de administrar servidores y es lo que casi todo el mundo usa para llegar a una máquina Linux remota. Lo que escribes en tu teclado viaja cifrado hasta allá y lo que la máquina remota imprime vuelve cifrado hasta tu pantalla; el resto del curso (<code>ls</code>, <code>cd</code>, <code>grep</code>, tuberías) funciona <b>igual</b> en esa terminal remota.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es una llave maestra de verdad. Una puerta de oficina con cerradura común se abre con una llave que puede copiarse y prestarse. En SSH, tú guardas una llave que <b>nunca sale de tu equipo</b>; en el servidor queda solo la cerradura, hecha a la medida de esa llave, que no sirve para abrir nada más. Cuando llegas, el servidor te hace una pregunta que solo puede contestar quien tenga la llave, y tú la contestas sin entregársela.</p></div><div class="prose"><p>La forma más sencilla es <code>ssh usuario@servidor</code>, con el usuario que existe en la otra máquina y su nombre o dirección; <code>-p</code> fija un puerto distinto del 22 habitual:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>ssh usuario@servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ssh -p 2220 usuario@servidor</code><button type="button" class="copiar">Copiar</button></div></div></div><p>(En Windows el cliente <code>ssh</code> viene incluido como una característica opcional que suele estar instalada en Windows 10 desde la versión 1809 y en Windows 11; si PowerShell no lo reconoce, se activa en «Configuración» → «Aplicaciones» → «Características opcionales», con permisos de administrador, algo que aquí se explica y no se hace.)</p><p>La primera vez que te conectas, SSH muestra algo así: «<i>The authenticity of host … can't be established. ED25519 key fingerprint is <code>SHA256:…</code>. Are you sure you want to continue connecting?</i>». Está preguntando si quieres confiar en esa máquina: te muestra la <b>huella</b> (<i>fingerprint</i>) de su <b>clave de servidor</b> (<i>host key</i>), el identificador con el que se presenta. Si respondes <code>yes</code>, la guarda en <code>~/.ssh/known_hosts</code>, y las siguientes veces la compara. Si un día esa huella <b>cambia</b>, SSH se detiene con un enorme <code>WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED</code> y no te deja continuar: puede ser que reinstalaron el servidor, o que alguien se haga pasar por él. Con un servidor propio, la huella se compara con la que da quien lo administra; no se ignora esa advertencia y no se apaga la verificación.</p><p>Para identificarte hay dos caminos. La <b>contraseña</b>, que viaja cifrada pero que alguien podría adivinar o robar, y la <b>clave</b> (el par de llaves), que es lo que se usa en serio. <code>ssh-keygen</code> crea el par: una <b>clave privada</b> (el secreto, que nunca sale de tu equipo y se protege con una frase de paso, <i>passphrase</i>) y una <b>clave pública</b> (se puede dar a cualquiera). Pones la pública en el servidor, en el archivo <code>~/.ssh/authorized_keys</code> de tu usuario, y a partir de ahí el servidor sabe a quién abrirle.</p></div><figure class="fig fig-arquitectura" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 480" style="min-width:700px" role="img" aria-label="Cómo entra una clave SSH. A la izquierda, tu equipo con la clave privada, id_ed25519, que no sale nunca de ahí, y la clave pública, id_ed25519.pub. La pública se copia una sola vez al archivo authorized_keys del servidor. Al conectar, el servidor envía un desafío; tu equipo lo firma con la clave privada y devuelve solo la firma; el servidor la comprueba con la pública y abre la sesión. La clave privada nunca viaja por la red." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f115-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f115-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f115-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f115-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">CÓMO ENTRA UNA CLAVE SSH: LA PRIVADA NUNCA VIAJA</text>
+<rect x="10" y="44" width="330" height="330" rx="8" style="fill:var(--accent-soft);opacity:.45"/>
+<rect x="560" y="44" width="330" height="330" rx="8" style="fill:var(--good-soft);opacity:.45"/>
+<text x="24" y="66" class="t t-xs t-b t-m" text-anchor="start">TU EQUIPO</text>
+<text x="574" y="66" class="t t-xs t-b t-m" text-anchor="start">EL SERVIDOR</text>
+<rect x="30" y="84" width="290" height="70" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="40" y="104" class="t t-s t-b t-mono" text-anchor="start">~/.ssh/id_ed25519</text>
+<text x="40" y="120" class="t t-s" text-anchor="start">clave PRIVADA: nunca sale de aquí</text>
+<text x="40" y="136" class="t t-s" text-anchor="start">permisos 600, con frase de paso</text>
+<rect x="30" y="170" width="290" height="70" rx="6" class="caja"/>
+<text x="40" y="190" class="t t-s t-b t-mono" text-anchor="start">~/.ssh/id_ed25519.pub</text>
+<text x="40" y="206" class="t t-s" text-anchor="start">clave PÚBLICA: se puede dar a todos</text>
+<text x="40" y="222" class="t t-s" text-anchor="start">una línea que empieza con ssh-ed25519</text>
+<rect x="580" y="84" width="290" height="70" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="590" y="104" class="t t-s t-b t-mono" text-anchor="start">~/.ssh/authorized_keys</text>
+<text x="590" y="120" class="t t-s" text-anchor="start">las claves públicas que abren</text>
+<text x="590" y="136" class="t t-s" text-anchor="start">la cuenta de este usuario</text>
+<rect x="580" y="170" width="290" height="70" rx="6" class="caja"/>
+<text x="590" y="190" class="t t-s t-b t-mono" text-anchor="start">~/.ssh/known_hosts  (en tu equipo)</text>
+<text x="590" y="206" class="t t-s" text-anchor="start">la huella del servidor, guardada la</text>
+<text x="590" y="222" class="t t-s" text-anchor="start">primera vez que dijiste «yes»</text>
+<line x1="322" y1="205" x2="578" y2="120" style="stroke:var(--accent);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f115-a)"/>
+<text x="450" y="138" class="t t-s t-b" text-anchor="middle">una sola vez:</text>
+<text x="450" y="156" class="t t-s t-mono" text-anchor="middle">ssh-copy-id</text>
+<circle cx="30" cy="300" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="30" y="304" class="t t-s t-b" text-anchor="middle">1</text>
+<line x1="60" y1="300" x2="548" y2="300" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f115-a)"/>
+<text x="300" y="290" class="t t-s" text-anchor="middle">quiero entrar como  usuario</text>
+<circle cx="30" cy="328" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="30" y="332" class="t t-s t-b" text-anchor="middle">2</text>
+<line x1="548" y1="328" x2="60" y2="328" style="stroke:var(--good);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f115-g)"/>
+<text x="300" y="318" class="t t-s" text-anchor="middle">desafío al azar  (nonce)</text>
+<circle cx="30" cy="356" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="30" y="360" class="t t-s t-b" text-anchor="middle">3</text>
+<line x1="60" y1="356" x2="548" y2="356" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f115-a)"/>
+<text x="300" y="346" class="t t-s" text-anchor="middle">FIRMA del desafío (hecha con la privada)</text>
+<rect x="20" y="392" width="860" height="76" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="30" y="411" class="t t-s t-b" text-anchor="start">El servidor comprueba la firma con la pública y abre la sesión</text>
+<text x="30" y="430" class="t t-s" text-anchor="start">Solo quien tiene la clave privada puede producir esa firma, y la firma no sirve para otro desafío.</text>
+<text x="30" y="446" class="t t-s" text-anchor="start">Por eso, aunque alguien escuche toda la conversación, no puede reutilizarla: nunca vio la clave privada.</text>
+</svg></div><figcaption><b>Cómo entra una clave SSH.</b> A la izquierda, tu equipo con la clave privada (<code>id_ed25519</code>, no sale nunca de ahí) y la pública (<code>id_ed25519.pub</code>). La pública se copia una sola vez a <code>~/.ssh/authorized_keys</code> del servidor (flecha punteada). Al conectar, el servidor manda un desafío; tu equipo lo firma con la clave privada y devuelve la firma; el servidor la comprueba con la pública y abre la sesión. La clave privada nunca viaja.</figcaption></figure><figure class="fig fig-flujo" id="11-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 560" style="min-width:700px" role="img" aria-label="Autenticación SSH por clave, paso a paso, entre tu equipo y el servidor. Primera fase, solo la primera vez: uno, tu equipo se conecta con ssh usuario@servidor; dos, el servidor responde con su clave de servidor y tu equipo muestra la huella; si aceptas con yes, la guarda en known_hosts. Segunda fase, en cada conexión: tres, tu equipo dice con qué clave pública quiere entrar; el servidor busca esa clave en authorized_keys; cuatro, el servidor envía un desafío, datos al azar; tu equipo lo firma con la clave privada, que no sale de su equipo; cinco, devuelve solo la firma; el servidor la comprueba con la clave pública y, si coincide, seis, abre la sesión." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f116-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f116-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f116-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">AUTENTICACIÓN SSH POR CLAVE: HUELLA DEL SERVIDOR, DESAFÍO Y FIRMA</text>
+<rect x="50" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="150" y="56" class="t t-s t-b" text-anchor="middle">Tu equipo</text>
+<text x="150" y="72" class="t t-s t-m" text-anchor="middle">tiene la clave privada</text>
+<line x1="150" y1="82" x2="150" y2="530" class="vida"/>
+<rect x="420" y="36" width="200" height="44" rx="6" class="caja"/>
+<text x="520" y="56" class="t t-s t-b" text-anchor="middle">Servidor</text>
+<text x="520" y="72" class="t t-s t-m" text-anchor="middle">tiene la clave pública</text>
+<line x1="520" y1="82" x2="520" y2="530" class="vida"/>
+
+<rect x="664" y="96" width="216" height="150" rx="6" class="caja" style="fill:var(--accent-soft);opacity:.7"/>
+<text x="676" y="118" class="t t-s t-b" text-anchor="start">Fase 1: ¿es ese el servidor?</text>
+<text x="676" y="136" class="t t-s t-m" text-anchor="start">Solo la primera vez. Tú</text>
+<text x="676" y="150" class="t t-s t-m" text-anchor="start">compruebas la huella y se</text>
+<text x="676" y="164" class="t t-s t-m" text-anchor="start">guarda; después se compara</text>
+<text x="676" y="178" class="t t-s t-m" text-anchor="start">sola. Si cambia, SSH avisa.</text>
+<rect x="664" y="256" width="216" height="270" rx="6" class="caja" style="fill:var(--accent-soft);opacity:.7"/>
+<text x="676" y="278" class="t t-s t-b" text-anchor="start">Fase 2: ¿eres tú?</text>
+<text x="676" y="296" class="t t-s t-m" text-anchor="start">En cada conexión. El servidor</text>
+<text x="676" y="310" class="t t-s t-m" text-anchor="start">reta a tu equipo con datos al</text>
+<text x="676" y="324" class="t t-s t-m" text-anchor="start">azar y solo quien tiene la</text>
+<text x="676" y="338" class="t t-s t-m" text-anchor="start">clave privada sabe firmarlos.</text>
+<text x="676" y="360" class="t t-s t-m" text-anchor="start">La privada nunca viaja: por</text>
+<text x="676" y="374" class="t t-s t-m" text-anchor="start">la red solo van el desafío</text>
+<text x="676" y="388" class="t t-s t-m" text-anchor="start">y la firma.</text>
+
+<circle cx="180" cy="112" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="180" y="116" class="t t-s t-b" text-anchor="middle">1</text>
+<line x1="154" y1="120" x2="516" y2="120" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f116-a)"/>
+<text x="204" y="108" class="t t-s t-mono" text-anchor="start">ssh usuario@servidor</text>
+
+<circle cx="180" cy="152" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="180" y="156" class="t t-s t-b" text-anchor="middle">2</text>
+<line x1="516" y1="160" x2="154" y2="160" style="stroke:var(--muted);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f116-m)"/>
+<text x="204" y="148" class="t t-s" text-anchor="start">su clave de servidor (huella SHA256:…)</text>
+
+<rect x="30" y="180" width="320" height="52" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="42" y="198" class="t t-s t-b" text-anchor="start">primera vez: te muestra la huella</text>
+<text x="42" y="214" class="t t-s" text-anchor="start">respondes «yes» y se guarda en</text>
+<text x="42" y="226" class="t t-s t-mono" text-anchor="start">~/.ssh/known_hosts</text>
+
+<circle cx="180" cy="272" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="180" y="276" class="t t-s t-b" text-anchor="middle">3</text>
+<line x1="154" y1="280" x2="516" y2="280" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f116-a)"/>
+<text x="204" y="268" class="t t-s" text-anchor="start">quiero entrar con esta clave pública</text>
+
+<rect x="392" y="296" width="250" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="404" y="312" class="t t-s t-b" text-anchor="start">busca esa clave en</text>
+<text x="404" y="327" class="t t-s t-mono" text-anchor="start">~/.ssh/authorized_keys</text>
+
+<circle cx="180" cy="362" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="180" y="366" class="t t-s t-b" text-anchor="middle">4</text>
+<line x1="516" y1="370" x2="154" y2="370" style="stroke:var(--muted);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f116-m)"/>
+<text x="204" y="358" class="t t-s" text-anchor="start">desafío: datos al azar para firmar</text>
+
+<rect x="30" y="386" width="320" height="40" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="42" y="402" class="t t-s t-b" text-anchor="start">firma el desafío con la clave privada</text>
+<text x="42" y="417" class="t t-s" text-anchor="start">(la privada no sale de tu equipo)</text>
+
+<circle cx="180" cy="442" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="180" y="446" class="t t-s t-b" text-anchor="middle">5</text>
+<line x1="154" y1="450" x2="516" y2="450" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f116-a)"/>
+<text x="204" y="438" class="t t-s" text-anchor="start">solo la firma, nunca la clave</text>
+
+<rect x="392" y="462" width="250" height="26" rx="6" class="caja" style="fill:var(--card);stroke:var(--accent);stroke-width:1.5"/>
+<text x="404" y="479" class="t t-s t-b" text-anchor="start">la comprueba con la pública: coincide</text>
+
+<circle cx="180" cy="506" r="10" class="caja" style="fill:var(--accent-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="180" y="510" class="t t-s t-b" text-anchor="middle">6</text>
+<line x1="516" y1="514" x2="154" y2="514" style="stroke:var(--good);stroke-width:1.8" stroke-dasharray="5 4" marker-end="url(#f116-g)"/>
+<text x="204" y="502" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">sesión abierta: ya estás dentro</text>
+</svg></div><figcaption><b>El camino de una conexión SSH con clave, paso a paso.</b> Lee de arriba abajo; las flechas continuas salen de tu equipo y las punteadas vuelven del servidor. Fase 1, solo la primera vez: ① te conectas, ② el servidor responde con su clave de servidor y tu equipo te muestra la huella; si aceptas con <code>yes</code>, la guarda en <code>known_hosts</code> y desde entonces la compara sola. Fase 2, en cada conexión: ③ dices con qué clave pública quieres entrar y el servidor la busca en <code>authorized_keys</code>; ④ te manda un desafío, datos al azar; tu equipo los firma con la clave privada; ⑤ devuelves solo la firma, y el servidor la comprueba con la clave pública; ⑥ si coincide, abre la sesión.</figcaption></figure><div class="prose"><p>Los comandos para crear y usar un par de llaves, con el algoritmo moderno recomendado (<code>ed25519</code>):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>ssh-keygen -t ed25519</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ssh-keygen -t ed25519</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ssh-copy-id usuario@servidor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cat ~/.ssh/id_ed25519.pub</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>ssh-keygen</code> pregunta dónde guardar el par (la ruta por omisión es <code>~/.ssh/id_ed25519</code>) y qué frase de paso poner. Crea dos archivos: <code>id_ed25519</code> (la privada) e <code>id_ed25519.pub</code> (la pública, una línea que empieza con <code>ssh-ed25519</code>). En macOS y Linux, <code>ssh-copy-id</code> instala la pública en el servidor; Windows no trae ese programa y se hace a mano, añadiendo la línea al <code>authorized_keys</code>. En Unix, la privada debe quedar con permisos <code>600</code> (solo tu usuario puede leerla, como en el <a href="08-usuarios-y-permisos.html">capítulo 8</a>): SSH se niega a usarla si otros pueden leerla. Y para copiar archivos por el mismo canal existe <code>scp origen usuario@servidor:destino</code>.</p><p>La práctica es en un servidor hecho para eso. <b>OverTheWire</b> es una comunidad que mantiene juegos de aprendizaje de seguridad en línea, gratuitos y abiertos; su primer juego, <b>Bandit</b>, comienza justamente con «conéctate por SSH». Es el único servidor al que entras por SSH en este curso, y solo para el nivel 0. Respeta sus <a href="https://overthewire.org/rules/" target="_blank" rel="noopener">reglas</a>: no publiques contraseñas de los niveles ni uses nombres de archivos fáciles de adivinar, y limpia lo que crees.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Conéctate por SSH al nivel 0 de Bandit, de OverTheWire, y trabaja allí con los comandos del curso</h3></div><p>Los datos de acceso (servidor, puerto, usuario y contraseña) los publica la propia página del nivel: <a href="https://overthewire.org/wargames/bandit/bandit0.html" target="_blank" rel="noopener">Bandit, nivel 0</a>. El comando es el mismo en los tres sistemas. La primera vez preguntará si confías en la huella del servidor: responde <code>yes</code>. Después te pide la contraseña, que sale en esa página (al teclearla no se ve nada, es normal). Dentro, prueba algunos comandos y sal con <code>exit</code>.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>ssh bandit0@bandit.labs.overthewire.org -p 2220</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Ya dentro de Bandit, estos comandos se escriben en la terminal remota (son de Linux, aunque tu equipo sea Windows o macOS):</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>whoami</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwd</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cat readme</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>exit</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Opcional: practica con tus propias llaves sin tocar <code>~/.ssh</code>. Crea un par de práctica dentro de <code>oficina</code>, mira sus dos archivos y bórralos al terminar. Cuando pregunte la frase de paso, puedes dejarla vacía (solo para este par de práctica).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>ssh-keygen -t ed25519 -f clave-practica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content clave-practica.pub</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Item clave-practica, clave-practica.pub</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ssh-keygen -t ed25519 -f clave-practica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cat clave-practica.pub</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -l clave-practica clave-practica.pub</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>rm clave-practica clave-practica.pub</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el <code>ssh</code> te pregunta primero por la huella y después por la contraseña; ya adentro, el aviso de la terminal cambia (estás en <b>otra</b> máquina, que dice <code>bandit0@bandit</code> y no el nombre de la tuya), <code>whoami</code> responde <code>bandit0</code> y <code>ls</code> muestra un archivo <code>readme</code>: los comandos del curso funcionan igual en una máquina remota. El nivel 1 de Bandit se obtiene con lo que dice ese archivo; descubrirlo y seguir es la gracia del juego. En la práctica opcional, la clave privada y la pública tienen <b>contenidos distintos</b>: solo la pública empieza con <code>ssh-ed25519</code>, y en macOS y Linux la privada aparece con permisos <code>-rw-------</code>.</p></div></section>
+<section><h2>TCP/IP y DNS por dentro están en Redes de computadoras</h2><div class="prose"><p>Este capítulo usó las herramientas; no explicó cómo funcionan por dentro. Cómo se reparten las direcciones y cómo se enrutan los paquetes está en <a href="https://aaramirez.github.io/redes-de-computadoras/04-ip-y-direccionamiento.html" target="_blank" rel="noopener">Redes de computadoras, capítulo 4</a>; por qué una conexión TCP necesita tres mensajes y cómo se recupera de la pérdida, en el <a href="https://aaramirez.github.io/redes-de-computadoras/08-tcp.html" target="_blank" rel="noopener">capítulo 8</a>; la jerarquía del DNS, en el <a href="https://aaramirez.github.io/redes-de-computadoras/11-dns-a-fondo.html" target="_blank" rel="noopener">capítulo 11</a>; y cómo medir una red con rigor, <code>ping</code>, <code>traceroute</code> y <b>Wireshark</b> (un analizador de paquetes: captura y muestra uno a uno lo que viaja por la red) a fondo, en el <a href="https://aaramirez.github.io/redes-de-computadoras/14-medir-la-red.html" target="_blank" rel="noopener">capítulo 14</a>.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Diagnosticar la red es preguntar en orden: ¿tengo dirección?, ¿llego?, ¿resuelve el nombre?, ¿responde el servicio? Cada pregunta tiene su comando (<code>ip a</code> o <code>ipconfig</code>, <code>ping</code> y <code>traceroute</code>, <code>dig</code> o <code>Resolve-DnsName</code>, <code>curl -v</code>) y cada respuesta descarta una capa de causas. SSH extiende todo lo que sabes a otra máquina, con una clave privada que nunca sale de la tuya.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál es el orden de las cuatro preguntas del diagnóstico y por qué importa?</summary><p>Dirección, camino, nombre y servicio. Importa porque cada capa depende de la anterior: sin dirección no hay camino, sin camino no hay respuesta del DNS ni del servicio, y probar al revés lleva a culpar a la capa equivocada.</p></details><details><summary>¿Qué significa <code>* * *</code> en una línea de <code>traceroute</code> y cuándo sí es un problema?</summary><p>Que ninguna de las tres sondas de ese salto recibió respuesta. Un <code>*</code> aislado no es una avería, porque muchos enrutadores no contestan a estas sondas; es una pista cuando la traza se queda en <code>*</code> desde un salto hasta el final.</p></details><details><summary><code>ping 203.0.113.10</code> responde, pero <code>ping chat.redes.example</code> dice que no puede resolver el nombre. ¿Qué capa falla?</summary><p>El DNS. El camino a la dirección funciona, pero la traducción del nombre a esa dirección no.</p></details><details><summary><code>curl</code> devuelve la página con código <code>404</code> y termina con código de salida 0. ¿Hay un problema de red?</summary><p>No. La red, el cifrado y el servidor funcionaron: el servidor respondió, y dijo que no hay nada en esa ruta. El problema es de la aplicación, no del transporte.</p></details><details><summary>¿Por qué la clave privada de SSH nunca viaja a la otra máquina y aun así prueba quién eres?</summary><p>Porque el servidor envía un desafío, tu equipo lo firma con la privada y devuelve solo la firma; el servidor la comprueba con la pública. Quien no tiene la privada no puede producir esa firma.</p></details><details><summary>¿Qué haces si SSH, al conectar a un servidor que ya conocías, muestra que la huella cambió?</summary><p>Te detienes. Puede ser una reinstalación legítima o alguien que se hace pasar por el servidor; se confirma con quien lo administra por otro canal, y no se desactiva la verificación para seguir.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la MTU (<i>Maximum Transmission Unit</i>, el tamaño máximo de paquete de un enlace) y cómo se descubre con un <code>ping</code> que prohíbe fragmentar los paquetes?<small>Pista: busca «path MTU discovery ping don't fragment».</small></li><li>¿Cómo logra <code>traceroute</code> sobre TCP atravesar un cortafuegos que descarta las sondas UDP e ICMP?<small>Pista: busca «traceroute -T tcp».</small></li><li>¿Qué se intercambia en el saludo (<i>handshake</i>) de TLS 1.3 y qué es un certificado?<small>Pista: busca «TLS 1.3 handshake explicación».</small></li><li>¿En qué se diferencian HTTP/1.1, HTTP/2 y HTTP/3, y por qué <code>curl -v</code> a veces muestra <code>HTTP/2</code>?<small>Pista: busca «HTTP/2 y HTTP/3 diferencias».</small></li><li>En IPv6, los equipos de una misma red local se encuentran entre sí con mensajes ICMPv6. ¿Cómo funciona ese descubrimiento de vecinos?<small>Pista: busca «IPv6 neighbor discovery».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://curl.se/docs/manpage.html" target="_blank" rel="noopener">Manual de curl: línea de comandos <small>todas las opciones, incluidas <code>-I</code>, <code>-v</code> y <code>-w</code>, en inglés</small></a><a class="vid" href="https://everything.curl.dev/" target="_blank" rel="noopener">Everything curl <small>el libro gratuito de Daniel Stenberg, autor de curl, que explica cada fase de una petición, en inglés</small></a><a class="vid" href="https://curl.se/libcurl/c/libcurl-errors.html" target="_blank" rel="noopener">Códigos de error de libcurl <small>qué significan el 6, el 7 y el 60, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection" target="_blank" rel="noopener">Test-NetConnection, Microsoft Learn <small>la prueba de puerto y la traza de PowerShell en Windows, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname" target="_blank" rel="noopener">Resolve-DnsName, Microsoft Learn <small>las consultas DNS con objetos en Windows, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tracert" target="_blank" rel="noopener">tracert, Microsoft Learn <small>la traza de Windows y sus opciones, en inglés</small></a><a class="vid" href="https://man.openbsd.org/ssh-keygen" target="_blank" rel="noopener">Página <code>ssh-keygen</code> (OpenBSD) <small>las opciones y los tipos de clave, en inglés</small></a><a class="vid" href="https://datatracker.ietf.org/doc/html/rfc792" target="_blank" rel="noopener">RFC 792: Internet Control Message Protocol <small>el protocolo de <code>ping</code> y <code>traceroute</code>, en inglés</small></a><a class="vid" href="https://overthewire.org/wargames/bandit/" target="_blank" rel="noopener">OverTheWire: Bandit <small>el juego de práctica de la línea de comandos y de SSH, en inglés</small></a><a class="vid" href="https://missing.csail.mit.edu/" target="_blank" rel="noopener">The Missing Semester of Your Computer Science Education (MIT) <small>curso abierto del MIT: su clase sobre herramientas de red y SSH complementa este capítulo, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="11-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const HOPS=[
+ {ip:'192.168.1.1',n:'_gateway',t:'router de la casa',c:'router casa',ms:1.5},
+ {ip:'100.64.0.1',n:'100.64.0.1',t:'puerta del operador (CGNAT)',c:'CGNAT',ms:4.8},
+ {ip:'10.255.0.8',n:'r-b.fibra.example',t:'R-B, router del barrio',c:'R-B',ms:5.4},
+ {ip:'10.255.0.2',n:'r-p.fibra.example',t:'R-P, troncal',c:'R-P',ms:5.9},
+ {ip:'10.255.0.1',n:'r-c.fibra.example',t:'R-C, centro de la ciudad',c:'R-C',ms:6.4},
+ {ip:'192.0.2.20',n:'ix-ce.nube.example',t:'Nube Ejemplo en el IX-CE',c:'IX-CE',ms:7.1},
+ {ip:'203.0.113.1',n:'borde.nube.example',t:'borde del centro de datos',c:'borde nube',ms:18.2},
+ {ip:'203.0.113.10',n:'chat.redes.example',t:'destino',c:'destino',ms:20.0}
+];
+const X0=60,DX=97,Y=92;
+const px=i=>X0+i*DX;
+let medidas,lineas,anim=null,ocupado=false;
+function reinicia(){
+  if(anim){cancelAnimationFrame(anim);anim=null;}
+  ocupado=false;medidas={};lineas=[];
+  $('#c11l1-ttl').value=1;$('#c11l1-ttlo').textContent='1';
+  dibuja(null);pintaTerm();pintaTabla();
+  say('Pulsa «Paso»: sale una sonda con TTL 1. Cada enrutador resta uno al TTL; el que lo deja en 0 descarta la sonda y avisa. Cada paso sube el TTL en uno.');
+}
+function mudo(){return +$('#c11l1-mudo').value;}
+function fmt(v){return v.toFixed(1);}
+function sondas(i){const v=HOPS[i].ms;return [v,Math.max(0.1,v-0.1),v+0.2];}
+function el(tag,attrs,txt){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e;}
+function maxSalto(){
+  const idx=Object.keys(medidas).map(Number).sort((a,b)=>a-b).filter(i=>!medidas[i].mudo);
+  let mx=-1,im=-1,prev=0;
+  idx.forEach(i=>{const d=HOPS[i].ms-prev;if(d>mx){mx=d;im=i;}prev=HOPS[i].ms;});
+  return idx.length>1?{i:im,d:mx}:null;
+}
+function dibuja(estado){
+  const sv=$('#c11l1-svg');sv.textContent='';
+  const M=maxSalto();
+  for(let i=0;i<8;i++){
+    const largo=M&&M.i===i&&medidas[i];
+    sv.appendChild(el('line',{x1:px(i)+16,y1:Y,x2:px(i+1)-16,y2:Y,class:'c11l1-enl'+(largo?' largo':'')}));
+  }
+  if(M){
+    const xm=(px(M.i)+px(M.i+1))/2;
+    sv.appendChild(el('text',{x:xm,y:Y-30,'text-anchor':'middle',class:'c11l1-tw'},'+'+fmt(M.d).replace('.',',')+' ms'));
+    sv.appendChild(el('text',{x:xm,y:Y-18,'text-anchor':'middle',class:'c11l1-ts'},'el mayor aumento'));
+  }
+  /* nodos: 0 = tu equipo, 1..8 = saltos */
+  for(let k=0;k<=8;k++){
+    let cls='c11l1-nodo';
+    if(k>0){
+      const i=k-1;
+      if(medidas[i]){cls+=(i===7)?' fin':' vis';if(medidas[i].mudo)cls='c11l1-nodo mudo';}
+      if(estado&&estado.cae===i)cls='c11l1-nodo cae';
+    }
+    sv.appendChild(el('circle',{cx:px(k),cy:Y,r:16,class:cls}));
+    sv.appendChild(el('text',{x:px(k),y:Y+4,'text-anchor':'middle',class:'c11l1-tx'},k===0?'tú':String(k)));
+    const nombre=k===0?'192.168.1.23':HOPS[k-1].ip;
+    sv.appendChild(el('text',{x:px(k),y:Y+34,'text-anchor':'middle',class:'c11l1-ts'},nombre));
+    const sub=k===0?'tu equipo':HOPS[k-1].c;
+    sv.appendChild(el('text',{x:px(k),y:Y+47,'text-anchor':'middle',class:'c11l1-ts'},sub));
+    if(k>0&&medidas[k-1]&&!medidas[k-1].mudo)sv.appendChild(el('text',{x:px(k),y:Y+62,'text-anchor':'middle',class:'c11l1-tg'},fmt(HOPS[k-1].ms)+' ms'));
+    if(k>0&&medidas[k-1]&&medidas[k-1].mudo)sv.appendChild(el('text',{x:px(k),y:Y+62,'text-anchor':'middle',class:'c11l1-tw'},'* * *'));
+  }
+  if(estado&&estado.pkt){
+    const p=estado.pkt;
+    const g=el('g',{});
+    g.appendChild(el('circle',{cx:p.x,cy:Y-46,r:7,class:'c11l1-pkt '+p.cls}));
+    if(p.ttl!=null){g.appendChild(el('rect',{x:p.x-12,y:Y-76,width:24,height:14,rx:4,class:'c11l1-ttl'}));g.appendChild(el('text',{x:p.x,y:Y-66,'text-anchor':'middle',class:'c11l1-ttlt'},'TTL '+p.ttl));}
+    sv.appendChild(g);
+  }
+}
+function say(t){const o=$('#c11l1-out');o.textContent='';const s=document.createElement('span');s.textContent=t;o.appendChild(s);}
+function nombreHop(i){return $('#c11l1-nom').checked?HOPS[i].n+' ('+HOPS[i].ip+')':HOPS[i].ip;}
+function pintaTerm(){
+  const T=$('#c11l1-term');T.textContent='';
+  const add=(c,t)=>{const s=document.createElement('span');s.className=c;s.textContent=t;T.appendChild(s);};
+  add('p','$ ');add('e','traceroute '+($('#c11l1-nom').checked?'':'-n ')+'203.0.113.10\n');
+  add('p','traceroute to 203.0.113.10 (203.0.113.10), 30 hops max, 60 byte packets\n');
+  const idx=Object.keys(medidas).map(Number).sort((a,b)=>a-b);
+  idx.forEach(i=>{
+    const num=String(i+1).padStart(2,' ');
+    if(medidas[i].mudo){add('x',num+'  * * *\n');return;}
+    const s=sondas(i).map(v=>(fmt(v)+' ms').padStart(8,' ')).join(' ');
+    add(i===7?'g':'e',num+'  '+nombreHop(i)+'  '+s+'\n');
+  });
+}
+function pintaTabla(){
+  const t=$('#c11l1-tabla');t.textContent='';
+  const h=document.createElement('tr');['Salto','Tiempo','Subió','Dónde'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});t.appendChild(h);
+  const idx=Object.keys(medidas).map(Number).sort((a,b)=>a-b).filter(i=>!medidas[i].mudo);
+  const M=maxSalto();let prev=0;
+  idx.forEach(i=>{
+    const d=HOPS[i].ms-prev;prev=HOPS[i].ms;
+    const tr=document.createElement('tr');if(M&&M.i===i)tr.className='mx';
+    const c=[String(i+1),fmt(HOPS[i].ms)+' ms','+'+fmt(d)+' ms',HOPS[i].t];
+    c.forEach((x,k)=>{const td=document.createElement('td');td.textContent=x;if(k===2){const b=document.createElement('span');b.className='c11l1-bar'+(M&&M.i===i?' mx':'');b.style.width=Math.max(3,Math.round(d*3))+'px';b.style.marginLeft='6px';td.appendChild(b);}tr.appendChild(td);});
+    t.appendChild(tr);
+  });
+  if(!idx.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=4;td.textContent='(aún no hay saltos medidos)';tr.appendChild(td);t.appendChild(tr);}
+}
+function reducido(){return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function envia(ttl,despues){
+  if(ocupado)return;
+  ocupado=true;
+  const destino=ttl>=8;
+  const llega=destino?7:ttl-1;      /* índice del salto donde muere o responde */
+  const silencioso=!destino&&mudo()===llega+1;
+  const ruta=llega+1;               /* nodo (1..8) */
+  const fin=()=>{
+    ocupado=false;anim=null;
+    const i=llega;
+    medidas[i]={mudo:silencioso};
+    dibuja({cae:null});pintaTerm();pintaTabla();
+    const h=HOPS[i];
+    if(silencioso)say('TTL '+ttl+': la sonda llegó al enrutador '+(i+1)+' y su TTL quedó en 0, pero ese enrutador no contesta («tiempo excedido» bloqueado): la línea sale con * * *. La traza no se rompe: la sonda con TTL '+(ttl+1)+' lo atraviesa sin problema (reenviar no es lo mismo que contestar) y sigue.');
+    else if(destino)say('TTL '+ttl+': la sonda llega al destino con TTL de sobra y recibe respuesta normal ('+fmt(h.ms).replace('.',',')+' ms). Fin de la traza: 8 saltos (siete enrutadores y el destino).');
+    else say('TTL '+ttl+': el enrutador '+(i+1)+' ('+h.t+') le resta uno, lo deja en 0, descarta la sonda y responde «tiempo excedido»: '+fmt(h.ms).replace('.',',')+' ms de ida y vuelta.'+(maxSalto()&&maxSalto().i===i?' Es el mayor aumento hasta ahora.':''));
+    if(despues)despues();
+  };
+  if(reducido()){fin();return;}
+  const T=900,t0=performance.now();
+  const tick=now=>{
+    const f=Math.min(1,(now-t0)/T);
+    let est;
+    if(f<0.5){
+      const u=f/0.5,cruzados=Math.floor(u*ruta);
+      est={pkt:{x:px(0)+(px(ruta)-px(0))*u,cls:'ida',ttl:Math.max(ttl-cruzados,0)}};
+    }else{
+      const u=(f-0.5)/0.5;
+      est=silencioso?{cae:llega}:{cae:destino?null:llega,pkt:{x:px(ruta)+(px(0)-px(ruta))*u,cls:destino?'ok':'vuelta'}};
+    }
+    dibuja(est);
+    if(f<1)anim=requestAnimationFrame(tick);else fin();
+  };
+  anim=requestAnimationFrame(tick);
+}
+function siguiente(){let m=-1;Object.keys(medidas).forEach(k=>{m=Math.max(m,+k);});return m+2;}
+function pasoSig(){
+  const sig=siguiente();
+  if(sig>8){say('La traza ya llegó al destino. Pulsa «Reiniciar» para empezar de nuevo.');return;}
+  $('#c11l1-ttl').value=sig;$('#c11l1-ttlo').textContent=String(sig);
+  envia(sig);
+}
+function todo(){
+  if(ocupado)return;
+  const sig=siguiente();
+  if(sig>8)return;
+  $('#c11l1-ttl').value=sig;$('#c11l1-ttlo').textContent=String(sig);
+  envia(sig,()=>{if(siguiente()<=8)setTimeout(todo,120);});
+}
+$('#c11l1-ttl').addEventListener('input',()=>{$('#c11l1-ttlo').textContent=$('#c11l1-ttl').value;});
+$('#c11l1-send').addEventListener('click',()=>{if(!ocupado)envia(+$('#c11l1-ttl').value);});
+$('#c11l1-paso').addEventListener('click',pasoSig);
+$('#c11l1-todo').addEventListener('click',todo);
+$('#c11l1-rs').addEventListener('click',reinicia);
+$('#c11l1-mudo').addEventListener('change',reinicia);
+$('#c11l1-nom').addEventListener('change',()=>{pintaTerm();});
+reinicia();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="11-lab-2"]');
+const $=s=>raiz.querySelector(s);
+let L=[],paso=0;
+function arma(){
+  const https=$('#c11l2-url').value==='https',f=$('#c11l2-falla').value==='tls'&&!https?'nada':$('#c11l2-falla').value;
+  const puerto=https?'443':'80';
+  const P=[];/* {c:capa,t:texto,g:glosa,ms:{...},err,fin} */
+  const add=(c,t,g,extra)=>P.push(Object.assign({c:c,t:t,g:g||''},extra||{}));
+  /* DNS */
+  if(f==='dns'){
+    add('d','* Could not resolve host: chat.redes.example','El primer paso de todo: traducir el nombre en una dirección. El resolvedor contestó que ese nombre no existe (NXDOMAIN).',{err:true,ms:{}});
+    add('d','* Closing connection','No hay dirección, así que no hay a quién conectarse.',{err:true});
+    add('d','curl: (6) Could not resolve host: chat.redes.example','El código de salida de curl es 6: falló el DNS. Las capas siguientes ni se intentan.',{err:true,fin:true,exit:6});
+  }else{
+    add('d','* Host chat.redes.example:'+puerto+' was resolved.','curl le preguntó al resolvedor (198.51.100.53) por el nombre. Ya sabe a qué dirección ir.',{ms:{dns:0.006}});
+    add('d','* IPv4: 203.0.113.10','La respuesta fue un registro A: 203.0.113.10.');
+  }
+  if(f!=='dns'){
+    /* TCP */
+    add('t','*   Trying 203.0.113.10:'+puerto+'...','curl empieza la conexión TCP: manda un SYN al puerto '+puerto+(https?' (el de HTTPS)':' (el de HTTP)')+'.');
+    if(f==='tcp'){
+      add('t','* connect to 203.0.113.10 port '+puerto+' failed: Connection refused','El servidor respondió, pero para decir que no hay ningún programa atendiendo en ese puerto («rechazado»).',{err:true});
+      add('t','* Failed to connect to chat.redes.example port '+puerto+' after 21 ms: Couldn\'t connect to server','curl se rinde: la dirección existe y se llega a ella, pero no hay servicio en esa puerta.',{err:true});
+      add('t','curl: (7) Failed to connect to chat.redes.example port '+puerto+' after 21 ms: Couldn\'t connect to server','El código de salida es 7: falló la conexión. No llegó a existir ni el cifrado ni la petición.',{err:true,fin:true,exit:7});
+    }else{
+      add('t','* Connected to chat.redes.example (203.0.113.10) port '+puerto,'Se completó el saludo de tres mensajes (SYN, SYN-ACK, ACK): la conexión TCP está abierta. Costó un viaje de ida y vuelta.',{ms:{tcp:0.026}});
+      /* TLS */
+      if(https){
+        add('s','* ALPN: curl offers h2,http/1.1','curl avisa qué versiones de HTTP sabe hablar; el servidor elegirá una.');
+        add('s','* TLSv1.3 (OUT), TLS handshake, Client hello (1):','Empieza el cifrado: curl se presenta y propone cómo cifrar.');
+        add('s','* TLSv1.3 (IN), TLS handshake, Server hello (2):','El servidor elige el cifrado y envía su certificado, que dice quién es.');
+        if(f==='tls'){
+          add('s','* TLSv1.3 (OUT), TLS alert, unknown CA (560):','curl no reconoce a la entidad que firmó el certificado: no puede confiar en que el servidor sea quien dice.',{err:true});
+          add('s','* SSL certificate problem: unable to get local issuer certificate','El certificado no se puede verificar: curl detiene la conexión antes de enviar nada.',{err:true});
+          add('s','curl: (60) SSL certificate problem: unable to get local issuer certificate','El código de salida es 60: el certificado no es válido. No existe la capa HTTP: tu petición jamás salió.',{err:true,fin:true,exit:60});
+        }else{
+          add('s','* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384','Cifrado acordado: desde aquí todo lo que se envíe viaja cifrado.');
+          add('s','* ALPN: server accepted h2','El servidor aceptó hablar HTTP/2.');
+          add('s','* Server certificate:\n*  subject: CN=chat.redes.example\n*  SSL certificate verify ok.','El certificado es de ese nombre y lo firmó una entidad de confianza.',{ms:{tls:0.048}});
+        }
+      }
+      if(!(https&&f==='tls')){
+        /* HTTP */
+        const v=https?'HTTP/2':'HTTP/1.1';
+        add('h','> GET / '+v,'La petición: el método GET y la ruta «/». Esto es lo que ENVÍAS.');
+        add('h','> Host: chat.redes.example','Una cabecera: a qué sitio preguntas (un mismo servidor puede alojar varios).');
+        add('h','> User-Agent: curl/8.5.0','Quién pregunta.');
+        add('h','> Accept: */*','Qué tipos de contenido acepta curl: todos.');
+        add('h','>','Una línea vacía: aquí termina la petición.');
+        const est=f==='http'?(https?'< HTTP/2 404':'< HTTP/1.1 404 Not Found'):(https?'< HTTP/2 200':'< HTTP/1.1 200 OK');
+        add('h',est,f==='http'?'La respuesta: 404, no existe esa ruta. Es un error de la APLICACIÓN: la red, el cifrado y el servidor funcionaron.':'La respuesta: 200, todo bien. Esto es lo que RECIBES.',{ms:{ttfb:https?0.072:0.050}});
+        add('h','< content-type: text/html; charset=utf-8','Cabecera de la respuesta: qué tipo de contenido viene.');
+        add('h','< content-length: '+(f==='http'?'162':'1256'),'Cabecera: cuántos bytes tiene el cuerpo.');
+        add('h','<','Fin de las cabeceras; después viene el cuerpo (la página).');
+        add('h','* Connection #0 to host chat.redes.example left intact','curl terminó y dejó la conexión abierta por si la reutiliza.',{ms:{total:https?0.073:0.051},fin:true,exit:0,noExit:false});
+      }
+    }
+  }
+  return {P,https,f};
+}
+function sincroniza(){
+  const https=$('#c11l2-url').value==='https',sel=$('#c11l2-falla');
+  sel.querySelector('option[value="tls"]').disabled=!https;
+  if(!https&&sel.value==='tls')sel.value='nada';
+}
+function limpia(){sincroniza();L=arma();paso=0;pinta();}
+const CAPAS=[['d','DNS','El nombre → una dirección'],['t','TCP','La conexión'],['s','TLS','El cifrado'],['h','HTTP','La petición y la página']];
+function pinta(){
+  const S=L,P=S.P;
+  const T=$('#c11l2-term');T.textContent='';
+  $('#c11l2-cab').textContent='La salida de curl -v '+(S.https?'https':'http')+'://chat.redes.example/';
+  for(let i=0;i<paso;i++){
+    const p=P[i];
+    const sp=document.createElement('span');sp.className='c11l2-l '+p.c+(p.err?' err':'')+(i===paso-1?' act':'');
+    sp.textContent=p.t;T.appendChild(sp);
+  }
+  if(paso===P.length){
+    const fin=P[P.length-1];
+    const sp=document.createElement('span');sp.className='c11l2-l fin';sp.textContent='[código de salida de curl: '+(fin.exit!=null?fin.exit:0)+']';T.appendChild(sp);
+  }
+  T.scrollTop=T.scrollHeight;
+  /* capas */
+  const cv=$('#c11l2-capas');cv.textContent='';
+  const usadas=P.slice(0,paso),ultima=paso>0?P[paso-1]:null;
+  CAPAS.forEach(c=>{
+    const d=document.createElement('div');d.className='c11l2-capa '+c[0];
+    const b=document.createElement('b');b.textContent=c[1];const s=document.createElement('span');
+    const lineas=P.filter(p=>p.c===c[0]);
+    const vistas=usadas.filter(p=>p.c===c[0]);
+    if(!lineas.length){d.classList.add('pend');s.textContent=c[0]==='s'?'no existe con http://':'no se llega';}
+    else if(vistas.some(p=>p.err)){d.classList.add('fallo');s.textContent='FALLÓ aquí';}
+    else if(vistas.length===lineas.length){d.classList.add('hecho');s.textContent='hecha';}
+    else if(vistas.length>0||(ultima&&ultima.c===c[0])){d.classList.add('act');s.textContent='en curso';}
+    else{d.classList.add('pend');s.textContent=P.slice(0,paso).some(p=>p.err)?'no se llega':'pendiente';}
+    d.appendChild(b);d.appendChild(s);cv.appendChild(d);
+  });
+  /* tiempos */
+  const tb=$('#c11l2-tabla');tb.textContent='';
+  const ms={};usadas.forEach(p=>{if(p.ms)Object.assign(ms,p.ms);});
+  [['time_namelookup','dns'],['time_connect','tcp'],['time_appconnect','tls'],['time_starttransfer','ttfb'],['time_total','total']].forEach(r=>{
+    const tr=document.createElement('tr');
+    const a=document.createElement('td');a.textContent=r[0];const b=document.createElement('td');
+    let v=ms[r[1]];
+    if(r[1]==='tls'&&!S.https&&ms.tcp!=null)v=0;
+    if(v==null){tr.className='vacio';b.textContent='—';}else b.textContent=v.toFixed(3).replace('.',',')+' s';
+    tr.appendChild(a);tr.appendChild(b);tb.appendChild(tr);
+  });
+  const gl=$('#c11l2-gl');gl.textContent=paso>0?'↳ '+P[paso-1].g:'Pulsa «Paso»: la salida se va armando línea por línea.';
+  const o=$('#c11l2-out');o.textContent='';const sp=document.createElement('span');
+  if(paso===0)sp.textContent='Elige qué pides y qué falla, y avanza. Cada línea se pinta del color de su capa y la figura de arriba muestra en cuál va la petición.';
+  else if(paso<P.length)sp.textContent='Línea '+paso+' de '+P.length+': capa '+CAPAS.find(c=>c[0]===P[paso-1].c)[1]+'. '+P[paso-1].g;
+  else{
+    const fin=P[P.length-1];
+    if(fin.exit===0&&S.f==='http')sp.textContent='curl termina con código 0 aunque la página no exista: el transporte funcionó (DNS, TCP, TLS y HTTP respondieron) y el problema es de la aplicación. Diagnóstico: el servicio responde; falla la ruta pedida.';
+    else if(fin.exit===0)sp.textContent='Las cuatro capas funcionaron: '+(S.https?'DNS, TCP, TLS y HTTP':'DNS, TCP y HTTP (con http:// no hay TLS: no hay cifrado ni certificado)')+'. Total acumulado: '+ms.total.toFixed(3).replace('.',',')+' s.'+(S.https?'':' Compara con https: se ahorra el viaje del cifrado, pero todo viaja a la vista de cualquiera.');
+    else if(fin.exit===6)sp.textContent='Falla en la capa DNS (código 6): la pregunta 3 del diagnóstico, «¿resuelve el nombre?». Nada más se intentó.';
+    else if(fin.exit===7)sp.textContent='Falla en la capa TCP (código 7): el nombre resolvió y la dirección responde, pero nadie atiende en ese puerto. Es la pregunta 4, «¿responde el servicio?».';
+    else sp.textContent='Falla en la capa TLS (código 60): hay conexión y servidor, pero el certificado no se puede verificar. La petición HTTP jamás se envió.';
+  }
+  o.appendChild(sp);
+}
+function avanza(n){L.P&&(paso=Math.min(L.P.length,paso+n));pinta();}
+$('#c11l2-paso').addEventListener('click',()=>avanza(1));
+$('#c11l2-fase').addEventListener('click',()=>{
+  const P=L.P;if(paso>=P.length)return;
+  const c=P[paso].c;let i=paso;while(i<P.length&&P[i].c===c)i++;
+  paso=i;pinta();
+});
+$('#c11l2-todo').addEventListener('click',()=>{paso=L.P.length;pinta();});
+$('#c11l2-rs').addEventListener('click',limpia);
+$('#c11l2-url').addEventListener('change',limpia);
+$('#c11l2-falla').addEventListener('change',limpia);
+limpia();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moverse por las carpetas · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="moverse-por-las-carpetas">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 14</span><h1>Moverse por las carpetas: rutas absolutas y relativas</h1><p class="lede">En la terminal no hay ventana de carpetas que se abra con doble clic: todo ocurre en un lugar, la carpeta donde estás parado, y tú te mueves con palabras. Este capítulo enseña a leer el sistema de archivos como un árbol, a saber siempre dónde estás (`pwd`, `Get-Location`), a mirar alrededor (`ls`, `dir`, `Get-ChildItem`, con los archivos ocultos y los detalles), a moverte (`cd`, `.`, `..`, `~`), a escribir una ruta completa o corta, a no teclear de más con el tabulador y el historial, y a entrecomillar los nombres con espacios. Todo con la carpeta `oficina` que descargaste en el capítulo anterior.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><div class="prose"><p>Este capítulo trabaja dentro de la carpeta <code>oficina</code> del capítulo anterior. Si todavía no la tienes, vuelve a la práctica de descarga de <a href="01-que-es-la-terminal.html">Qué es la terminal</a> y regresa aquí. Cada comando se prueba en tu carpeta, y la terminal simulada de los laboratorios usa una copia igual, de modo que nada puede romperse.</p></div></section>
+<section><h2>El sistema de archivos como un árbol: la raíz, <code>C:\</code> y las unidades</h2><div class="prose"><p>Tu computador guarda millones de archivos, y para que no sean un montón revuelto los organiza en <b>carpetas</b> (<i>folders</i>, que en informática se llaman también <b>directorios</b>, <i>directories</i>). Una carpeta puede contener archivos y otras carpetas, y esas otras, más carpetas, y así hasta donde haga falta.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en la dirección de una casa: <b>país, ciudad, barrio, calle, número</b>. Cada parte está contenida en la anterior, y la dirección completa dice, sin ambigüedad, cómo llegar. Una ruta de archivos es lo mismo: <code>documentos / plantillas / carta.txt</code> es «dentro de <code>documentos</code>, dentro de <code>plantillas</code>, el archivo <code>carta.txt</code>». Y como en las direcciones, dos casas pueden llamarse igual si están en calles distintas: dos archivos <code>notas.txt</code> no chocan si viven en carpetas distintas.</p></div><div class="prose"><p>Dibujada, esa organización parece un <b>árbol invertido</b>: la <b>raíz</b> (<i>root</i>) arriba, las carpetas como ramas y los archivos como hojas. Todo archivo del sistema está en algún lugar de ese árbol, y no hay otro lugar.</p><p>Aquí hay una diferencia importante entre familias de sistemas:</p><ul><li>En <b>macOS y Linux</b> hay <b>un solo árbol</b> y una sola raíz, que se escribe <code>/</code>. Todo cuelga de ahí: tu carpeta personal en <code>/home/usuario</code> (Linux) o <code>/Users/usuario</code> (macOS), los programas en <code>/usr</code> y <code>/bin</code>, la configuración en <code>/etc</code>. Un disco externo o una memoria <b>USB</b> (<i>Universal Serial Bus</i>, la memoria que se conecta al puerto del computador) no tiene letra: se <b>monta</b> (<i>mount</i>) en alguna carpeta del mismo árbol, por ejemplo <code>/Volumes/MiDisco</code> en macOS.</li><li>En <b>Windows</b> hay <b>un árbol por cada unidad</b>, y cada una tiene su letra: <code>C:\</code> (casi siempre el disco del sistema), <code>D:\</code> (otro disco, una memoria USB, una unidad de red). Tu carpeta personal está en <code>C:\Users\usuario</code>.</li></ul></div><figure class="fig fig-comparacion" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:760px" role="img" aria-label="Una raíz frente a una raíz por unidad. A la izquierda, macOS y Linux: un solo árbol con la raíz barra, de la que cuelgan home (con usuario y dentro oficina), etc, usr y mnt, y dentro de mnt un disco usb montado; la carpeta personal usuario se escribe tilde. A la derecha, Windows: un árbol por cada unidad, C dos puntos barra invertida con Users (usuario, oficina) y Windows, y D dos puntos barra invertida aparte con una carpeta datos. Abajo, el separador: la barra normal en macOS y Linux y la barra invertida en Windows; en WSL las unidades de Windows aparecen como mnt c y mnt d." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a21-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a21-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a21-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a21-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a21-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">MACOS Y LINUX: UNA SOLA RAÍZ</text>
+<text x="470" y="18" class="t t-xs t-b t-m" text-anchor="start">WINDOWS: UNA RAÍZ POR UNIDAD</text>
+<line x1="450" y1="8" x2="450" y2="300" style="stroke:var(--line);stroke-width:1;stroke-dasharray:4 4"/>
+<rect x="200.0" y="36" width="60" height="30" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="230" y="55.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--paper)">/</text>
+<rect x="30.0" y="106" width="80" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="70" y="125.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">home</text>
+<path d="M230 66 L230 86.0 L70 86.0 L70 106" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="130.0" y="106" width="80" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="170" y="125.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">etc</text>
+<path d="M230 66 L230 86.0 L170 86.0 L170 106" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="230.0" y="106" width="80" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="270" y="125.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">usr</text>
+<path d="M230 66 L230 86.0 L270 86.0 L270 106" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="350.0" y="106" width="80" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="390" y="125.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">mnt</text>
+<path d="M230 66 L230 86.0 L390 86.0 L390 106" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="22.0" y="176" width="96" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="70" y="195.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">usuario</text>
+<path d="M70 136 L70 156.0 L70 156.0 L70 176" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="22.0" y="246" width="96" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="70" y="265.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">oficina</text>
+<path d="M70 206 L70 226.0 L70 226.0 L70 246" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<text x="128" y="215" class="t t-mono t-b" text-anchor="start" style="fill:var(--accent)">= ~</text>
+<rect x="350.0" y="176" width="80" height="30" rx="6" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="390" y="195.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">usb</text>
+<path d="M390 136 L390 156.0 L390 156.0 L390 176" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<text x="390" y="224" class="t t-s t-m" text-anchor="middle">disco montado</text>
+<text x="390" y="238" class="t t-s t-m" text-anchor="middle">dentro del árbol</text>
+<rect x="545.0" y="36" width="70" height="30" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="580" y="55.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--paper)">C:\</text>
+<rect x="765.0" y="36" width="70" height="30" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="800" y="55.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--paper)">D:\</text>
+<rect x="480.0" y="106" width="80" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="520" y="125.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">Users</text>
+<rect x="595.0" y="106" width="90" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="640" y="125.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">Windows</text>
+<path d="M580 66 L580 86.0 L520 86.0 L520 106" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M580 66 L580 86.0 L640 86.0 L640 106" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="472.0" y="176" width="96" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="520" y="195.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">usuario</text>
+<path d="M520 136 L520 156.0 L520 156.0 L520 176" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="472.0" y="246" width="96" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="520" y="265.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">oficina</text>
+<path d="M520 206 L520 226.0 L520 226.0 L520 246" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="760.0" y="106" width="80" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="800" y="125.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">datos</text>
+<path d="M800 66 L800 86.0 L800 86.0 L800 106" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<text x="800" y="160" class="t t-s t-m" text-anchor="middle">otro disco,</text>
+<text x="800" y="174" class="t t-s t-m" text-anchor="middle">otro árbol</text>
+<rect x="20" y="318" width="420" height="82" rx="8" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="230" y="342" class="t t-b" text-anchor="middle">Separador: la barra  /</text>
+<text x="230" y="361" class="t" text-anchor="middle">Ruta: /home/usuario/oficina</text>
+<text x="230" y="380" class="t t-s t-m" text-anchor="middle">En WSL, C:\ aparece como /mnt/c</text>
+<rect x="470" y="318" width="410" height="82" rx="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="675" y="342" class="t t-b" text-anchor="middle">Separador: la barra invertida  \</text>
+<text x="675" y="361" class="t" text-anchor="middle">Ruta: C:\Users\usuario\oficina</text>
+<text x="675" y="380" class="t t-s t-m" text-anchor="middle">En PowerShell sirven las dos barras</text>
+</svg></div><figcaption><b>Una raíz frente a una raíz por unidad.</b> A la izquierda, el árbol de Linux y macOS: una sola raíz <code>/</code> de la que cuelgan <code>home</code> (con <code>usuario</code> y <code>oficina</code> adentro), <code>etc</code>, <code>usr</code> y <code>mnt</code>, y un disco extra (<code>usb</code>) montado dentro de <code>mnt</code>, en el mismo árbol (en macOS los discos se montan en <code>/Volumes</code>; en Linux, en <code>/mnt</code> o <code>/media</code>). A la derecha, Windows: una raíz por unidad, <code>C:\</code> (con <code>Users</code>, <code>usuario</code>, <code>Windows</code>) y <code>D:\</code> aparte. Debajo, el separador de cada mundo: <code>/</code> en el primero y <code>\</code> en el segundo.</figcaption></figure><div class="prose"><p>Dos consecuencias prácticas. La primera: en Windows, para cambiar a otra unidad, la letra con dos puntos es parte de la ruta (<code>D:\</code>). La segunda: si usas WSL (el Linux dentro de Windows del capítulo anterior), tus unidades de Windows aparecen dentro del árbol de Linux como <code>/mnt/c</code> y <code>/mnt/d</code>. Cómo organiza un sistema operativo los archivos por dentro (inodos, enlaces, tipos de sistema de archivos) es tema de <a href="https://aaramirez.github.io/sistemas-operativos/11-sistemas-de-archivos.html" target="_blank" rel="noopener">Sistemas operativos</a>; aquí solo hace falta el mapa.</p><p>Para que el curso tenga siempre el mismo mapa, la carpeta de práctica <code>oficina</code> cuelga de tu carpeta personal (<code>~</code>). Tiene esta forma:</p></div><figure class="fig fig-esquema" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="El árbol de la carpeta de práctica oficina. Carpetas: oficina contiene documentos y respaldo. documentos contiene plantillas (con carta.txt) y politicas (con vacaciones.txt). respaldo contiene ventas-2026-08.csv. Archivos sueltos en oficina, uno por renglón: .preferencias (oculto), Acta reunión 3-nov.txt, acta reunion 10-nov.TXT, LEEME.txt, notas.txt, Presupuesto 2027 FINAL (2).txt, presupuesto 2027 final final.txt, cotizacion.pdf, foto vitrina.jpg, logo.png, pedidos.json, servidor.log y los reportes ventas-2026-09.csv, ventas-2026-10.csv y ventas-2026-11.csv. Las carpetas tienen borde azul, los archivos fondo claro y el archivo oculto línea punteada." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a22-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a22-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a22-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a22-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a22-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">CARPETAS</text>
+<rect x="20" y="34" width="87.6" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="31" y="53" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">oficina/</text>
+<rect x="54" y="72" width="112.19999999999999" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="65" y="91" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">documentos/</text>
+<path d="M37 62 L37 86 L54 86" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
+<rect x="88" y="110" width="112.19999999999999" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="99" y="129" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">plantillas/</text>
+<path d="M71 100 L71 124 L88 124" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
+<rect x="122" y="148" width="95.8" height="28" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="133" y="167" class="t t-mono" text-anchor="start" style="font-size:13px">carta.txt</text>
+<path d="M105 138 L105 162 L122 162" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
+<rect x="88" y="186" width="104.0" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="99" y="205" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">politicas/</text>
+<path d="M71 176 L71 200 L88 200" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
+<rect x="122" y="224" width="136.79999999999998" height="28" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="133" y="243" class="t t-mono" text-anchor="start" style="font-size:13px">vacaciones.txt</text>
+<path d="M105 214 L105 238 L122 238" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
+<rect x="54" y="262" width="95.8" height="28" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="65" y="281" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">respaldo/</text>
+<path d="M37 252 L37 276 L54 276" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
+<rect x="88" y="300" width="169.6" height="28" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="99" y="319" class="t t-mono" text-anchor="start" style="font-size:13px">ventas-2026-08.csv</text>
+<path d="M71 290 L71 314 L88 314" style="fill:none;stroke:var(--muted);stroke-width:1.3"/>
+<text x="450" y="18" class="t t-xs t-b t-m" text-anchor="start">ARCHIVOS SUELTOS EN oficina/</text>
+<rect x="450" y="28" width="270" height="22" rx="5" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="460" y="43" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--muted)">.preferencias</text>
+<rect x="450" y="54" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="69" class="t t-mono" text-anchor="start" style="font-size:12px">Acta reunión 3-nov.txt</text>
+<rect x="450" y="80" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="95" class="t t-mono" text-anchor="start" style="font-size:12px">acta reunion 10-nov.TXT</text>
+<rect x="450" y="106" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="121" class="t t-mono" text-anchor="start" style="font-size:12px">LEEME.txt</text>
+<rect x="450" y="132" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="147" class="t t-mono" text-anchor="start" style="font-size:12px">notas.txt</text>
+<rect x="450" y="158" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="173" class="t t-mono" text-anchor="start" style="font-size:12px">Presupuesto 2027 FINAL (2).txt</text>
+<rect x="450" y="184" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="199" class="t t-mono" text-anchor="start" style="font-size:12px">presupuesto 2027 final final.txt</text>
+<rect x="450" y="210" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="225" class="t t-mono" text-anchor="start" style="font-size:12px">cotizacion.pdf</text>
+<rect x="450" y="236" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="251" class="t t-mono" text-anchor="start" style="font-size:12px">foto vitrina.jpg</text>
+<rect x="450" y="262" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="277" class="t t-mono" text-anchor="start" style="font-size:12px">logo.png</text>
+<rect x="450" y="288" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="303" class="t t-mono" text-anchor="start" style="font-size:12px">pedidos.json</text>
+<rect x="450" y="314" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="329" class="t t-mono" text-anchor="start" style="font-size:12px">servidor.log</text>
+<rect x="450" y="340" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="355" class="t t-mono" text-anchor="start" style="font-size:12px">ventas-2026-09.csv</text>
+<rect x="450" y="366" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="381" class="t t-mono" text-anchor="start" style="font-size:12px">ventas-2026-10.csv</text>
+<rect x="450" y="392" width="270" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="460" y="407" class="t t-mono" text-anchor="start" style="font-size:12px">ventas-2026-11.csv</text>
+<rect x="745" y="28" width="140" height="22" rx="5" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="815" y="43" class="t t-s t-b" text-anchor="middle">carpeta</text>
+<rect x="745" y="56" width="140" height="22" rx="5" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="815" y="71" class="t t-s t-b" text-anchor="middle">archivo</text>
+<rect x="745" y="84" width="140" height="22" rx="5" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="815" y="99" class="t t-s t-b" text-anchor="middle">archivo oculto</text>
+<text x="815" y="140" class="t t-s t-m" text-anchor="middle">Este es el árbol</text>
+<text x="815" y="156" class="t t-s t-m" text-anchor="middle">de todo el curso:</text>
+<text x="815" y="172" class="t t-s t-m" text-anchor="middle">cada capítulo parte</text>
+<text x="815" y="188" class="t t-s t-m" text-anchor="middle">de aquí.</text>
+<text x="815" y="232" class="t t-s t-m" text-anchor="middle">Nombres con espacios,</text>
+<text x="815" y="248" class="t t-s t-m" text-anchor="middle">tildes y mayúsculas:</text>
+<text x="815" y="264" class="t t-s t-m" text-anchor="middle">a propósito.</text>
+</svg></div><figcaption><b>El árbol de <code>oficina</code>.</b> La carpeta <code>oficina</code> contiene dos subcarpetas, <code>documentos</code> (con <code>plantillas</code> y <code>politicas</code> adentro, cada una con un archivo de texto) y <code>respaldo</code> (con un reporte de agosto), y archivos sueltos: las notas, las actas, los presupuestos, la cotización, las imágenes, el registro del servidor y los tres reportes de ventas. Un archivo, <code>.preferencias</code>, está dibujado con línea punteada: es un archivo oculto. Las carpetas tienen borde azul y los archivos fondo claro. Este es el árbol de todo el curso.</figcaption></figure></section>
+<section><h2>Dónde estoy: <code>pwd</code> y <code>Get-Location</code></h2><div class="prose"><p>Cuando abres una carpeta con el ratón, la ventana te muestra su nombre arriba. En la terminal ocurre lo mismo, pero no se ve a menos que lo preguntes: el shell siempre está <b>parado en una carpeta</b>, que se llama <b>directorio de trabajo actual</b> (<i>current working directory</i>). Todo lo que escribas se interpreta desde ahí.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el pin azul de «estás aquí» de un mapa de centro comercial. Cualquier indicación («la segunda puerta a la derecha») solo tiene sentido si sabes <b>dónde estás parado</b>. Antes de dar un paso, la primera pregunta de la terminal es siempre la misma: ¿dónde estoy?</p></div><div class="prose"><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Location</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>pwd</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>pwd</code> quiere decir <i>print working directory</i> («imprimir el directorio de trabajo») y <code>Get-Location</code> («obtener la ubicación»), lo mismo en el estilo de PowerShell. En PowerShell, <code>pwd</code> también funciona porque es un alias de <code>Get-Location</code>; en cmd se logra escribiendo <code>cd</code> sin nada más. La respuesta en el mundo simulado del curso es:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">/home/usuario/oficina</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>en Linux y</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Path</span>
+<span class="ln">----</span>
+<span class="ln">C:\Users\usuario\oficina</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>en PowerShell. (PowerShell responde con una pequeña tabla porque su resultado es un <b>objeto</b> con una propiedad <code>Path</code>; en el capítulo de <a href="06-powershell-y-los-objetos.html">PowerShell y los objetos</a> verás qué significa.) Además, <b>el prompt ya te lo dice</b>: <code>usuario@oficina-pc:~/oficina$</code> muestra <code>~/oficina</code> (en tu carpeta personal, la subcarpeta <code>oficina</code>), y <code>PS C:\Users\usuario\oficina&gt;</code> muestra la ruta completa. Mirar el prompt antes de cada comando es la mejor costumbre para no borrar o mover cosas en el lugar equivocado.</p></div></section>
+<section><h2>Mirar alrededor: <code>ls</code>, <code>dir</code> y <code>Get-ChildItem</code>, con archivos ocultos y detalles</h2><div class="prose"><p>Ya sabes dónde estás. ¿Qué hay aquí? Se pide con el comando de <b>listar</b>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En PowerShell, <code>ls</code> y <code>dir</code> también funcionan: son alias de <code>Get-ChildItem</code>. En cmd, <code>dir</code> es el comando de siempre. En Bash la respuesta es una lista de nombres. Con el <code>ls</code> de GNU (el de Linux, y el de Git Bash en Windows), los que llevan espacios aparecen entre comillas, como abajo; el <code>ls</code> de macOS los imprime sin comillas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">'acta reunion 10-nov.TXT'   pedidos.json</span>
+<span class="ln">'Acta reunión 3-nov.txt'   'Presupuesto 2027 FINAL (2).txt'</span>
+<span class="ln"> cotizacion.pdf            'presupuesto 2027 final final.txt'</span>
+<span class="ln"> documentos                 respaldo</span>
+<span class="ln">'foto vitrina.jpg'          servidor.log</span>
+<span class="ln"> LEEME.txt                  ventas-2026-09.csv</span>
+<span class="ln"> logo.png                   ventas-2026-10.csv</span>
+<span class="ln"> notas.txt                  ventas-2026-11.csv</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><h3>Con detalles: <code>ls -l</code> y la tabla de PowerShell</h3><p><code>ls</code> solo trae nombres. Con la opción <code>-l</code> (<i>long</i>, formato largo) trae una línea por archivo con permisos, dueño, <b>tamaño en bytes</b> (el <i>byte</i> es la unidad con que se mide el tamaño de los datos: un archivo de texto guarda más o menos un byte por letra), fecha de modificación y nombre. PowerShell trae por omisión una tabla parecida:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ls -l</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La salida de PowerShell tiene cuatro columnas:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Mode                 LastWriteTime         Length Name</span>
+<span class="ln">----                 -------------         ------ ----</span>
+<span class="ln">d----          11/20/2026 10:00 AM                documentos</span>
+<span class="ln">-a---          11/27/2026  4:20 PM            174 notas.txt</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>Mode</code> es una abreviatura de atributos: <code>d</code> si es una carpeta (<i>directory</i>) y <code>a</code> si es un archivo normal (<i>archive</i>); más a la derecha pueden aparecer <code>r</code> (solo lectura), <code>h</code> (oculto) y <code>s</code> (del sistema). <code>LastWriteTime</code> es la última vez que se cambió, y <code>Length</code>, el tamaño en bytes (las carpetas no lo tienen). El formato de la fecha sigue la configuración regional de tu equipo. Esa tabla es la de PowerShell 7: en Windows PowerShell 5.1, <code>Mode</code> tiene <b>seis</b> caracteres (<code>d-----</code> y <code>-a----</code>, con una posición más para los enlaces) y las carpetas muestran la fecha en que <b>descomprimiste</b> <code>oficina</code>, no una fecha del archivo zip. Los permisos de <code>ls -l</code> (esas nueve letras <code>rw-r--r--</code>) son tema del capítulo de <a href="08-usuarios-y-permisos.html">usuarios y permisos</a>.</p><p>Dos opciones más de <code>ls</code> que se usan mucho: <code>-h</code> (<i>human</i>) escribe los tamaños como <code>161K</code> y no como <code>164446</code> (el tamaño de <code>servidor.log</code>), y <code>-t</code> ordena por fecha, lo más nuevo primero. Se pueden juntar: <code>ls -lht</code>.</p><h3>Archivos ocultos</h3><p>Algunos archivos no aparecen en la lista simple: se llaman <b>archivos ocultos</b> (<i>hidden files</i>), y suelen ser configuraciones que no quieres tocar por accidente. Cómo se ocultan <b>depende del sistema</b>:</p><ul><li>En <b>macOS y Linux</b>, un archivo es oculto si <b>su nombre empieza con un punto</b>. Por eso se llama <code>.preferencias</code>, <code>.bashrc</code> o <code>.zshrc</code>. Se ven con la opción <code>-a</code> (<i>all</i>, todos): <code>ls -a</code>. Con <code>ls -la</code> se ven con detalles. Esa lista incluye siempre dos entradas especiales, <code>.</code> y <code>..</code>, que son «esta carpeta» y «la carpeta de arriba»: las usarás en la sección siguiente.</li><li>En <b>Windows</b>, el punto no oculta nada. Un archivo es oculto si tiene el <b>atributo «oculto»</b> (<i>Hidden</i>), una marca que el sistema guarda aparte, y se ve con <code>Get-ChildItem -Force</code> (<i>Force</i>, forzar). Por eso <code>.preferencias</code>, aunque empieza con punto, <b>aparece en PowerShell sin <code>-Force</code></b>, y por eso en tu carpeta personal de Windows hay carpetas como <code>AppData</code> que no ves hasta que agregas <code>-Force</code>.</li></ul></div><figure class="fig fig-comparacion" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:760px" role="img" aria-label="Dos maneras de esconder un archivo. A la izquierda, macOS y Linux: el nombre .preferencias empieza con punto, así que ls no lo muestra (muestra documentos, LEEME.txt, notas.txt) y ls -a sí lo muestra, junto con . y ... A la derecha, Windows: el mismo archivo se ve siempre con Get-ChildItem porque el punto no oculta; lo que oculta un archivo es su atributo oculto: tras attrib +h notas.txt, Get-ChildItem no muestra notas.txt y Get-ChildItem -Force sí. Una franja al pie advierte que oculto no es protegido: es solo no mostrarlo." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a23-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a23-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a23-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a23-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a23-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">MACOS Y LINUX: EL PUNTO OCULTA</text>
+<text x="470" y="18" class="t t-xs t-b t-m" text-anchor="start">WINDOWS: LO OCULTA UN ATRIBUTO</text>
+<rect x="20" y="34" width="410" height="62" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="30" y="56" class="t t-mono" text-anchor="start" style="font-size:12px;font-weight:700;fill:var(--accent-soft)">$ ls</text>
+<text x="30" y="80" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">documentos  LEEME.txt  notas.txt  ...</text>
+<text x="30" y="114" class="t t-s" text-anchor="start" style="fill:var(--warm)">no aparece .preferencias</text>
+<rect x="20" y="130" width="410" height="62" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="30" y="152" class="t t-mono" text-anchor="start" style="font-size:12px;font-weight:700;fill:var(--accent-soft)">$ ls -a</text>
+<text x="30" y="176" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">.  ..  .preferencias  documentos  LEEME.txt  ...</text>
+<text x="30" y="210" class="t t-s" text-anchor="start" style="fill:var(--good)">con -a aparece, junto con . y ..</text>
+<rect x="470" y="34" width="410" height="62" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="480" y="56" class="t t-mono" text-anchor="start" style="font-size:12px;font-weight:700;fill:var(--accent-soft)">&gt; Get-ChildItem</text>
+<text x="480" y="80" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">.preferencias  LEEME.txt  (sin notas.txt, si es oculto)</text>
+<text x="480" y="114" class="t t-s" text-anchor="start" style="fill:var(--good)">el punto no oculta: .preferencias se ve</text>
+<rect x="470" y="130" width="410" height="62" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="480" y="152" class="t t-mono" text-anchor="start" style="font-size:12px;font-weight:700;fill:var(--accent-soft)">&gt; Get-ChildItem -Force</text>
+<text x="480" y="176" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">.preferencias  LEEME.txt  notas.txt  ...</text>
+<text x="480" y="210" class="t t-s" text-anchor="start" style="fill:var(--good)">-Force muestra los de atributo oculto (attrib +h)</text>
+<line x1="450" y1="8" x2="450" y2="224" style="stroke:var(--line);stroke-width:1;stroke-dasharray:4 4"/>
+<rect x="20" y="248" width="860" height="60" rx="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="450" y="272" class="t t-b" text-anchor="middle">Oculto no es protegido</text>
+<text x="450" y="292" class="t t-s" text-anchor="middle">Cualquiera que pida «todos» (-a o -Force) lo ve: ocultar solo mantiene limpia la lista.</text>
+</svg></div><figcaption><b>Dos maneras de esconder un archivo.</b> A la izquierda, macOS y Linux: el nombre <code>.preferencias</code> empieza con punto, así que <code>ls</code> no lo muestra y <code>ls -a</code> sí. A la derecha, Windows: el mismo nombre se ve siempre, y lo que oculta un archivo es su atributo oculto: <code>Get-ChildItem</code> no lo muestra y <code>Get-ChildItem -Force</code> sí. En medio, una advertencia: «oculto» no es «protegido»; es solo no mostrarlo.</figcaption></figure><div class="prose"><p>Ocultar no es proteger: cualquiera que pida «todos» los ve. Es una cortesía para que la lista no se llene de configuración.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lista con detalles y con ocultos, y esconde un archivo a la manera de Windows</h3></div><p>Trabajas en tu carpeta <code>oficina</code>. En Windows, además, vas a <b>ocultar y volver a mostrar</b> <code>notas.txt</code> con el comando <code>attrib</code>: no cambia su contenido y lo dejas como estaba.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd ~/oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Force</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>attrib +h notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem -Force</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>attrib -h notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -a</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -la</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Compara la primera lista con la segunda. En macOS y Linux, busca qué apareció con <code>-a</code>. En Windows, busca <code>.preferencias</code> en las dos.</span></li><li><span>Solo en Windows: después de <code>attrib +h notas.txt</code>, mira que <code>notas.txt</code> desaparece de <code>Get-ChildItem</code> pero vuelve con <code>-Force</code>, y mira su columna <code>Mode</code> (aparece una <code>h</code>). <code>attrib -h</code> lo devuelve.</span></li><li><span>En macOS y Linux, mira la primera columna de <code>ls -la</code>: las líneas de <code>.</code> y <code>..</code> empiezan con <code>d</code>.</span></li></ol><p><b>Qué observar:</b> en macOS y Linux, <code>.preferencias</code>, <code>.</code> y <code>..</code> solo aparecen con <code>-a</code> porque <b>su nombre empieza con punto</b>. En Windows, <code>.preferencias</code> aparece siempre, porque el punto no oculta, y <code>notas.txt</code> solo se esconde cuando le pones el atributo oculto: ahí <code>-Force</code> lo muestra. Es la misma idea con mecanismos distintos.</p></div></section>
+<section><h2>Moverse: <code>cd</code>, <code>.</code>, <code>..</code> y <code>~</code></h2><div class="prose"><p>Para cambiar de carpeta se usa <code>cd</code> (<i>change directory</i>, «cambiar de directorio»). En PowerShell es un alias de <code>Set-Location</code>, que también se puede escribir completo. La forma es siempre la misma: el nombre y, como <b>argumento</b>, la carpeta a la que quieres ir.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>cd documentos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwd</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd plantillas</code><button type="button" class="copiar">Copiar</button></div></div></div><p>(En PowerShell, <code>pwd</code> y <code>cd</code> funcionan igual porque son alias.) Después de cada <code>cd</code> el prompt cambia: ahora termina en <code>documentos</code> o en <code>plantillas</code>. Si te equivocas, el shell lo dice y no pasa nada:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">bash: cd: nope: No such file or directory</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Hay cuatro nombres especiales de carpetas que no necesitan que sepas el nombre real:</p><div class="tbl"><table><thead><tr><th>Símbolo</th><th>Significa</th><th>Ejemplo</th></tr></thead><tbody><tr><td><code>.</code></td><td><b>esta</b> carpeta, donde estás ahora</td><td><code>ls .</code> lista lo mismo que <code>ls</code></td></tr><tr><td><code>..</code></td><td>la carpeta <b>de arriba</b> (la que contiene a esta)</td><td><code>cd ..</code> sube un nivel</td></tr><tr><td><code>~</code></td><td>tu <b>carpeta personal</b></td><td><code>cd ~</code> vuelve a casa desde cualquier lugar</td></tr><tr><td><code>-</code></td><td>la carpeta <b>donde estabas antes</b></td><td><code>cd -</code> salta de ida y vuelta (no existe en Windows PowerShell 5.1)</td></tr></tbody></table></div></div><div class="analogia"><b>Imagínalo así</b><p>Es como moverse en un edificio de oficinas. <code>..</code> es «<b>sube un piso</b>»; <code>.</code> es «<b>este mismo piso</b>»; <code>~</code> es «<b>mi escritorio</b>», al que puedes volver desde cualquier lado con un solo gesto. Y <code>cd -</code> es la tecla «volver» de un navegador: te lleva al sitio donde estabas hace un momento.</p></div><figure class="fig fig-esquema" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 345" style="min-width:760px" role="img" aria-label="Los atajos de ruta vistos desde la carpeta plantillas. El árbol: usuario (que es tilde) contiene oficina; oficina contiene documentos y respaldo; documentos contiene plantillas y politicas. Estando en plantillas: punto es la propia plantillas; punto punto es documentos; punto punto barra punto punto es oficina; punto punto barra punto punto barra punto punto es usuario, o sea tilde; punto punto barra politicas es la carpeta hermana; y punto punto barra punto punto barra respaldo es respaldo." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a24-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a24-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a24-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a24-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a24-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">ESTÁS EN plantillas</text>
+<rect x="275.0" y="36" width="110" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="330" y="55.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">usuario</text>
+<rect x="275.0" y="106" width="110" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="330" y="125.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">oficina</text>
+<rect x="170.0" y="176" width="120" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="230" y="195.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">documentos</text>
+<rect x="415.0" y="176" width="110" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="470" y="195.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">respaldo</text>
+<rect x="70.0" y="252" width="120" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="130" y="273.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">plantillas</text>
+<rect x="275.0" y="252" width="110" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="330" y="273.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">politicas</text>
+<path d="M330 66 L330 86.0 L330 86.0 L330 106" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M330 136 L330 156.0 L230 156.0 L230 176" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M330 136 L330 156.0 L470 156.0 L470 176" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M230 206 L230 229.0 L130 229.0 L130 252" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M230 206 L230 229.0 L330 229.0 L330 252" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<rect x="60" y="244" width="140" height="50" rx="8" style="fill:none;stroke:var(--accent);stroke-width:2.5"/>
+<text x="130" y="312" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">estás aquí</text>
+<text x="700" y="18" class="t t-xs t-b t-m" text-anchor="start">ATAJO  →  DESTINO</text>
+<rect x="600" y="34" width="280" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="608" y="41" width="130" height="30" rx="5" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="673" y="61" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">../../..  o  ~</text>
+<text x="748" y="61" class="t t-b" text-anchor="start">→</text>
+<text x="768" y="61" class="t t-s" text-anchor="start">usuario</text>
+<rect x="600" y="88" width="280" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="608" y="95" width="130" height="30" rx="5" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="673" y="115" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">../..</text>
+<text x="748" y="115" class="t t-b" text-anchor="start">→</text>
+<text x="768" y="115" class="t t-s" text-anchor="start">oficina</text>
+<rect x="600" y="142" width="280" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="608" y="149" width="130" height="30" rx="5" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="673" y="169" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">..</text>
+<text x="748" y="169" class="t t-b" text-anchor="start">→</text>
+<text x="768" y="169" class="t t-s" text-anchor="start">documentos</text>
+<rect x="600" y="196" width="280" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="608" y="203" width="130" height="30" rx="5" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="673" y="223" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">../politicas</text>
+<text x="748" y="223" class="t t-b" text-anchor="start">→</text>
+<text x="768" y="223" class="t t-s" text-anchor="start">politicas</text>
+<rect x="600" y="250" width="280" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="608" y="257" width="130" height="30" rx="5" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="673" y="277" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">../../respaldo</text>
+<text x="748" y="277" class="t t-b" text-anchor="start">→</text>
+<text x="768" y="277" class="t t-s" text-anchor="start">respaldo</text>
+<rect x="600" y="304" width="280" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="608" y="311" width="130" height="30" rx="5" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="673" y="331" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">.</text>
+<text x="748" y="331" class="t t-b" text-anchor="start">→</text>
+<text x="768" y="331" class="t t-s" text-anchor="start">plantillas (aquí)</text>
+</svg></div><figcaption><b>Los atajos, vistos desde <code>plantillas</code>.</b> Un árbol parcial con <code>usuario</code> (que es <code>~</code>) arriba, <code>oficina</code> debajo, y <code>documentos</code> con <code>plantillas</code> y <code>politicas</code>. Estando en <code>plantillas</code>: <code>.</code> es la propia <code>plantillas</code>, <code>..</code> es <code>documentos</code>, <code>../..</code> es <code>oficina</code>, <code>../../..</code> es <code>usuario</code> (<code>~</code>), y <code>../politicas</code> es la carpeta hermana. Cada flecha sale de <code>plantillas</code> y está rotulada con el atajo que lleva a su destino.</figcaption></figure><div class="prose"><p>Se pueden encadenar con barras: <code>cd ../..</code> sube dos pisos; <code>cd ../politicas</code> sube uno y baja a la carpeta hermana. Y se puede ir al otro extremo: <code>cd ~</code> solo, o <code>cd</code> <b>sin argumento</b>. En Bash y zsh, <code>cd</code> sin nada te lleva a tu carpeta personal. En PowerShell 7 también; en <b>Windows PowerShell 5.1</b> no hace nada (se queda donde está) y en <b>cmd</b> imprime dónde estás. En PowerShell, además, cambiar a otra unidad es solo <code>Set-Location D:\</code> (en cmd haría falta <code>cd /d D:\</code>).</p><p>En todos los sistemas existen también <code>pushd</code> y <code>popd</code>, que apilan carpetas: <code>pushd carpeta</code> entra y recuerda de dónde venías, y <code>popd</code> vuelve. Sirven para ir y volver sin perder el hilo.</p></div></section>
+<section><h2>Rutas absolutas y relativas, y la barra <code>/</code> frente a la barra invertida <code>\</code></h2><div class="prose"><p>Hasta ahora escribiste <code>cd documentos</code> y funcionó porque estabas en <code>oficina</code>. Esa es una <b>ruta relativa</b> (<i>relative path</i>): se cuenta <b>desde donde estás</b>. Si estuvieras en otra carpeta, el mismo <code>cd documentos</code> fallaría.</p><p>La otra forma es la <b>ruta absoluta</b> (<i>absolute path</i>): empieza por la <b>raíz</b> y no depende de dónde estés. Es la dirección completa con país y ciudad:</p><div class="tbl"><table><thead><tr><th></th><th>Linux</th><th>macOS</th><th>Windows</th></tr></thead><tbody><tr><td>Absoluta</td><td><code>/home/usuario/oficina/documentos</code></td><td><code>/Users/usuario/oficina/documentos</code></td><td><code>C:\Users\usuario\oficina\documentos</code></td></tr><tr><td>Relativa (desde <code>oficina</code>)</td><td><code>documentos</code></td><td><code>documentos</code></td><td><code>documentos</code></td></tr><tr><td>Desde tu carpeta personal</td><td><code>~/oficina/documentos</code></td><td><code>~/oficina/documentos</code></td><td><code>~\oficina\documentos</code></td></tr></tbody></table></div><p><b>Cómo distinguirlas:</b> una ruta absoluta <b>empieza por <code>/</code></b> (macOS y Linux) o <b>por una letra de unidad y <code>:\</code></b> (Windows). También empieza por <code>~</code>, que se convierte en la carpeta personal antes de buscar. Cualquier otra cosa es relativa.</p></div><figure class="fig fig-flujo" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 450" style="min-width:760px" role="img" aria-label="Dos caminos al mismo lugar. Parado en plantillas (dentro de documentos, dentro de oficina, dentro de usuario, dentro de home), quieres llegar a respaldo. El camino absoluto parte de la raíz barra y baja por home, usuario y oficina hasta respaldo: cd /home/usuario/oficina/respaldo, y sirve desde cualquier carpeta. El camino relativo sube dos niveles con punto punto barra punto punto, que deja en oficina, y baja a respaldo: cd ../../respaldo; si te mueves a otra carpeta, deja de llegar al mismo sitio." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a25-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a25-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a25-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a25-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a25-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">DOS CAMINOS A respaldo</text>
+<rect x="415.0" y="30" width="70" height="30" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="450" y="49.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700;fill:var(--paper)">/</text>
+<rect x="395.0" y="88" width="110" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="450" y="107.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">home</text>
+<rect x="395.0" y="146" width="110" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="450" y="165.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">usuario</text>
+<rect x="395.0" y="204" width="110" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="450" y="223.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">oficina</text>
+<rect x="240.0" y="268" width="120" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="300" y="287.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">documentos</text>
+<rect x="555.0" y="268" width="110" height="30" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="610" y="287.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">respaldo</text>
+<rect x="240.0" y="330" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="300" y="349.0" class="t t-mono" text-anchor="middle" style="font-size:12px;font-weight:700">plantillas</text>
+<path d="M450 60 L450 88" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M450 118 L450 146" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M450 176 L450 204" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M450 234 L450 251.0 L300 251.0 L300 268" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M450 234 L450 251.0 L610 251.0 L610 268" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M300 298 L300 330" style="fill:none;stroke:var(--muted);stroke-width:1.3;"/>
+<path d="M487 45 L790 45 L790 283 L667 283" style="fill:none;stroke:var(--good);stroke-width:2.6;" marker-end="url(#a25-good)"/>
+<text x="780" y="80" class="t t-s" text-anchor="end" style="fill:var(--good)">baja por cada</text>
+<text x="780" y="94" class="t t-s" text-anchor="end" style="fill:var(--good)">carpeta desde la raíz</text>
+<path d="M238 345 L160 345 L160 219 L393 219" style="fill:none;stroke:var(--accent);stroke-width:2.6;stroke-dasharray:5 4;" marker-end="url(#a25-acc)"/>
+<path d="M507 219 L730 219 L730 272 L667 272" style="fill:none;stroke:var(--accent);stroke-width:2.6;stroke-dasharray:5 4;" marker-end="url(#a25-acc)"/>
+<text x="150" y="275" class="t t-s" text-anchor="end" style="fill:var(--accent)">sube dos: ../..</text>
+<text x="722" y="190" class="t t-s" text-anchor="end" style="fill:var(--accent)">baja a respaldo</text>
+<rect x="20" y="382" width="420" height="54" rx="8" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="230" y="404" class="t t-s t-b" text-anchor="middle">Absoluta (vale desde cualquier carpeta)</text>
+<text x="230" y="424" class="t t-mono" text-anchor="middle" style="font-size:13px">cd /home/usuario/oficina/respaldo</text>
+<rect x="460" y="382" width="420" height="54" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="670" y="404" class="t t-s t-b" text-anchor="middle">Relativa (cuenta desde donde estás)</text>
+<text x="670" y="424" class="t t-mono" text-anchor="middle" style="font-size:13px">cd ../../respaldo</text>
+</svg></div><figcaption><b>Dos caminos al mismo lugar.</b> Parado en <code>plantillas</code>, quieres llegar a <code>respaldo</code>. Primer camino, el absoluto: baja desde la raíz por <code>/home/usuario/oficina/respaldo</code> y funciona desde cualquier carpeta. Segundo camino, el relativo: sube dos niveles con <code>../..</code>, que te deja en <code>oficina</code>, y baja a <code>respaldo</code>: <code>../../respaldo</code>. Si te mueves a otra carpeta, la ruta absoluta sigue valiendo y la relativa deja de llegar al mismo sitio.</figcaption></figure><div class="prose"><p>¿Cuál usar? Una regla práctica: la <b>absoluta</b> para algo que se va a guardar y reutilizar (porque no depende de dónde se ejecute), y la <b>relativa</b> para el trabajo del momento (es más corta, y si mueves toda la carpeta <code>oficina</code> a otro lado, las rutas relativas <b>de adentro</b> siguen valiendo). Esto último será crucial cuando escribas <b>scripts</b> (archivos de texto con una lista de comandos que se ejecuta de una vez): un script con rutas absolutas solo funciona en el computador del autor.</p></div><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El árbol interactivo: haz clic en una carpeta y mira su ruta absoluta y la ruta relativa desde donde estás</h3></div><p class="hint">Elige con los botones si vas a marcar dónde estás o adónde quieres ir, y haz clic en cualquier carpeta o archivo del árbol. Abajo ves la ruta absoluta del destino en el sistema que elijas, la ruta relativa desde donde estás y el comando <code>cd</code> que te llevaría hasta ahí.</p><style>
+[id="02-lab-1"] .c2l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="02-lab-1"] .c2l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="02-lab-1"] .c2l1-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="02-lab-1"] .c2l1-modo{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+[id="02-lab-1"] .c2l1-modo button[aria-pressed="true"]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+[id="02-lab-1"] .c2l1-arbol{list-style:none;margin:0;padding:0;font:600 .88rem var(--f-mono);overflow-x:auto}
+[id="02-lab-1"] .c2l1-arbol ul{list-style:none;margin:0;padding:0 0 0 18px;border-left:1.5px solid var(--line);margin-left:9px}
+[id="02-lab-1"] .c2l1-arbol li{margin:3px 0}
+[id="02-lab-1"] .c2l1-nodo{display:inline-flex;align-items:center;gap:6px;font:inherit;padding:4px 9px;border-radius:7px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;min-height:30px}
+[id="02-lab-1"] .c2l1-nodo.carpeta{border-color:var(--accent);font-weight:700}
+[id="02-lab-1"] .c2l1-nodo.oculto{border-style:dashed;color:var(--muted);border-color:var(--muted)}
+[id="02-lab-1"] .c2l1-nodo.aqui{background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
+[id="02-lab-1"] .c2l1-nodo.meta{background:var(--good-soft);border-color:var(--good);box-shadow:0 0 0 2px var(--good)}
+[id="02-lab-1"] .c2l1-nodo.aqui.meta{background:linear-gradient(90deg,var(--accent-soft) 50%,var(--good-soft) 50%)}
+[id="02-lab-1"] .c2l1-nodo:hover{background:var(--accent-soft)}
+[id="02-lab-1"] .c2l1-ins{font:700 .62rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:4px;color:var(--paper)}
+[id="02-lab-1"] .c2l1-ins.a{background:var(--accent)}
+[id="02-lab-1"] .c2l1-ins.m{background:var(--good)}
+[id="02-lab-1"] .c2l1-fila2{display:grid;gap:8px}
+[id="02-lab-1"] .c2l1-dato{display:grid;gap:3px}
+[id="02-lab-1"] .c2l1-dato b{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="02-lab-1"] .c2l1-val{font:700 .92rem var(--f-mono);background:var(--ink);color:var(--paper);border-radius:8px;padding:7px 10px;overflow-x:auto;white-space:nowrap}
+[id="02-lab-1"] .c2l1-val.rel{background:var(--accent-soft);color:var(--ink);border:1.5px solid var(--accent)}
+[id="02-lab-1"] .c2l1-val .p{color:var(--muted)}
+</style>
+<div class="opciones">
+  <label>Sistema para escribir las rutas
+    <select id="c2l1-so"><option value="linux" selected>Linux (/home/usuario)</option><option value="mac">macOS (/Users/usuario)</option><option value="win">Windows (C:\Users\usuario)</option></select>
+  </label>
+</div>
+<div class="c2l1-fila">
+  <div class="c2l1-caja">
+    <span class="c2l1-rot">Haz clic en el árbol</span>
+    <div class="c2l1-modo" role="group" aria-label="Qué vas a marcar">
+      <button type="button" id="c2l1-m-aqui" aria-pressed="true">Marcar dónde estoy</button>
+      <button type="button" id="c2l1-m-meta" aria-pressed="false">Marcar adónde voy</button>
+      <button type="button" id="c2l1-m-reset">Volver a empezar</button>
+    </div>
+    <ul class="c2l1-arbol" id="c2l1-arbol" aria-label="Árbol de la carpeta personal"></ul>
+  </div>
+  <div class="c2l1-caja">
+    <span class="c2l1-rot">Lo que dice el shell</span>
+    <div class="c2l1-fila2">
+      <div class="c2l1-dato"><b>Estás en (ruta absoluta)</b><div class="c2l1-val" id="c2l1-aqui"></div></div>
+      <div class="c2l1-dato"><b>Quieres ir a (ruta absoluta)</b><div class="c2l1-val" id="c2l1-abs"></div></div>
+      <div class="c2l1-dato"><b>Ruta relativa desde donde estás</b><div class="c2l1-val rel" id="c2l1-rel"></div></div>
+      <div class="c2l1-dato"><b>El comando</b><div class="c2l1-val" id="c2l1-cmd"></div></div>
+    </div>
+  </div>
+</div>
+<div class="readout texto" id="c2l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Es un dibujo de la carpeta personal <code>~</code> y de lo que cuelga de ella, no de tu disco. En macOS y Linux, un archivo con línea punteada y gris está oculto (<code>.preferencias</code>); en Windows el punto no oculta nada y se dibuja como cualquier otro archivo. Cambia de sistema arriba y mira cómo cambian el inicio de la ruta absoluta y las barras: lo que no cambia es cuántos niveles subes y por cuáles carpetas bajas. Los nombres con espacios salen entre comillas en el comando.</p></div><div class="prose"><h3>La barra <code>/</code> frente a la barra invertida <code>\</code></h3><p>Una diferencia vieja entre los dos mundos: <b>Unix usa <code>/</code> para separar carpetas y Windows usa <code>\</code></b>. En PowerShell las <b>dos sirven</b> (<code>cd documentos/plantillas</code> y <code>cd documentos\plantillas</code> hacen lo mismo), y la barra normal es la que funciona en todos los sistemas, así que puedes usarla siempre. En <b>cmd</b>, la barra <code>/</code> se confunde con las opciones de los comandos: <code>dir documentos/plantillas</code> da error («El formato del parámetro no es correcto»), y ahí hay que usar <code>\</code>. En <b>Bash</b>, en cambio, la barra invertida es un carácter especial (sirve para «escapar» lo que sigue), por lo que <code>cd documentos\plantillas</code> falla: Bash lo entiende como <code>documentosplantillas</code>.</p><p>Otras tres diferencias que sorprenden al cambiar de sistema:</p><ul><li><b>Mayúsculas.</b> En <b>Linux</b> los nombres distinguen mayúsculas: <code>Notas.txt</code> y <code>notas.txt</code> son dos archivos distintos. En <b>Windows</b> no distinguen (los guardan como los escribiste, pero <code>NOTAS.TXT</code> abre el mismo archivo). En <b>macOS</b> depende del disco, y el predeterminado tampoco distingue. Por eso conviene escribir los nombres <b>exactamente como son</b>.</li><li><b>Unidades.</b> Solo Windows tiene letras. En PowerShell puedes ver las unidades con <code>Get-PSDrive</code>.</li><li><b>Carpeta personal.</b> <code>~</code> funciona en Bash y zsh, y también en PowerShell (<code>cd ~</code>). Dentro de <b>cmd</b> no existe; ahí es <code>%USERPROFILE%</code>.</li></ul></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Recorre <code>oficina</code> solo con <code>cd</code> y <code>ls</code>, dibuja su árbol en papel y compáralo con el del sistema</h3></div><p>Primero te mueves por la carpeta sin ver todo a la vez, como lo hace el shell; después le pides al sistema el árbol completo y lo comparas con tu dibujo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd ~/oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location documentos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location plantillas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location ../politicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Location ../../respaldo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>tree oficina /f</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd documentos</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd plantillas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ../politicas</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ../../respaldo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>find oficina -type d</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Antes del último paso, dibuja en papel el árbol: <code>oficina</code> arriba, con dos subcarpetas, <code>documentos</code> y <code>respaldo</code>, y dentro de <code>documentos</code> otras dos, <code>plantillas</code> y <code>politicas</code> (cuatro carpetas en total). Anota qué archivos viste en cada una.</span></li><li><span>Mira el prompt después de cada <code>cd</code>: ¿termina en el nombre de la carpeta donde crees estar?</span></li><li><span>Compara tu dibujo con el último comando. En Windows, <code>tree oficina /f</code> dibuja el árbol con archivos; sin <code>/f</code> solo carpetas. En macOS y Linux, <code>find oficina</code> lista todo y <code>find oficina -type d</code> solo carpetas, en un orden que no está definido. Ojo: en macOS y Linux <code>find oficina</code> mostrará también <code>.preferencias</code>, el archivo oculto que ningún <code>ls</code> sin <code>-a</code> del recorrido te enseñó; en Windows, <code>tree oficina /f</code> también la lista (ya la viste en <code>Get-ChildItem</code>, porque allí el punto no oculta).</span></li></ol><p><b>Qué observar:</b> si tu dibujo coincide con lo que imprime el sistema, ya leíste un árbol por dentro. Si falta una carpeta, probablemente te saltaste un <code>ls</code>. Fíjate en <code>../../respaldo</code>: desde <code>politicas</code> sube a <code>documentos</code>, luego a <code>oficina</code>, y baja a <code>respaldo</code>. Contar los <code>..</code> es justo lo que entrena el segundo laboratorio.</p></div><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Adivina la ruta: te dan un punto de partida y un destino, escribe la ruta relativa y la terminal simulada te dice si llegas</h3></div><p class="hint">Elige Bash o PowerShell. Cada reto te deja en una carpeta y te pide llegar a otra con <code>cd</code> y una <b>ruta relativa</b> (sin empezar por <code>/</code>, <code>C:\</code> ni <code>~</code>). La terminal simulada dice si llegaste. Hay pista y solución, pero primero intenta.</p><style>
+[id="02-lab-2"] .c2l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;margin-top:12px}
+[id="02-lab-2"] .c2l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="02-lab-2"] .c2l2-reto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+[id="02-lab-2"] .c2l2-punto{display:grid;gap:3px;min-width:0}
+[id="02-lab-2"] .c2l2-punto b{font:700 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+[id="02-lab-2"] .c2l2-punto.a b{color:var(--accent)}
+[id="02-lab-2"] .c2l2-punto.m b{color:var(--good)}
+[id="02-lab-2"] .c2l2-ruta{font:700 .88rem var(--f-mono);border-radius:8px;padding:7px 10px;overflow-x:auto;white-space:nowrap}
+[id="02-lab-2"] .c2l2-punto.a .c2l2-ruta{background:var(--accent-soft);border:1.5px solid var(--accent)}
+[id="02-lab-2"] .c2l2-punto.m .c2l2-ruta{background:var(--good-soft);border:1.5px solid var(--good)}
+[id="02-lab-2"] .c2l2-barra{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+[id="02-lab-2"] .c2l2-cuenta{font:700 .85rem var(--f-display);color:var(--muted);margin-left:auto}
+[id="02-lab-2"] .c2l2-term{margin-top:12px;min-width:0}
+[id="02-lab-2"] .c2l2-pistas{font:500 .9rem var(--f-display);margin-top:8px}
+[id="02-lab-2"] .c2l2-pistas code{font-weight:700}
+</style>
+<div class="opciones">
+  <label>Shell
+    <select id="c2l2-sh"><option value="bash" selected>Bash (macOS y Linux)</option><option value="powershell">PowerShell (Windows)</option></select>
+  </label>
+</div>
+<div class="c2l2-caja">
+  <span class="c2l2-rot" id="c2l2-num">Reto</span>
+  <div class="c2l2-reto">
+    <div class="c2l2-punto a"><b>Estás en</b><div class="c2l2-ruta" id="c2l2-ini"></div></div>
+    <div class="c2l2-punto m"><b>Tienes que llegar a</b><div class="c2l2-ruta" id="c2l2-fin"></div></div>
+  </div>
+  <div class="c2l2-barra">
+    <button type="button" id="c2l2-pista">Una pista</button>
+    <button type="button" id="c2l2-sol">Mostrar la solución</button>
+    <button type="button" id="c2l2-again">Volver a empezar este reto</button>
+    <button type="button" class="primary" id="c2l2-sig">Siguiente reto</button>
+    <span class="c2l2-cuenta" id="c2l2-cuenta"></span>
+  </div>
+  <div class="c2l2-pistas" id="c2l2-pistas" aria-live="polite"></div>
+</div>
+<div class="c2l2-term" id="c2l2-term"></div>
+<div class="readout texto" id="c2l2-out" aria-live="polite"><span>Cargando la terminal simulada…</span></div>
+<p class="hint">Escribe un <code>cd</code> con una <b>ruta relativa</b>: sin empezar por <code>/</code>, <code>~</code> ni <code>C:\</code>. Si tu ruta es válida, el prompt cambia; si no, el shell avisa y te quedas donde estabas. Pulsa Tab para completar nombres. Todo es simulado.</p></div></section>
+<section><h2>Escribir menos: el tabulador, el historial y los alias</h2><div class="prose"><p>Los nombres de <code>oficina</code> son largos a propósito: <code>Presupuesto 2027 FINAL (2).txt</code>. Nadie los teclea completos. Los shells traen tres ayudas.</p><p><b>El tabulador (Tab).</b> Escribe las primeras letras de un nombre y pulsa <b>Tab</b>: el shell lo completa. Si hay varias opciones con esas letras, en Bash y zsh un segundo Tab las lista; en PowerShell, cada Tab muestra la siguiente opción (y <b>Mayús + Tab</b> la anterior). Por ejemplo, con <code>cd doc</code> y Tab queda <code>cd documentos/</code>. Y si el nombre tiene <b>espacios o paréntesis</b>, el tabulador agrega solo las comillas o las barras que hagan falta, que es otra razón para usarlo. En Bash el completado suele distinguir mayúsculas, y en PowerShell no.</p><p><b>El historial.</b> El shell recuerda lo que escribiste. La <b>flecha hacia arriba</b> trae la línea anterior, y otra vez, la anterior a esa; la flecha hacia abajo vuelve. Para encontrar una línea de hace rato, <b>Ctrl + R</b> (<i>reverse search</i>, búsqueda hacia atrás) deja escribir un trozo y muestra la última línea que lo contiene; Enter la ejecuta y Ctrl + C cancela. Para ver el historial: <code>history</code> (en Bash, zsh y PowerShell, donde es un alias de <code>Get-History</code>). En zsh muestra solo las últimas 16 líneas; <code>history 0</code> las muestra todas.</p><p><b>Los alias.</b> Un <b>alias</b> (<i>alias</i>) es un nombre corto para un comando. Ya viste algunos hechos por PowerShell, como <code>ls</code> para <code>Get-ChildItem</code>. También puedes crear los tuyos, que duran <b>mientras la ventana siga abierta</b>:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Alias ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Alias ll Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>alias</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>alias ll='ls -l'</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>Get-Alias ls</code> y <code>alias</code> (sin nada más) solo <b>leen</b> y son seguros. <code>Set-Alias</code> y <code>alias ll=…</code> crean un atajo que se pierde al cerrar la ventana; para que sobreviva se guardan en el perfil del shell (<code>~/.bashrc</code>, <code>~/.zshrc</code> o <code>$PROFILE</code>), cosa que se explica en el capítulo de <a href="10-entorno-y-programas.html">entorno y programas</a>. Una limitación de PowerShell: <code>Set-Alias</code> solo acepta un nombre de comando, sin opciones, así que un atajo como <code>ls -l</code> allá se escribe como una <b>función</b>, tema de <a href="12-scripts-de-powershell.html">scripts de PowerShell</a>.</p></div></section>
+<section><h2>Nombres con espacios y mayúsculas: cuándo hacen falta comillas</h2><div class="prose"><p>El shell parte cada línea en <b>palabras separadas por espacios</b>. ¿Qué pasa con un archivo que se llama <code>Presupuesto 2027 FINAL (2).txt</code>? Si lo escribes sin cuidado, el shell ve <b>varias palabras</b> y no un nombre:</p><div class="cmds"><div class="cmd-panel" data-so="mac linux"><p class="cmd-nota">macOS y Linux</p><div class="cmd-l"><code>cat Presupuesto 2027 FINAL (2).txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Bash responde con un error de sintaxis (los paréntesis tienen significado especial), y si no los hubiera, intentaría abrir varios archivos que no existen: <code>Presupuesto</code>, <code>2027</code>, <code>FINAL</code>… La solución son las <b>comillas</b> (<i>quotes</i>): todo lo que va entre ellas es <b>una sola palabra</b>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Content 'Presupuesto 2027 FINAL (2).txt'</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cat "Presupuesto 2027 FINAL (2).txt"</code><button type="button" class="copiar">Copiar</button></div></div></div></div><figure class="fig fig-esquema" id="02-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:760px" role="img" aria-label="Cómo parte el shell una línea. Arriba, cat Presupuesto 2027 FINAL (2).txt sin comillas: el shell la corta en cinco palabras, el nombre cat y cuatro argumentos sueltos (Presupuesto, 2027, FINAL y (2).txt), y en Bash los paréntesis dan un error de sintaxis (sin ellos, cat buscaría cuatro archivos que no existen). Abajo, cat con el nombre completo entre comillas dobles: el shell la corta en dos palabras, el nombre cat y un solo argumento, el nombre completo del archivo, y cat lo abre. Los espacios dentro de las comillas dejan de separar." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a26-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a26-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a26-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a26-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a26-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">SIN COMILLAS: CINCO PALABRAS</text>
+<rect x="30" y="34" width="59" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="59.5" y="60" class="t t-mono" text-anchor="middle" style="font-size:16px;font-weight:700">cat</text>
+<rect x="103" y="34" width="147" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="176.5" y="60" class="t t-mono" text-anchor="middle" style="font-size:16px;font-weight:700">Presupuesto</text>
+<rect x="264" y="34" width="70" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="299.0" y="60" class="t t-mono" text-anchor="middle" style="font-size:16px;font-weight:700">2027</text>
+<rect x="348" y="34" width="81" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="388.5" y="60" class="t t-mono" text-anchor="middle" style="font-size:16px;font-weight:700">FINAL</text>
+<rect x="443" y="34" width="103" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="494.5" y="60" class="t t-mono" text-anchor="middle" style="font-size:16px;font-weight:700">(2).txt</text>
+<text x="30" y="100" class="t" text-anchor="start" style="fill:var(--warm);font-weight:700">En Bash: error de sintaxis por los paréntesis; sin ellos, cat buscaría cuatro archivos que no existen</text>
+<text x="20" y="150" class="t t-xs t-b t-m" text-anchor="start">CON COMILLAS: DOS PALABRAS</text>
+<rect x="30" y="166" width="62" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="61" y="192" class="t t-mono" text-anchor="middle" style="font-size:16px;font-weight:700">cat</text>
+<rect x="106" y="166" width="330" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="271" y="192" class="t t-mono" text-anchor="middle" style="font-size:16px;font-weight:700">"Presupuesto 2027 FINAL (2).txt"</text>
+<text x="30" y="232" class="t" text-anchor="start" style="fill:var(--good);font-weight:700">cat recibe un solo argumento y abre el archivo</text>
+<rect x="20" y="262" width="860" height="52" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="450" y="284" class="t t-b" text-anchor="middle">Las comillas convierten todo lo que encierran en una sola palabra.</text>
+<text x="450" y="302" class="t t-s t-m" text-anchor="middle">Dobles o simples en Bash; en PowerShell, mejor simples. El tabulador las pone por ti.</text>
+</svg></div><figcaption><b>Cómo parte el shell una línea.</b> Arriba, <code>cat Presupuesto 2027 FINAL (2).txt</code> sin comillas: el shell la corta en cinco palabras (el nombre y cuatro argumentos, o un error de sintaxis por los paréntesis) y <code>cat</code> no encuentra nada. Abajo, la misma línea con comillas: el shell la corta en dos palabras, el nombre <code>cat</code> y un solo argumento, el nombre completo del archivo. Los espacios dentro de las comillas dejan de separar.</figcaption></figure><div class="prose"><p>Reglas que te alcanzan:</p><ul><li><b>Comillas dobles</b> <code>"..."</code> y <b>simples</b> <code>'...'</code> agrupan. En Bash, dentro de las dobles todavía se reemplazan las <b>variables</b> (nombres que guardan un valor, como <code>$HOME</code>, que guarda la ruta de tu carpeta personal) y dentro de las simples no se reemplaza nada: por ahora usa las dobles. En PowerShell pasa lo mismo, y las simples son más seguras.</li><li>Otra forma en Bash: <b>escapar</b> cada carácter raro con una barra invertida, <code>Acta\ reunión\ 3-nov.txt</code>. Es lo que escribe el tabulador por ti. En PowerShell el carácter de escape es la comilla inversa (`<code> </code> ``), pero rara vez se usa: las comillas son más claras.</li><li>La tilde <b>no</b> se expande (no se reemplaza por la ruta de tu carpeta personal) dentro de comillas en Bash: <code>cd "~/oficina"</code> falla porque Bash busca una carpeta que se llama literalmente <code>~</code>. Escribe <code>cd ~/oficina</code> sin comillas, o <code>cd "$HOME/oficina"</code>. En PowerShell sí funciona dentro de comillas.</li><li>Un nombre <b>sin espacios ni símbolos raros</b> no necesita comillas, pero tampoco le hacen daño. En caso de duda, ponlas.</li><li>En PowerShell, si el nombre tiene <b>corchetes</b> (<code>[ ]</code>), conviene <code>-LiteralPath</code> en lugar de la ruta posicional (la que escribes sin nombre de parámetro, como en <code>Get-Content nombre.txt</code>), porque PowerShell los toma por comodines (el capítulo siguiente los presenta).</li><li>Si te acostumbras a <b>nombrar tus propios archivos sin espacios</b> (<code>presupuesto-2027.txt</code> o <code>presupuesto_2027.txt</code>), todo esto se evita: por eso los nombres de <code>oficina</code> están desordenados a propósito, para que lo sufras una vez.</li></ul></div><div class="ml"><b>En la práctica</b><p>Un equipo recibe cada mes archivos con nombres como <code>Reporte final (2) - copia.xlsx</code>, escritos por distintas personas, y un script que los procesa se detiene en cuanto un nombre tiene un espacio. Casi siempre la causa es la misma: <b>faltan comillas</b> alrededor de una variable o de un argumento, y el shell partió el nombre en dos. Es el error de scripts más común del mundo, y el capítulo de <a href="13-scripts-de-bash.html">scripts de Bash</a> le dedica un laboratorio entero. Si hoy aprendes a entrecomillar, mañana tus scripts no se rompen con el primer nombre «raro».</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Toda ruta es un <b>camino en un árbol</b>: <b>absoluta</b> si arranca desde la raíz (<code>/</code> o <code>C:\</code>) y <b>relativa</b> si se cuenta desde donde estás, con <code>.</code> (aquí), <code>..</code> (un piso arriba) y <code>~</code> (casa). <code>pwd</code> o <code>Get-Location</code> dicen dónde estás; <code>ls</code>, <code>dir</code> o <code>Get-ChildItem</code> dicen qué hay; <code>cd</code> mueve. Entrecomilla los nombres con espacios, y deja que Tab, las flechas y Ctrl + R escriban por ti.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>Estás en <code>oficina/documentos/plantillas</code>. ¿Qué escribes para ir a <code>oficina/respaldo</code> con una ruta relativa?</summary><p><code>cd ../../respaldo</code>. El primer <code>..</code> sube a <code>documentos</code>, el segundo a <code>oficina</code>, y desde ahí se baja a <code>respaldo</code>.</p></details><details><summary>¿Cómo distingues una ruta absoluta de una relativa?</summary><p>La absoluta empieza por la raíz: <code>/</code> en macOS y Linux, una letra de unidad con <code>:\</code> en Windows (o <code>~</code>, que se convierte en tu carpeta personal). Cualquier otra cosa es relativa y se cuenta desde la carpeta actual.</p></details><details><summary>¿Por qué <code>.preferencias</code> no aparece con <code>ls</code> en Linux y sí aparece con <code>Get-ChildItem</code> en Windows?</summary><p>En Linux y macOS, un nombre que empieza con punto se oculta; en Windows, el punto no oculta nada y solo lo esconde el atributo «oculto», que <code>.preferencias</code> no tiene.</p></details><details><summary>¿Qué hace <code>cd ..</code> si ya estás en la raíz del sistema?</summary><p>Se queda donde está: la raíz no tiene una carpeta «de arriba». No es un error.</p></details><details><summary>¿Por qué <code>cat Acta reunión 3-nov.txt</code> falla y <code>cat "Acta reunión 3-nov.txt"</code> funciona?</summary><p>Sin comillas, el shell separa por espacios y pasa tres argumentos distintos; con comillas pasa uno solo, el nombre completo.</p></details><details><summary>¿Qué diferencia hay entre <code>dir documentos/plantillas</code> en cmd y en PowerShell?</summary><p>En cmd, la <code>/</code> se toma como el inicio de una opción y da error de formato; en PowerShell las dos barras sirven.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué carpetas contiene la raíz de un Linux (<code>/bin</code>, <code>/etc</code>, <code>/var</code>, <code>/tmp</code>…) y para qué sirve cada una?<small>Pista: busca «Filesystem Hierarchy Standard».</small></li><li>¿Qué es la variable <code>OLDPWD</code> y cómo hace <code>cd -</code> para saber adónde volver?<small>Pista: busca «bash OLDPWD cd -».</small></li><li>¿En qué se diferencian los atributos de un archivo de Windows de sus permisos NTFS (<i>New Technology File System</i>, el sistema de archivos de Windows)?<small>Pista: busca «NTFS permissions vs file attributes icacls».</small></li><li>¿Qué diferencia hay entre una ruta UNC (<code>\\servidor\carpeta</code>) y una ruta con letra de unidad?<small>Pista: busca «UNC path Windows».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener">The Linux Command Line, de William Shotts: «Navigation» <small>el recorrido de <code>pwd</code>, <code>ls</code> y <code>cd</code> con rutas absolutas y relativas; el capítulo 2 del libro, en inglés</small></a><a class="vid" href="https://refspecs.linuxfoundation.org/fhs.shtml" target="_blank" rel="noopener">Filesystem Hierarchy Standard, de la Linux Foundation <small>el estándar de cómo se organiza la raíz de Linux, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-childitem" target="_blank" rel="noopener"><code>Get-ChildItem</code>, en Microsoft Learn <small>todos los parámetros, incluido <code>-Force</code>, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/set-location" target="_blank" rel="noopener"><code>Set-Location</code>, en Microsoft Learn <small>cómo cambia de carpeta y de unidad PowerShell, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats" target="_blank" rel="noopener">Rutas de archivo en Windows, en Microsoft Learn <small>letras de unidad, rutas relativas y rutas UNC, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="02-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const ARBOL={n:'~',c:true,h:[
+  {n:'oficina',c:true,h:[
+    {n:'documentos',c:true,h:[
+      {n:'plantillas',c:true,h:[{n:'carta.txt'}]},
+      {n:'politicas',c:true,h:[{n:'vacaciones.txt'}]}]},
+    {n:'respaldo',c:true,h:[{n:'ventas-2026-08.csv'}]},
+    {n:'.preferencias',o:true},
+    {n:'LEEME.txt'},{n:'notas.txt'},{n:'servidor.log'},
+    {n:'Acta reunión 3-nov.txt'}
+  ]},
+  {n:'oficina.zip'}
+]};
+/* rutas como listas de nombres desde ~ ; ~ = [] */
+function indexa(n,ruta,pad){n.ruta=ruta;n.pad=pad;(n.h||[]).forEach(h=>indexa(h,ruta.concat(h.n),n));}
+indexa(ARBOL,[],null);
+const NODOS=[];
+(function rec(n){NODOS.push(n);(n.h||[]).forEach(rec);})(ARBOL);
+let aqui=NODOS.find(n=>n.ruta.join('/')==='oficina');
+let meta=NODOS.find(n=>n.ruta.join('/')==='oficina/respaldo');
+let modo='aqui';
+const BASE={linux:'/home/usuario',mac:'/Users/usuario',win:'C:\\Users\\usuario'};
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function sep(){return $('#c2l1-so').value==='win'?'\\':'/';}
+function absoluta(n){const so=$('#c2l1-so').value;return [BASE[so]].concat(n.ruta).join(sep());}
+function relativa(a,b){
+  let i=0;while(i<a.ruta.length&&i<b.ruta.length&&a.ruta[i]===b.ruta[i])i++;
+  const sube=a.ruta.length-i,baja=b.ruta.slice(i);
+  const p=[];for(let k=0;k<sube;k++)p.push('..');
+  return p.concat(baja);
+}
+function arma(){
+  const cont=$('#c2l1-arbol');cont.textContent='';
+  function pinta(n,ul){
+    const li=el('li');
+    const b=el('button','c2l1-nodo'+(n.c?' carpeta':'')+(n.o&&$('#c2l1-so').value!=='win'?' oculto':'')+(n===aqui?' aqui':'')+(n===meta?' meta':''));
+    b.type='button';
+    b.appendChild(document.createTextNode(n.n+(n.c&&n.n!=='~'?'/':'')));
+    if(n===aqui)b.appendChild(el('span','c2l1-ins a','estás aquí'));
+    if(n===meta)b.appendChild(el('span','c2l1-ins m','destino'));
+    b.setAttribute('aria-label',(n===aqui?'(estás aquí) ':'')+(n===meta?'(destino) ':'')+n.n);
+    b.addEventListener('click',()=>{
+      const dir=n.c?n:n.pad;
+      if(modo==='aqui'){aqui=dir;}else{meta=n;}
+      arma();lee();
+    });
+    li.appendChild(b);
+    if(n.h){const u=el('ul');n.h.forEach(h=>pinta(h,u));li.appendChild(u);}
+    ul.appendChild(li);
+  }
+  pinta(ARBOL,cont);
+}
+function lee(){
+  const so=$('#c2l1-so').value;
+  const rel=relativa(aqui,meta);
+  $('#c2l1-aqui').textContent=absoluta(aqui);
+  $('#c2l1-abs').textContent=absoluta(meta);
+  const relTxt=rel.length?rel.join(sep()):'.';
+  $('#c2l1-rel').textContent=relTxt;
+  const cd=so==='win'?'Set-Location':'cd';
+  const iguales=aqui===meta;
+  $('#c2l1-cmd').textContent=(meta.c?cd+' ':(so==='win'?'Get-Content ':'cat '))+(/ /.test(relTxt)?'"'+relTxt+'"':relTxt);
+  const o=$('#c2l1-out');o.textContent='';
+  let t;
+  if(iguales)t='Estás parado exactamente donde quieres llegar: la ruta relativa es «.», que significa «esta misma carpeta».';
+  else{
+    const sube=rel.filter(x=>x==='..').length,baja=rel.length-sube;
+    const partes=[];
+    if(sube)partes.push('subes '+sube+(sube===1?' nivel':' niveles')+' con '+(sube===1?'«..»':'«'+Array(sube).fill('..').join(sep())+'»'));
+    if(baja)partes.push('bajas por '+rel.slice(sube).map(x=>'«'+x+'»').join(', '));
+    t='Para ir de «'+(aqui.n==='~'?'~':aqui.n)+'» a «'+meta.n+'»: '+partes.join(' y luego ')+'. Eso da la ruta relativa «'+relTxt+'», que solo vale desde donde estás. La absoluta ('+absoluta(meta)+') vale desde cualquier carpeta.';
+    if(meta.o&&so!=='win')t+=' Ojo: es un archivo oculto, y no saldrá en un «ls» sin «-a».';
+  }
+  o.appendChild(el('span','',t));
+}
+function ponModo(m){
+  modo=m;
+  $('#c2l1-m-aqui').setAttribute('aria-pressed',m==='aqui'?'true':'false');
+  $('#c2l1-m-meta').setAttribute('aria-pressed',m==='meta'?'true':'false');
+}
+$('#c2l1-m-aqui').addEventListener('click',()=>ponModo('aqui'));
+$('#c2l1-m-meta').addEventListener('click',()=>ponModo('meta'));
+$('#c2l1-m-reset').addEventListener('click',()=>{
+  aqui=NODOS.find(n=>n.ruta.join('/')==='oficina');meta=NODOS.find(n=>n.ruta.join('/')==='oficina/respaldo');ponModo('aqui');arma();lee();
+});
+$('#c2l1-so').addEventListener('change',()=>{arma();lee();});
+arma();lee();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="02-lab-2"]');
+const $=s=>raiz.querySelector(s);
+/* ---- Cargador común del curso «Línea de comandos» (copiar tal cual) ----
+   Carga assets/oficina.js y después assets/terminal.js una sola vez por página; define window.cliTerminal. */
+function cliListo(){
+  if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+  if(!window.cliTerminalCarga){
+    const cargar=src=>new Promise((ok,mal)=>{
+      const s=document.createElement('script');s.src=src;
+      s.onload=()=>ok();
+      s.onerror=()=>mal(new Error('No se pudo cargar '+src));
+      document.head.appendChild(s);});
+    window.cliTerminalCarga=cargar('assets/oficina.js').then(()=>cargar('assets/terminal.js')).then(()=>window.cliTerminal)
+      .catch(e=>{window.cliTerminalCarga=null;throw e;});
+  }
+  return window.cliTerminalCarga;
+}
+/* ---- fin del cargador ---- */
+const P=s=>s===''?[]:s.split('/');
+const RETOS=[
+  [P('oficina'),P('oficina/documentos')],
+  [P('oficina/documentos'),P('oficina/documentos/plantillas')],
+  [P('oficina/documentos/plantillas'),P('oficina/documentos')],
+  [P('oficina/documentos/plantillas'),P('oficina/documentos/politicas')],
+  [P('oficina/documentos/politicas'),P('oficina')],
+  [P('oficina/documentos/plantillas'),P('oficina/respaldo')],
+  [P('oficina/respaldo'),P('oficina/documentos/politicas')],
+  [P(''),P('oficina/documentos/plantillas')],
+  [P('oficina/respaldo'),P('')]
+];
+let shell='bash',idx=0,term=null,cli=null,aciertos=0,conAyuda=false,resuelto=false;
+const hechos=new Set();
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function decir(t,tipo){const o=$('#c2l2-out');o.textContent='';o.appendChild(el('span',tipo||'',t));}
+function sep(){return shell==='powershell'?'\\':'/';}
+function abs(r){return shell==='powershell'?['C:\\Users\\usuario'].concat(r).join('\\'):['/home/usuario'].concat(r).join('/');}
+function corta(r){return shell==='powershell'?abs(r):(r.length?'~/'+r.join('/'):'~');}
+function norm(t){return t.replace(/\\/g,'/').replace(/\/+$/,'').toLowerCase();}
+function relativa(a,b){
+  let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  const p=[];for(let k=0;k<a.length-i;k++)p.push('..');
+  return p.concat(b.slice(i));
+}
+function monta(){
+  const [ini,fin]=RETOS[idx];
+  resuelto=false;conAyuda=false;
+  $('#c2l2-num').textContent='Reto '+(idx+1)+' de '+RETOS.length;
+  $('#c2l2-ini').textContent=corta(ini);
+  $('#c2l2-fin').textContent=corta(fin);
+  $('#c2l2-pistas').textContent='';
+  $('#c2l2-cuenta').textContent='Sin ayuda: '+aciertos+' de '+RETOS.length;
+  $('#c2l2-sig').disabled=false;
+  term=cli.montar($('#c2l2-term'),{shell:shell,cwd:abs(ini),alEjecutar:alEjecutar,
+    alReiniciar:()=>monta2(),
+    bienvenida:'Estás en '+corta(ini)+'. Llega a '+corta(fin)+' con un cd y una ruta relativa.'});
+  decir('Escribe el comando en la terminal de abajo. Si te atoras, pide una pista.');
+}
+function monta2(){monta();}
+function alEjecutar(linea,r){
+  const [ini,fin]=RETOS[idx];
+  const piezas=cli.analizar(linea,shell);
+  const nombre=(piezas.find(p=>p.tipo==='nombre')||{texto:''}).texto.toLowerCase();
+  const arg=(piezas.find(p=>p.tipo==='argumento')||{texto:''}).texto.replace(/^["']|["']$/g,'');
+  const esCd=['cd','set-location','sl','chdir'].includes(nombre);
+  if(!esCd){decir('Este reto se resuelve con cd (o Set-Location). Otros comandos funcionan, pero no te mueven.');return;}
+  const esAbs=/^([\\\/~]|[A-Za-z]:)/.test(arg)||arg==='-';
+  const dest=norm(abs(fin));
+  const aqui=norm(r.cwd||'');
+  if(r.codigo!==0){
+    decir('Ese camino no existe desde donde estás, y el shell no se movió. Fíjate en el prompt: estás en '+r.cwd+'. Cuenta cuántos «..» hacen falta y por qué carpetas hay que bajar.','warn');
+    return;
+  }
+  if(esAbs){
+    decir('Cambiaste de carpeta, pero con una ruta '+(arg[0]==='~'?'que empieza por ~':'absoluta')+'. El reto pide una ruta relativa, que se cuenta desde donde estás. Pulsa «Volver a empezar este reto» y prueba otra vez.','warn');
+    return;
+  }
+  if(aqui===dest){
+    resuelto=true;
+    if(!conAyuda&&!hechos.has(idx)){aciertos++;hechos.add(idx);}
+    $('#c2l2-cuenta').textContent='Sin ayuda: '+aciertos+' de '+RETOS.length;
+    decir('¡Llegaste! Con «'+linea.trim()+'» pasaste de '+corta(ini)+' a '+corta(fin)+(conAyuda?'. (Con ayuda, así que no cuenta para tu marcador.)':'.')+(idx<RETOS.length-1?' Pulsa «Siguiente reto».':' Terminaste todos los retos.'));
+  }else{
+    decir('Te moviste, pero terminaste en '+r.cwd+' y el destino es '+abs(fin)+'. Mira el prompt, compara y corrige con otro cd.','warn');
+  }
+}
+$('#c2l2-pista').addEventListener('click',()=>{
+  const [ini,fin]=RETOS[idx];
+  conAyuda=true;
+  const rel=relativa(ini,fin);
+  const sube=rel.filter(x=>x==='..').length,baja=rel.slice(sube);
+  const t=[];
+  t.push(sube?'Sube '+sube+(sube===1?' nivel':' niveles')+' (cada «..» sube uno).':'No hace falta subir.');
+  t.push(baja.length?'Después baja por: '+baja.join(', ')+'.':'No hace falta bajar.');
+  const c=$('#c2l2-pistas');c.textContent=t.join(' ');
+});
+$('#c2l2-sol').addEventListener('click',()=>{
+  const [ini,fin]=RETOS[idx];
+  conAyuda=true;
+  const rel=relativa(ini,fin);
+  const c=$('#c2l2-pistas');c.textContent='';
+  c.appendChild(document.createTextNode('Solución: '));
+  c.appendChild(el('code','',(shell==='powershell'?'Set-Location ':'cd ')+(rel.length?rel.join(sep()):'.')));
+});
+$('#c2l2-again').addEventListener('click',()=>monta());
+$('#c2l2-sig').addEventListener('click',()=>{idx=(idx+1)%RETOS.length;monta();});
+$('#c2l2-sh').addEventListener('change',e=>{shell=e.target.value;monta();});
+cliListo().then(t=>{cli=t;monta();}).catch(e=>decir('No se pudo cargar la terminal simulada: '+e.message,'warn'));
+})();
+</script>
+</body>
+</html>

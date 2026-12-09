@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scripts de PowerShell · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="scripts-de-powershell">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 14</span><h1>Scripts de PowerShell</h1><p class="lede">Hasta aquí escribiste los comandos uno por uno. En este capítulo los guardas en un archivo para que corran idénticos cada vez, con parámetros que los hacen servir en otras carpetas, errores que se atrapan en vez de ignorarse y un ensayo que muestra lo que harían sin hacerlo. El resultado es `Ordenar-Oficina.ps1`, el script que acomoda la carpeta `oficina/` del equipo de ventas a empresas de Tienda Ejemplo según la extensión de cada archivo.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Del comando al script: un archivo <code>.ps1</code> y la política de ejecución</h2><div class="analogia"><b>Imagínalo así</b><p>Un comando suelto es una orden dada de viva voz; un <b>script</b> (<i>script</i>, «guion») es la misma orden escrita en una nota que cualquiera puede leer, repetir y corregir. La receta que antes dictabas cada lunes, ahora está pegada en la puerta de la cocina.</p></div><div class="prose"><p>Un <b>script de PowerShell</b> (<i>PowerShell script</i>) es un archivo de texto con extensión <code>.ps1</code> que contiene comandos, uno por línea o varios con estructura, y que PowerShell ejecuta de arriba hacia abajo. No hay nada que compilar: lo que escribirías en la terminal lo escribes en el archivo, y después le pides a PowerShell que lo lea. Si nunca programaste, los capítulos <a href="https://aaramirez.github.io/fundamentos-programacion/05-bucles.html" target="_blank" rel="noopener">bucles</a>, <a href="https://aaramirez.github.io/fundamentos-programacion/07-funciones.html" target="_blank" rel="noopener">funciones</a> y <a href="https://aaramirez.github.io/fundamentos-programacion/12-errores.html" target="_blank" rel="noopener">errores</a> de Fundamentos de programación explican las ideas de fondo; aquí se ven aplicadas a la terminal.</p><p>Para correr un script desde la carpeta donde está se escribe su ruta, empezando por <code>.\</code> en Windows y <code>./</code> en macOS y Linux. El <code>.\</code> significa «en esta carpeta». PowerShell no busca scripts en la carpeta actual por su nombre solo, para que un archivo con el mismo nombre que un comando de verdad no se ejecute por error (es el mismo riesgo del <code>PATH</code> que viste en el capítulo de <a href="10-entorno-y-programas.html">entorno y programas</a>).</p></div><figure class="fig fig-flujo" id="12-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 510" style="min-width:760px" role="img" aria-label="Cómo se ejecuta un script de PowerShell. Escribes el archivo Ordenar-Oficina.ps1 y lo invocas con punto, barra y el nombre. PowerShell comprueba la política de ejecución: si no lo permite, muestra un error y no corre nada; si lo permite, lee y analiza todo el archivo (un error de sintaxis lo detiene antes de empezar), lo ejecuta de arriba abajo y termina con un código de salida, 0 si todo salió bien. Abajo, el orden en que se consulta la política: MachinePolicy, UserPolicy, Process, CurrentUser y LocalMachine; manda el primer ámbito definido." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f121-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f121-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f121-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f121-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">DE UN ARCHIVO .ps1 A UN SCRIPT QUE CORRE</text>
+<rect x="20" y="50" width="160" height="60" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="100.0" y="76.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">1. Escribes el archivo</text>
+<text x="100.0" y="92.0" class="t t-s t-mono" text-anchor="middle">Ordenar-Oficina.ps1</text>
+<rect x="215" y="50" width="190" height="60" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="310.0" y="76.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">2. Lo invocas</text>
+<text x="310.0" y="92.0" class="t t-s t-mono" text-anchor="middle">.\Ordenar-Oficina.ps1</text>
+<line x1="182" y1="80" x2="213" y2="80" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f121-a)"/>
+<polygon points="545,30.0 645.0,80 545,130.0 445.0,80" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="545" y="68" class="t t-s" text-anchor="middle">¿La política de</text>
+<text x="545" y="84" class="t t-s" text-anchor="middle">ejecución lo</text>
+<text x="545" y="100" class="t t-s" text-anchor="middle">permite?</text>
+<line x1="407" y1="80" x2="445" y2="80" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f121-a)"/>
+<rect x="690" y="45" width="190" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="785.0" y="68.0" class="t t-s t-b" text-anchor="middle">3. Lee y analiza</text>
+<text x="785.0" y="84.0" class="t t-s" text-anchor="middle">todo el archivo</text>
+<text x="785.0" y="100.0" class="t t-xs t-m" text-anchor="middle">un error de sintaxis aborta</text>
+<line x1="645" y1="80" x2="688" y2="80" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f121-g)"/>
+<text x="656" y="70" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">sí</text>
+<rect x="690" y="150" width="190" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="785.0" y="174.0" class="t t-s t-b" text-anchor="middle">4. Ejecuta de</text>
+<text x="785.0" y="190.0" class="t t-s" text-anchor="middle">arriba hacia abajo</text>
+<line x1="785" y1="117" x2="785" y2="148" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f121-a)"/>
+<rect x="690" y="240" width="190" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="785.0" y="264.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">5. Termina con un</text>
+<text x="785.0" y="280.0" class="t t-s" text-anchor="middle">código de salida</text>
+<line x1="785" y1="208" x2="785" y2="238" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f121-a)"/>
+<rect x="395" y="170" width="250" height="70" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="520.0" y="193.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Error: la ejecución de</text>
+<text x="520.0" y="209.0" class="t t-s" text-anchor="middle">scripts está deshabilitada</text>
+<text x="520.0" y="225.0" class="t t-xs t-m" text-anchor="middle">no se corrió ni una línea</text>
+<line x1="545" y1="132" x2="545" y2="168" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f121-w)"/>
+<text x="556" y="154" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">no</text>
+<text x="20" y="160" class="t t-s" text-anchor="start">Se puede ver sin cambiar nada:</text>
+<rect x="20" y="172" width="330" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="185.0" y="193.0" class="t t-s t-mono" text-anchor="middle">Get-ExecutionPolicy -List</text>
+<text x="20" y="292" class="t t-s t-b" text-anchor="start">Ámbitos, de mayor a menor prioridad:</text>
+<rect x="20" y="304" width="150" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="95.0" y="325.0" class="t t-s t-mono" text-anchor="middle">MachinePolicy</text>
+<line x1="172" y1="321" x2="198" y2="321" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f121-n)"/>
+<rect x="200" y="304" width="150" height="34" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="275.0" y="325.0" class="t t-s t-mono" text-anchor="middle">UserPolicy</text>
+<line x1="352" y1="321" x2="378" y2="321" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f121-n)"/>
+<rect x="380" y="304" width="120" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="440.0" y="325.0" class="t t-s t-mono" text-anchor="middle">Process</text>
+<line x1="502" y1="321" x2="528" y2="321" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f121-n)"/>
+<rect x="530" y="304" width="120" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="590.0" y="325.0" class="t t-s t-mono" text-anchor="middle">CurrentUser</text>
+<line x1="652" y1="321" x2="678" y2="321" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f121-n)"/>
+<rect x="680" y="304" width="150" height="34" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="755.0" y="325.0" class="t t-s t-mono" text-anchor="middle">LocalMachine</text>
+<text x="20" y="362" class="t t-s" text-anchor="start">Gana el primero que no está «Undefined». Los dos primeros los fija una directiva de la empresa;</text>
+<text x="20" y="379" class="t t-s" text-anchor="start">tú puedes cambiar los otros tres (Process solo vale para la ventana abierta).</text>
+<rect x="20" y="402" width="860" height="92" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="428.0" class="t t-s t-b" text-anchor="middle">Restricted: no deja correr scripts (es el valor efectivo en un Windows cliente si todo está sin definir)</text>
+<text x="450.0" y="444.0" class="t t-s t-b" text-anchor="middle">RemoteSigned: deja correr los tuyos; a los descargados de Internet les exige firma</text>
+<text x="450.0" y="460.0" class="t t-s t-b" text-anchor="middle">Unrestricted: todo corre</text>
+<text x="450.0" y="476.0" class="t t-xs t-m" text-anchor="middle">En macOS y Linux la política no se aplica: PowerShell no la hace cumplir.</text>
+</svg></div><figcaption><b>De un archivo <code>.ps1</code> a un script que corre.</b> Lo escribes, lo invocas con <code>.\</code>, PowerShell comprueba la política de ejecución y, si lo permite, analiza el archivo entero antes de ejecutar la primera línea. Abajo, el orden de los cinco ámbitos de la política: el primero que no está «Undefined» manda.</figcaption></figure><div class="prose"><p>En Windows hay un paso más. La <b>política de ejecución</b> (<i>execution policy</i>) es una regla de PowerShell que decide si los scripts pueden correr. Se ve con <code>Get-ExecutionPolicy -List</code>, que enseña cinco filas, una por <b>ámbito</b> (<i>scope</i>): <code>MachinePolicy</code> y <code>UserPolicy</code> (fijados por una directiva de la empresa), <code>Process</code> (solo esa ventana), <code>CurrentUser</code> (tú) y <code>LocalMachine</code> (todo el equipo). Manda el primero que no esté sin definir. Si todos lo están, el valor efectivo es <code>Restricted</code> en un Windows de escritorio: permite comandos sueltos y <b>bloquea todos los scripts</b>. Con <code>RemoteSigned</code>, los scripts que escribiste tú corren y a los descargados de Internet se les exige una firma digital. Con <code>Unrestricted</code> corre todo. En macOS y Linux la política no se aplica: PowerShell muestra <code>Unrestricted</code> y se comporta como si no existiera, según la documentación de Microsoft.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Get-ExecutionPolicy -List</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Si tu política es <code>Restricted</code>, el intento de correr un script falla con un mensaje que dice que la ejecución de scripts está deshabilitada en el sistema. Lo habitual es dejar <code>RemoteSigned</code> solo para tu usuario con <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, que no necesita administrador. <b>En este curso no cambias nada</b>: se muestra, no se usa. Si tu equipo es de la empresa, esa política puede venir fijada por una directiva y no se puede cambiar; consulta antes con quien lo administra. Tampoco es una barrera de seguridad: es un seguro contra ejecutar un script por accidente, y cualquiera puede saltarla pegando el texto en la terminal. Por eso la documentación la describe como una ayuda, no como un límite.</p><p>Un archivo descargado de Internet con un navegador lleva una marca (<i>Mark of the Web</i>, «marca de la web») guardada en un flujo de datos alternativo (<i>alternate data stream</i>) del archivo, que no se ve, y con <code>RemoteSigned</code> PowerShell se niega a correrlo sin firma. <code>Unblock-File</code> quita esa marca. Descargar con <code>curl.exe</code>, como hiciste con <code>oficina.zip</code>, no deja la marca, según la misma documentación.</p><p>PowerShell <b>lee el archivo completo antes de ejecutar nada</b>: si hay un error de sintaxis, un paréntesis sin cerrar o una llave de menos, el script falla sin haber hecho nada. Es una ventaja: un script no queda a medias por una errata. Los errores de ejecución, en cambio (un archivo que no existe, un permiso que falta), solo aparecen cuando la línea se alcanza; de eso trata la sección de errores.</p><p>Una última cosa, el <b>código de salida</b> (<i>exit code</i>). Todo programa termina con un número: <b>0 significa que salió bien</b> y cualquier otro, que falló. Un script lo fija con <code>exit 1</code> (o el número que quieras), y quien lo llamó (otro script, el Programador de tareas) lo lee. En PowerShell es <code>$LASTEXITCODE</code> después de un programa externo y <code>$?</code> (verdadero o falso) después de un comando de PowerShell. El capítulo <a href="14-scripts-robustos.html">scripts robustos</a> los usa a fondo.</p></div></section>
+<section><h2>Variables, tipos, arreglos y tablas hash</h2><div class="prose"><p>Una <b>variable</b> (<i>variable</i>) es una etiqueta puesta a un valor. En PowerShell empieza con <code>$</code> y se asigna con <code>=</code>: <code>$mes = '2026-11'</code>. No se declara antes: aparece al asignarla. PowerShell <b>deduce el tipo</b> (<i>type inference</i>, el tipo de dato) del valor, y si quieres fijarlo lo escribes entre corchetes antes del nombre: <code>[int]$filas = 60</code>, <code>[string]$mes</code>, <code>[decimal]$total = 12212.30</code>. Con el tipo fijado, una asignación que no encaja falla en el acto en vez de colarse: <code>[int]$filas = 'sesenta'</code> da un error.</p><p>Las comillas importan, igual que en Bash. Las <b>comillas simples</b> (<code>'...'</code>) guardan el texto tal cual; las <b>comillas dobles</b> (<code>"..."</code>) reemplazan las variables dentro: <code>"Mes: $mes"</code> da <code>Mes: 2026-11</code>. Para meter una expresión, como una propiedad, se usa <code>$( )</code>: <code>"Filas: $($filas.Count)"</code>. Un error frecuente es escribir <code>"$archivo.Name"</code>, que sustituye <code>$archivo</code> y deja <code>.Name</code> como texto; lo correcto es <code>"$($archivo.Name)"</code>.</p><p>Casi todo lo que PowerShell maneja es un <b>objeto</b> (<i>object</i>), como viste en el capítulo de <a href="06-powershell-y-los-objetos.html">PowerShell y los objetos</a>: un valor con propiedades y métodos. <code>Get-ChildItem</code>, un <b>cmdlet</b> (<i>cmdlet</i>, pronunciado «comand-let»: un comando de PowerShell con nombre <code>Verbo-Sustantivo</code>), devuelve objetos de archivo, y de cada uno puedes leer <code>$archivo.Name</code>, <code>$archivo.Extension</code> o <code>$archivo.Length</code>. Para organizar varios valores hay dos estructuras.</p></div><figure class="fig fig-comparacion" id="12-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 410" style="min-width:760px" role="img" aria-label="Cuatro formas de guardar datos en PowerShell, con ejemplos de la carpeta oficina. Un valor suelto: $mes igual a «2026-11». Un arreglo, una lista ordenada que se numera desde cero: $extensiones igual a .csv, .txt, .pdf, y $extensiones[0] devuelve .csv. Una tabla hash, pares clave y valor sin orden garantizado, con claves que no distinguen mayúsculas: $destinos igual a @{ .csv = ventas }, y $destinos[.CSV] devuelve ventas. Un objeto con propiedades, lo que devuelve Get-ChildItem: $archivo.Name y $archivo.Extension." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f122-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f122-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f122-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f122-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">CUATRO FORMAS DE GUARDAR DATOS</text>
+<rect x="20" y="40" width="215" height="38" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="127.5" y="63.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">Un valor</text>
+<rect x="20" y="88" width="215" height="112" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="127.5" y="132.0" class="t t-s t-mono" text-anchor="middle">$mes = '2026-11'</text>
+<text x="127.5" y="148.0" class="t t-s t-mono" text-anchor="middle">$total = 12212.30</text>
+<text x="127.5" y="164.0" class="t t-s t-mono" text-anchor="middle">[int]$filas = 60</text>
+<text x="24" y="224" class="t t-s" text-anchor="start">Una caja con una etiqueta.</text>
+<text x="24" y="241" class="t t-s" text-anchor="start">El tipo se deduce o se fija</text>
+<text x="24" y="258" class="t t-s" text-anchor="start">con [int], [string], [decimal].</text>
+<rect x="235" y="40" width="215" height="38" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="342.5" y="63.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Un arreglo</text>
+<rect x="235" y="88" width="215" height="112" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="342.5" y="132.0" class="t t-s t-mono" text-anchor="middle">$ext = '.csv','.txt','.pdf'</text>
+<text x="342.5" y="148.0" class="t t-s t-mono" text-anchor="middle">$ext[0]    # .csv</text>
+<text x="342.5" y="164.0" class="t t-s t-mono" text-anchor="middle">$ext.Count  # 3</text>
+<text x="239" y="224" class="t t-s" text-anchor="start">Una lista ordenada.</text>
+<text x="239" y="241" class="t t-s" text-anchor="start">Se numera desde cero.</text>
+<text x="239" y="258" class="t t-s" text-anchor="start">+= crea un arreglo nuevo.</text>
+<rect x="450" y="40" width="215" height="38" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="557.5" y="63.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Una tabla hash</text>
+<rect x="450" y="88" width="215" height="112" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="557.5" y="124.0" class="t t-s t-mono" text-anchor="middle">$destinos = @{</text>
+<text x="557.5" y="140.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  '.csv' = 'ventas'</text>
+<text x="557.5" y="156.0" class="t t-s t-mono" text-anchor="middle">}</text>
+<text x="557.5" y="172.0" class="t t-s t-mono" text-anchor="middle">$destinos['.CSV']  # ventas</text>
+<text x="454" y="224" class="t t-s" text-anchor="start">Pares clave y valor.</text>
+<text x="454" y="241" class="t t-s" text-anchor="start">Busca por clave, sin recorrer.</text>
+<text x="454" y="258" class="t t-s" text-anchor="start">No distingue mayúsculas.</text>
+<rect x="665" y="40" width="215" height="38" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5"/>
+<text x="772.5" y="63.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--muted)">Un objeto</text>
+<rect x="665" y="88" width="215" height="112" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="772.5" y="132.0" class="t t-s t-mono" text-anchor="middle">$a = (Get-ChildItem)[0]</text>
+<text x="772.5" y="148.0" class="t t-s t-mono" text-anchor="middle">$a.Name</text>
+<text x="772.5" y="164.0" class="t t-s t-mono" text-anchor="middle">$a.Extension</text>
+<text x="669" y="224" class="t t-s" text-anchor="start">Lo que devuelven los cmdlets.</text>
+<text x="669" y="241" class="t t-s" text-anchor="start">Trae propiedades y métodos.</text>
+<text x="669" y="258" class="t t-s" text-anchor="start">Se mira con Get-Member.</text>
+<rect x="20" y="290" width="860" height="100" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="312.0" class="t t-s t-b" text-anchor="middle">Cuándo usar cada una en Ordenar-Oficina.ps1</text>
+<text x="450.0" y="328.0" class="t t-s" text-anchor="middle"></text>
+<text x="450.0" y="344.0" class="t t-s" text-anchor="middle">La lista de archivos sin tocar es un arreglo: $sinTocar = 'LEEME.txt','servidor.log'.</text>
+<text x="450.0" y="360.0" class="t t-s" text-anchor="middle">La regla «extensión → carpeta» es una tabla hash: se busca una vez y no hay un if por extensión.</text>
+<text x="450.0" y="376.0" class="t t-s" text-anchor="middle">Cada archivo que recorre el ciclo es un objeto: $archivo.Extension.ToLowerInvariant().</text>
+</svg></div><figcaption><b>Cuatro formas de guardar datos.</b> Un valor suelto, un arreglo (lista ordenada), una tabla hash (pares clave y valor) y un objeto (lo que devuelven los cmdlets). Abajo, cuál usa <code>Ordenar-Oficina.ps1</code> para cada trabajo.</figcaption></figure><div class="prose"><p>Un <b>arreglo</b> (<i>array</i>) es una lista ordenada. Se escribe con comas: <code>$sinTocar = 'LEEME.txt', 'servidor.log', 'pedidos.json'</code>. Se numera desde <b>cero</b>: <code>$sinTocar[0]</code> es <code>LEEME.txt</code>, y <code>$sinTocar.Count</code> dice cuántos hay. Con <code>-in</code> se pregunta si un valor está: <code>'LEEME.txt' -in $sinTocar</code> da <code>True</code>. Los arreglos de PowerShell tienen tamaño fijo, de modo que <code>$lista += 'otro'</code> en realidad crea un arreglo nuevo y copia todo; para miles de elementos se usa una lista que crece (<code>[System.Collections.Generic.List[string]]</code>), como hace el script del reporte en el capítulo de <a href="14-scripts-robustos.html">scripts robustos</a>.</p><p>Una <b>tabla hash</b> (<i>hashtable</i>) guarda pares de clave y valor y los busca por la clave, sin recorrer nada. Se escribe <code>@{ clave = valor }</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">$destinos = @{</span>
+<span class="ln">    '.csv' = 'ventas'</span>
+<span class="ln">    '.txt' = 'documentos'</span>
+<span class="ln">    '.pdf' = 'documentos'</span>
+<span class="ln">    '.png' = 'imagenes'</span>
+<span class="ln">    '.jpg' = 'imagenes'</span>
+<span class="ln">}</span>
+<span class="ln">$destinos['.csv']     # ventas</span>
+<span class="ln">$destinos['.TXT']     # documentos: las claves de texto no distinguen mayúsculas</span>
+<span class="ln">$destinos['.zip']     # nada ($null): la clave no existe</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Esa tabla es la regla de ordenar en una sola estructura: «esta extensión va a esta carpeta». Sin ella habría un <code>if</code> por cada extensión. Y que las claves ignoren mayúsculas resuelve de gratis <code>acta reunion 10-nov.TXT</code>, el archivo de <code>oficina</code> con la extensión en mayúsculas. Una tabla hash normal no garantiza el orden de las claves; si lo necesitas, <code>[ordered]@{ ... }</code> lo conserva.</p></div><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Paso a paso: ejecuta un script línea por línea y mira cómo cambian sus variables</h3></div><p class="hint">Pulsa «Paso» para ejecutar una línea de <code>Ordenar-Oficina.ps1</code> sobre seis archivos de <code>oficina/</code> y mira cómo cambian <code>$archivo</code> y <code>$carpeta</code>, qué escribe el script y cómo se mueven los archivos. Cambia al modo ensayo (<code>-WhatIf</code>) o deja vacía la lista <code>$sinTocar</code> y mira qué pasa con <code>LEEME.txt</code>.</p><style>
+[id="12-lab-1"] .c12l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+[id="12-lab-1"] .c12l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="12-lab-1"] .c12l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="12-lab-1"] .c12l1-cod{margin:0;padding:6px 0;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.55 var(--f-mono);overflow-x:auto;font-variant-ligatures:none}
+[id="12-lab-1"] .c12l1-lin{display:flex;gap:8px;padding:0 10px;white-space:pre;min-width:max-content}
+[id="12-lab-1"] .c12l1-lin i{font-style:normal;color:#7d89a8;width:1.6em;text-align:right;flex:none}
+[id="12-lab-1"] .c12l1-lin.on{background:#26407f;box-shadow:inset 3px 0 0 #8aa4ff}
+[id="12-lab-1"] .c12l1-tab{width:100%;border-collapse:collapse;font:12px var(--f-mono)}
+[id="12-lab-1"] .c12l1-tab th{font:700 .68rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:3px 6px;border-bottom:1px solid var(--line)}
+[id="12-lab-1"] .c12l1-tab td{padding:3px 6px;border-bottom:1px dashed var(--line);word-break:break-all}
+[id="12-lab-1"] .c12l1-tab td.nuevo{background:var(--accent-soft);color:var(--ink);font-weight:700}
+[id="12-lab-1"] .c12l1-arb{font:12px/1.6 var(--f-mono);margin:0;white-space:pre-wrap;word-break:break-all}
+[id="12-lab-1"] .c12l1-arb .car{color:var(--accent);font-weight:700}
+[id="12-lab-1"] .c12l1-arb .nue{background:var(--good-soft);color:var(--good);font-weight:700}
+[id="12-lab-1"] .c12l1-arb .ocu{color:var(--muted)}
+[id="12-lab-1"] .c12l1-sal{margin:0;padding:8px 10px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word;min-height:3.4em;max-height:11em;overflow:auto}
+[id="12-lab-1"] .c12l1-sal b{color:#8aa4ff;font-weight:400}
+</style>
+<div class="opciones">
+  <label>Cómo se corre
+    <select id="c12l1-modo"><option value="normal" selected>Normal: .\Ordenar-Oficina.ps1</option><option value="whatif">Ensayo: .\Ordenar-Oficina.ps1 -WhatIf</option></select>
+  </label>
+  <label>La lista $sinTocar
+    <select id="c12l1-lista"><option value="completa" selected>LEEME.txt, servidor.log, pedidos.json</option><option value="vacia">Vacía (se te olvidó escribirla)</option></select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Control de los pasos">
+  <button type="button" class="primary" id="c12l1-paso">Paso</button>
+  <button type="button" id="c12l1-arch">Hasta el siguiente archivo</button>
+  <button type="button" id="c12l1-todo">Todos los pasos</button>
+  <button type="button" id="c12l1-rs">Reiniciar</button>
+</div>
+<div class="c12l1-pan">
+  <div class="c12l1-caja"><span class="c12l1-rot">El script (la línea marcada es la que se ejecuta)</span><pre class="c12l1-cod" id="c12l1-cod" aria-label="Código del script"></pre></div>
+  <div class="c12l1-caja"><span class="c12l1-rot">Las variables ahora mismo</span>
+    <table class="c12l1-tab"><thead><tr><th>Variable</th><th>Valor</th></tr></thead><tbody id="c12l1-vars"></tbody></table>
+    <span class="c12l1-rot" style="margin-top:10px">Lo que ha escrito el script</span><pre class="c12l1-sal" id="c12l1-sal" aria-live="polite"></pre>
+  </div>
+</div>
+<div class="c12l1-caja"><span class="c12l1-rot">La carpeta oficina</span><pre class="c12l1-arb" id="c12l1-arb"></pre></div>
+<div class="readout texto" id="c12l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación: el script de arriba es una versión reducida del script del capítulo (tres extensiones y un <code>Move-Item</code> sin <code>-LiteralPath</code>), con seis archivos de la carpeta oficina. Pulsa «Paso» y mira cómo cambian las variables. Después prueba el modo ensayo y la lista vacía.</p></div></section>
+<section><h2>Decidir y repetir: <code>if</code>, <code>switch</code>, <code>foreach</code> y <code>ForEach-Object</code></h2><div class="prose"><p>Un script hace dos cosas además de ejecutar comandos: <b>decide</b> y <b>repite</b>. Para decidir, <code>if</code> evalúa una condición entre paréntesis y ejecuta el bloque entre llaves si es verdadera:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">if ($archivo.Name -in $sinTocar) {</span>
+<span class="ln">    continue</span>
+<span class="ln">}</span>
+<span class="ln">elseif ($archivo.Length -eq 0) {</span>
+<span class="ln">    Write-Output "Vacío: $($archivo.Name)"</span>
+<span class="ln">}</span>
+<span class="ln">else {</span>
+<span class="ln">    Write-Output "Listo para mover"</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las comparaciones no usan <code>&gt;</code> ni <code>==</code>, porque esos símbolos ya significan redirección y asignación. PowerShell usa <b>operadores con nombre</b>: <code>-eq</code> (igual), <code>-ne</code> (distinto), <code>-gt</code> (mayor), <code>-lt</code> (menor), <code>-ge</code> y <code>-le</code> (mayor o menor o igual), <code>-like</code> (con comodines <code>*</code> y <code>?</code>), <code>-match</code> (con expresión regular, que viste en el capítulo de <a href="07-procesar-texto.html">procesar texto</a>), <code>-in</code> y <code>-contains</code> (pertenecer a una lista), y <code>-and</code>, <code>-or</code>, <code>-not</code> para combinar. Por omisión <b>no distinguen mayúsculas</b>; con una <code>c</code> delante sí lo hacen (<code>-ceq</code>, <code>-clike</code>). Una condición con varias ramas se puede escribir con <code>switch</code>, que compara un valor contra varios casos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">switch ($archivo.Extension) {</span>
+<span class="ln">    '.csv'           { $carpeta = 'ventas' }</span>
+<span class="ln">    { $_ -in '.txt', '.pdf' } { $carpeta = 'documentos' }</span>
+<span class="ln">    default          { $carpeta = $null }</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>switch</code> también acepta <code>-Wildcard</code> y <code>-Regex</code> para comparar con patrones, y no distingue mayúsculas salvo que añadas <code>-CaseSensitive</code>. Para esta tarea la tabla hash es más corta, pero para reglas con condiciones distintas por rama <code>switch</code> es lo adecuado.</p><p>Para repetir, la forma más usada es <code>foreach</code>, que recorre una colección y ejecuta el bloque con cada elemento:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">foreach ($archivo in Get-ChildItem -File) {</span>
+<span class="ln">    Write-Output $archivo.Name</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>continue</code> salta al siguiente elemento y <code>break</code> sale del ciclo. Hay otra forma con el mismo nombre que genera confusión: <code>ForEach-Object</code> (con el <b>alias</b> <code>%</code>, un nombre corto que PowerShell acepta en lugar del nombre completo), que <b>no es una instrucción sino un cmdlet</b> y recibe los objetos por una <b>tubería</b> (<i>pipeline</i>, la <code>|</code> del capítulo de <a href="05-tuberias-y-redireccion.html">tuberías</a>), uno a uno, como los entrega el comando anterior:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Get-ChildItem -File | ForEach-Object { $_.Name }</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dentro de ese bloque, <code>$_</code> es el objeto actual (también se escribe <code>$PSItem</code>). La diferencia práctica: la instrucción <code>foreach</code> primero junta toda la colección y después la recorre, de modo que es más rápida y permite <code>break</code> y <code>continue</code>; <code>ForEach-Object</code> procesa cada objeto en cuanto llega, sin esperar al final, lo que importa cuando la tubería es larga o los datos no caben en memoria. En PowerShell 7 <code>ForEach-Object -Parallel</code> reparte el trabajo entre varios hilos. Regla del curso: <code>foreach</code> dentro de los scripts, y <code>ForEach-Object</code> para las tuberías de una línea.</p><p><code>Get-ChildItem -File</code> devuelve solo archivos, sin carpetas, y no incluye los <b>ocultos</b>, pero lo que cuenta como oculto cambia de sistema. En Windows, oculto es un atributo del archivo, y un nombre que empieza con punto, como <code>.preferencias</code>, <b>no</b> es oculto: <code>Get-ChildItem -File</code> lo lista. En macOS y Linux, un nombre con punto sí es oculto y hace falta <code>-Force</code> para verlo. Da igual para este script: <code>.preferencias</code> no tiene una extensión de la tabla, de modo que el script lo deja quieto en los tres sistemas.</p></div></section>
+<section><h2>Funciones con parámetros: el bloque <code>param</code>, valores por omisión y validación</h2><div class="prose"><p>Un script que solo ordena la carpeta de un usuario con una ruta escrita a mano en el código sirve una vez. Un script con <b>parámetros</b> (<i>parameters</i>) es una pequeña herramienta: recibe qué carpeta ordenar, y el mismo archivo sirve en cualquier parte. Los parámetros se declaran en un bloque <code>param(...)</code> que debe ser lo primero del script (o de la función):</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">param(</span>
+<span class="ln">    [string]$Ruta = (Get-Location).Path</span>
+<span class="ln">)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Aquí <code>$Ruta</code> es un texto que, si quien llama no lo da, vale la carpeta actual (<code>Get-Location</code>). Se invoca como <code>.\Ordenar-Oficina.ps1 -Ruta .\oficina</code>, o por posición, <code>.\Ordenar-Oficina.ps1 .\oficina</code>. PowerShell completa el nombre del parámetro con Tab y acepta abreviarlo mientras no sea ambiguo.</p><p>Lo potente es que PowerShell <b>valida el valor antes de ejecutar la primera línea</b>. Con atributos entre corchetes sobre el parámetro:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">param(</span>
+<span class="ln">    [Parameter(Mandatory)]</span>
+<span class="ln">    [string]$Cliente,</span>
+<span class="ln"></span>
+<span class="ln">    [ValidateSet('ventas', 'documentos', 'imagenes')]</span>
+<span class="ln">    [string]$Destino = 'documentos',</span>
+<span class="ln"></span>
+<span class="ln">    [ValidateRange(1, 12)]</span>
+<span class="ln">    [int]$Mes = (Get-Date).Month,</span>
+<span class="ln"></span>
+<span class="ln">    [switch]$Simular</span>
+<span class="ln">)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>Mandatory</code> obliga a darlo (si falta, PowerShell lo pregunta). <code>ValidateSet</code> limita a una lista y además da completado con Tab. <code>ValidateRange</code> fija mínimo y máximo, y <code>ValidatePattern</code> exige una expresión regular, que es lo que usa el reporte del capítulo 14 para el mes. Un <code>[switch]</code> es un interruptor que vale verdadero solo si se escribe. Si el valor no cumple, el error dice qué regla incumplió y el script no hace nada a medias.</p></div><figure class="fig fig-esquema" id="12-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 456" style="min-width:760px" role="img" aria-label="Anatomía del bloque param de un script de PowerShell. Un parámetro obligatorio lleva [Parameter(Mandatory)]; uno con lista cerrada de valores lleva [ValidateSet] con los valores permitidos; uno con rango lleva [ValidateRange]; un patrón de texto, [ValidatePattern]; uno con valor por omisión se escribe con signo igual; y un interruptor, [switch], vale verdadero solo si se escribe. PowerShell comprueba cada valor antes de ejecutar la primera línea del script y, si falla, muestra un error con la regla que se incumplió." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f123-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f123-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f123-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f123-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">EL BLOQUE param: LA ENTRADA DEL SCRIPT, VALIDADA ANTES DE EMPEZAR</text>
+<rect x="20" y="40" width="520" height="250" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="34" y="66" class="t t-s t-mono" text-anchor="start">param(</text>
+<text x="34" y="84" class="t t-s t-mono" text-anchor="start" style="white-space:pre">    [Parameter(Mandatory)]</text>
+<text x="34" y="102" class="t t-s t-mono" text-anchor="start" style="white-space:pre">    [string]$Cliente,</text>
+<text x="34" y="120" class="t t-s t-mono" text-anchor="start"></text>
+<text x="34" y="138" class="t t-s t-mono" text-anchor="start" style="white-space:pre">    [ValidateSet('ventas', 'documentos', 'imagenes')]</text>
+<text x="34" y="156" class="t t-s t-mono" text-anchor="start" style="white-space:pre">    [string]$Destino = 'documentos',</text>
+<text x="34" y="174" class="t t-s t-mono" text-anchor="start"></text>
+<text x="34" y="192" class="t t-s t-mono" text-anchor="start" style="white-space:pre">    [ValidateRange(1, 12)]</text>
+<text x="34" y="210" class="t t-s t-mono" text-anchor="start" style="white-space:pre">    [int]$Mes = (Get-Date).Month,</text>
+<text x="34" y="228" class="t t-s t-mono" text-anchor="start"></text>
+<text x="34" y="246" class="t t-s t-mono" text-anchor="start" style="white-space:pre">    [switch]$Simular</text>
+<text x="34" y="264" class="t t-s t-mono" text-anchor="start">)</text>
+<line x1="542" y1="84" x2="575" y2="70" style="stroke:var(--good);stroke-width:1.8"/>
+<rect x="578" y="55" width="302" height="30" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="729.0" y="74.0" class="t t-s" text-anchor="middle">obligatorio: si falta, PowerShell lo pregunta</text>
+<line x1="542" y1="138" x2="575" y2="115" style="stroke:var(--accent);stroke-width:1.8"/>
+<rect x="578" y="100" width="302" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="729.0" y="119.0" class="t t-s" text-anchor="middle">lista cerrada: otro valor da error</text>
+<line x1="542" y1="156" x2="575" y2="160" style="stroke:var(--muted);stroke-width:1.8"/>
+<rect x="578" y="145" width="302" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="729.0" y="164.0" class="t t-s" text-anchor="middle">valor por omisión: se usa si no lo das</text>
+<line x1="542" y1="192" x2="575" y2="205" style="stroke:var(--accent);stroke-width:1.8"/>
+<rect x="578" y="190" width="302" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="729.0" y="209.0" class="t t-s" text-anchor="middle">rango: 13 se rechaza</text>
+<line x1="542" y1="228" x2="575" y2="250" style="stroke:var(--warm);stroke-width:1.8"/>
+<rect x="578" y="235" width="302" height="30" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="729.0" y="254.0" class="t t-s" text-anchor="middle">interruptor: True solo si lo escribes</text>
+<rect x="20" y="312" width="860" height="124" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450.0" y="338.0" class="t t-s t-b" text-anchor="middle">Qué pasa si el valor no sirve</text>
+<text x="450.0" y="354.0" class="t t-s" text-anchor="middle"></text>
+<text x="450.0" y="370.0" class="t t-s t-mono" text-anchor="middle">.\script.ps1 -Cliente Hotel -Destino cartas</text>
+<text x="450.0" y="386.0" class="t t-s" text-anchor="middle"></text>
+<text x="450.0" y="402.0" class="t t-s t-mono" text-anchor="middle">No se puede validar el argumento en el parámetro "Destino". El argumento "cartas" no pertenece al conjunto "ventas,documentos…"</text>
+<text x="450.0" y="418.0" class="t t-xs t-m" text-anchor="middle">La comprobación ocurre antes de la primera línea del cuerpo: el script no hace nada a medias.</text>
+</svg></div><figcaption><b>El bloque <code>param</code>, validado antes de empezar.</b> Cada atributo pone una condición al valor: obligatorio, lista cerrada, rango, valor por omisión o interruptor. Si falla, el error nombra la regla y el cuerpo del script no corre.</figcaption></figure><div class="prose"><p>Para <code>Ordenar-Oficina.ps1</code> basta con validar que la carpeta exista: <code>[ValidateScript({ Test-Path -LiteralPath $_ -PathType Container })]</code> corre una prueba propia y rechaza el valor si da falso. <code>-LiteralPath</code> en lugar de <code>-Path</code> es un hábito sano: <code>-Path</code> interpreta <code>[</code> y <code>*</code> como comodines, y un nombre de archivo con corchetes, como el de un archivo descargado, se rompería. Los nombres con espacios, como <code>Acta reunión 3-nov.txt</code>, no dan problema en PowerShell: cada elemento de <code>Get-ChildItem</code> es un objeto entero, no un texto que se pueda partir en palabras, y esa es la gran diferencia con Bash.</p><p>Cuando el código se repite o se quiere dar un nombre a un paso, se escribe una <b>función</b> (<i>function</i>): un bloque con nombre que recibe parámetros igual que un script. El nombre debe ser <code>Verbo-Sustantivo</code> con un verbo aprobado (<code>Get-Verb</code> los lista) para que se lea como el resto de los cmdlets:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">function Get-DestinoDeArchivo {</span>
+<span class="ln">    param(</span>
+<span class="ln">        [Parameter(Mandatory)]</span>
+<span class="ln">        [string]$Extension</span>
+<span class="ln">    )</span>
+<span class="ln">    $destinos = @{ '.csv' = 'ventas'; '.txt' = 'documentos' }</span>
+<span class="ln">    return $destinos[$Extension.ToLowerInvariant()]</span>
+<span class="ln">}</span>
+<span class="ln">Get-DestinoDeArchivo -Extension '.CSV'   # ventas</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dentro de una función, <code>return</code> devuelve un valor, pero ojo: <b>todo lo que la función escribe a la salida se devuelve</b>, no solo lo que sigue a <code>return</code>. Un <code>Write-Output</code> olvidado dentro de una función contamina su resultado. Para mensajes se usan <code>Write-Verbose</code> (solo con <code>-Verbose</code>) o <code>Write-Information</code>.</p></div></section>
+<section><h2>Errores: <code>try</code>, <code>catch</code>, <code>finally</code> y <code>-ErrorAction</code></h2><div class="analogia"><b>Imagínalo así</b><p>Un error en un script es como un aviso en la cocina: puede ser «se acabó la sal», que anotas y sigues cocinando, o «se incendió la sartén», que te obliga a parar todo. PowerShell distingue los dos y, por omisión, trata casi todo como lo primero.</p></div><div class="prose"><p>PowerShell reconoce dos clases de error. Un error <b>no terminante</b> (<i>non-terminating error</i>) se escribe en rojo y <b>el script continúa con la línea siguiente</b>; es lo que pasa por omisión cuando un cmdlet falla en uno de varios elementos. Un error <b>terminante</b> (<i>terminating error</i>) interrumpe el flujo: salta fuera del bloque donde ocurrió y, si nadie lo atrapa, detiene el script. <code>try</code>, <code>catch</code> y <code>finally</code> solo atrapan los terminantes. Esta es la causa de la mayor sorpresa para quien viene de otros lenguajes.</p></div><figure class="fig fig-flujo" id="12-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="Qué pasa cuando un comando falla en PowerShell. Un cmdlet como Get-Content falta.txt produce un error. Si el error es no terminante (el valor por omisión), PowerShell lo escribe en rojo y el script sigue con la línea siguiente; un bloque try no lo atrapa. Si se pidió -ErrorAction Stop, o la variable $ErrorActionPreference vale Stop, el error es terminante: el flujo salta al bloque catch, donde $_ describe el error, y luego corre el bloque finally pase lo que pase. Si no hay try ni catch, un error terminante detiene el script." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f124-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f124-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f124-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f124-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">UN COMANDO FALLA: ¿EL SCRIPT SIGUE O SE DETIENE?</text>
+<rect x="20" y="60" width="210" height="64" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="125.0" y="88.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Get-Content falta.txt</text>
+<text x="125.0" y="104.0" class="t t-xs t-m" text-anchor="middle">el archivo no existe</text>
+<polygon points="380,37.0 505.0,92 380,147.0 255.0,92" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="380" y="80" class="t t-s" text-anchor="middle">¿-ErrorAction Stop o</text>
+<text x="380" y="96" class="t t-s" text-anchor="middle">$ErrorActionPreference</text>
+<text x="380" y="112" class="t t-s" text-anchor="middle">igual a 'Stop'?</text>
+<line x1="232" y1="92" x2="255" y2="92" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f124-w)"/>
+<rect x="20" y="210" width="290" height="90" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="165.0" y="235.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">No terminante (lo normal)</text>
+<text x="165.0" y="251.0" class="t t-s" text-anchor="middle">escribe el error en rojo</text>
+<text x="165.0" y="267.0" class="t t-s" text-anchor="middle">y sigue con la línea siguiente</text>
+<text x="165.0" y="283.0" class="t t-xs t-m" text-anchor="middle">un try {} no lo atrapa</text>
+<line x1="380" y1="148" x2="200" y2="208" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f124-w)"/>
+<text x="312" y="160" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">no</text>
+<rect x="570" y="60" width="310" height="64" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="725.0" y="88.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Terminante</text>
+<text x="725.0" y="104.0" class="t t-xs t-m" text-anchor="middle">salta fuera del bloque donde ocurrió</text>
+<line x1="507" y1="92" x2="568" y2="92" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f124-g)"/>
+<text x="520" y="82" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">sí</text>
+<polygon points="725,160.0 840.0,205 725,250.0 610.0,205" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="725" y="201" class="t t-s" text-anchor="middle">¿Hay un try</text>
+<text x="725" y="217" class="t t-s" text-anchor="middle">alrededor?</text>
+<line x1="725" y1="126" x2="725" y2="158" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f124-g)"/>
+<rect x="570" y="280" width="150" height="70" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="645.0" y="303.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">catch { }</text>
+<text x="645.0" y="319.0" class="t t-s t-mono" text-anchor="middle">$_.Exception.Message</text>
+<text x="645.0" y="335.0" class="t t-xs t-m" text-anchor="middle">decides qué hacer</text>
+<line x1="690" y1="245" x2="660" y2="278" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f124-g)"/>
+<text x="662" y="262" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">sí</text>
+<rect x="750" y="280" width="130" height="70" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="815.0" y="303.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">Sin catch</text>
+<text x="815.0" y="319.0" class="t t-s" text-anchor="middle">el script se</text>
+<text x="815.0" y="335.0" class="t t-s" text-anchor="middle">detiene (código 1)</text>
+<line x1="760" y1="245" x2="800" y2="278" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f124-w)"/>
+<text x="790" y="262" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">no</text>
+<rect x="570" y="372" width="310" height="48" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="725.0" y="392.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">finally { }: corre siempre</text>
+<text x="725.0" y="408.0" class="t t-xs t-m" text-anchor="middle">cierra archivos, borra temporales</text>
+<line x1="645" y1="352" x2="645" y2="370" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f124-a)"/>
+<text x="20" y="335" class="t t-s t-b" text-anchor="start">Para que try atrape el error:</text>
+<text x="20" y="352" class="t t-s t-mono" text-anchor="start">Get-Content $ruta -ErrorAction Stop</text>
+<text x="20" y="369" class="t t-s t-mono" text-anchor="start">$ErrorActionPreference = 'Stop'  # para todo el script</text>
+</svg></div><figcaption><b>Un comando falla: ¿el script sigue o se detiene?</b> Por omisión el error es no terminante y el script sigue. Con <code>-ErrorAction Stop</code> (o <code>$ErrorActionPreference = 'Stop'</code>) se vuelve terminante y salta al <code>catch</code>; el <code>finally</code> corre siempre.</figcaption></figure><div class="prose"><p>Se comprueba con tres líneas, en una carpeta donde no exista <code>falta.txt</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Get-Content .\falta.txt</span>
+<span class="ln">try { Get-Content .\falta.txt; 'sigue dentro de try' } catch { 'catch: ' + $_.Exception.Message }</span>
+<span class="ln">try { Get-Content .\falta.txt -ErrorAction Stop } catch { 'catch: ' + $_.Exception.Message }</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La primera escribe el error y sigue. La segunda también: el <code>catch</code> <b>no se ejecuta</b> y se imprime «sigue dentro de try». Solo la tercera, con <code>-ErrorAction Stop</code>, cae al <code>catch</code>. El <b>parámetro común</b> <code>-ErrorAction</code> existe en todos los cmdlets y acepta <code>Continue</code> (el valor por omisión), <code>Stop</code> (convierte el error en terminante), <code>SilentlyContinue</code> (lo calla pero lo guarda en <code>$Error</code>), <code>Ignore</code> e <code>Inquire</code>. Si quieres que todos los errores de un script sean terminantes, se pone al principio <code>$ErrorActionPreference = 'Stop'</code>.</p><p>La estructura completa es:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">try {</span>
+<span class="ln">    $filas = Get-Content .\ventas-2026-12.csv -ErrorAction Stop</span>
+<span class="ln">    Write-Output "Filas: $($filas.Count)"</span>
+<span class="ln">}</span>
+<span class="ln">catch [System.Management.Automation.ItemNotFoundException] {</span>
+<span class="ln">    Write-Output "No existe el archivo: $($_.Exception.Message)"</span>
+<span class="ln">    exit 1</span>
+<span class="ln">}</span>
+<span class="ln">catch {</span>
+<span class="ln">    Write-Output "Otro error: $($_.Exception.Message)"</span>
+<span class="ln">    exit 1</span>
+<span class="ln">}</span>
+<span class="ln">finally {</span>
+<span class="ln">    Write-Output 'Cerrado.'</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se pueden poner varios <code>catch</code>, cada uno para un tipo de error; el primero que coincide gana, y el último, sin tipo, atrapa lo que quede. Dentro del <code>catch</code>, <code>$_</code> es un objeto de error (<i>ErrorRecord</i>): <code>$_.Exception.Message</code> es el texto, <code>$_.FullyQualifiedErrorId</code> un identificador corto del error (aquí empieza con <code>PathNotFound</code>) y <code>$_.InvocationInfo.ScriptLineNumber</code>, la línea. <code>throw 'mensaje'</code> lanza un error propio, terminante. El bloque <code>finally</code> corre <b>siempre</b>, haya habido error o no, y es el lugar de cerrar archivos o borrar temporales.</p></div><div class="lab" id="12-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mismo script con y sin <code>try</code>/<code>catch</code> ante un archivo que falta</h3></div><p class="hint">Elige entre cinco versiones del mismo script y haz que el archivo exista o falte. Mira qué imprime, si el script sigue después del error y con qué código de salida termina. Fíjate en la versión B: un <code>try</code> sin <code>-ErrorAction Stop</code> no atrapa nada.</p><style>
+[id="12-lab-2"] .c12l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+[id="12-lab-2"] .c12l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="12-lab-2"] .c12l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="12-lab-2"] .c12l2-cod{margin:0;padding:8px 0;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.55 var(--f-mono);overflow-x:auto;font-variant-ligatures:none}
+[id="12-lab-2"] .c12l2-lin{display:block;padding:0 12px;white-space:pre;min-width:max-content}
+[id="12-lab-2"] .c12l2-lin.cr{background:#5a2a2e;box-shadow:inset 3px 0 0 #ff8166}
+[id="12-lab-2"] .c12l2-term{margin:0;padding:8px 12px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word;min-height:9em}
+[id="12-lab-2"] .c12l2-term .e{color:#ff8166}
+[id="12-lab-2"] .c12l2-term .d{color:#7d89a8}
+[id="12-lab-2"] .c12l2-cad{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;padding:0;list-style:none}
+[id="12-lab-2"] .c12l2-cad li{border:1.5px solid var(--line);border-radius:8px;padding:5px 9px;font:600 .78rem var(--f-display);color:var(--muted);background:var(--paper)}
+[id="12-lab-2"] .c12l2-cad li.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+[id="12-lab-2"] .c12l2-cad li.er{border-color:var(--warm);background:var(--warm-soft);color:var(--ink)}
+[id="12-lab-2"] .c12l2-cad li.ok{border-color:var(--good);background:var(--good-soft);color:var(--ink)}
+[id="12-lab-2"] .c12l2-cad li.sep{border:0;background:none;padding:0 2px;color:var(--muted)}
+</style>
+<div class="opciones">
+  <label>Versión del script
+    <select id="c12l2-ver">
+      <option value="A" selected>A. Sin try ni catch</option>
+      <option value="B">B. try/catch, sin -ErrorAction Stop</option>
+      <option value="C">C. try/catch con -ErrorAction Stop</option>
+      <option value="D">D. Como C, más finally</option>
+      <option value="E">E. $ErrorActionPreference = 'Stop', sin try</option>
+    </select>
+  </label>
+  <label>El archivo ventas-2026-12.csv
+    <select id="c12l2-arch"><option value="falta" selected>No existe todavía</option><option value="existe">Existe</option></select>
+  </label>
+</div>
+<div class="c12l2-caja"><span class="c12l2-rot">Qué camino recorre PowerShell</span><ol class="c12l2-cad" id="c12l2-cad" aria-label="Camino recorrido"></ol></div>
+<div class="c12l2-pan">
+  <div class="c12l2-caja"><span class="c12l2-rot">El script</span><pre class="c12l2-cod" id="c12l2-cod"></pre></div>
+  <div class="c12l2-caja"><span class="c12l2-rot">Lo que ves en la terminal</span><pre class="c12l2-term" id="c12l2-term" aria-live="polite"></pre></div>
+</div>
+<div class="readout texto" id="c12l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Simulación guionada con los mensajes de PowerShell 7 en español. El error es el de siempre: un archivo que todavía no existe. Cambia la versión y el archivo y compara qué imprime, si el script sigue y con qué código termina.</p></div><div class="prose"><p>La versión sin <code>try</code> ni <code>-ErrorAction Stop</code> es la peligrosa: un archivo que falta produce «Filas: 0» en vez de un fallo, y el script termina con código 0, como si hubiera ido bien. Un script que sigue como si nada después de un error es peor que uno que se detiene.</p></div><div class="ml"><b>En la práctica</b><p>Cuando un script corre sin nadie mirando (el día 1 de cada mes, a las 08:00), el único testigo de un error es el código de salida y el registro. Un <code>catch</code> que escribe qué falló, con la fecha, y sale con <code>exit 1</code> convierte un reporte que simplemente no aparece en un aviso que alguien puede leer. Es la idea con la que se cierra el curso.</p></div></section>
+<section><h2>Scripts que se ensayan: <code>SupportsShouldProcess</code> y <code>-WhatIf</code> en tus propias funciones</h2><div class="prose"><p>Un script que mueve y borra archivos necesita un <b>ensayo</b> (<i>dry run</i>, «prueba en seco»): correrlo mostrando lo que haría, sin hacerlo. Los cmdlets de PowerShell que cambian cosas, como <code>Move-Item</code> o <code>Remove-Item</code>, ya traen <code>-WhatIf</code>, y tu propio script lo hereda si lo declaras con <code>SupportsShouldProcess</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">[CmdletBinding(SupportsShouldProcess)]</span>
+<span class="ln">param( ... )</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>[CmdletBinding()]</code> convierte tu script en un cmdlet «de verdad»: añade los parámetros comunes (<code>-Verbose</code>, <code>-ErrorAction</code>, <code>-WhatIf</code>...) y la validación estricta de parámetros. <code>SupportsShouldProcess</code> agrega <code>-WhatIf</code> y <code>-Confirm</code>. Falta una línea más: antes de cada acción que cambie algo, el código le pregunta a PowerShell si debe hacerla.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">if ($PSCmdlet.ShouldProcess($archivo.Name, "Mover a $carpeta")) {</span>
+<span class="ln">    Move-Item -LiteralPath $archivo.FullName -Destination $destino</span>
+<span class="ln">}</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>$PSCmdlet.ShouldProcess(objetivo, acción)</code> devuelve <b>verdadero</b> en la ejecución normal, y se hace el cambio. Con <code>-WhatIf</code> devuelve <b>falso</b> y de paso imprime un aviso con el texto «What if: Performing the operation "Mover a documentos" on target "notas.txt"» (en un sistema en español sale traducido). Con <code>-Confirm</code> pregunta antes de cada cambio, y devuelve lo que responda la persona. La ventaja es enorme: <b>el ensayo y la corrida real son el mismo código</b>, de modo que lo que ves en el ensayo es lo que hará el script.</p></div><figure class="fig fig-flujo" id="12-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="Cómo funciona -WhatIf en una función con SupportsShouldProcess. El script declara CmdletBinding con SupportsShouldProcess, lo que le agrega los parámetros -WhatIf y -Confirm. Antes de cada acción que cambia algo llama a $PSCmdlet.ShouldProcess con el objetivo y la acción. Con la ejecución normal devuelve verdadero y se hace el cambio. Con -WhatIf devuelve falso e imprime «What if: Performing the operation» con la acción y el objetivo, sin hacer nada. Con -Confirm pregunta antes y devuelve lo que responda la persona." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f125-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f125-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f125-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f125-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">-WhatIf: EL ENSAYO QUE ESCRIBE LA PROPIA FUNCIÓN</text>
+<rect x="20" y="50" width="290" height="70" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="165.0" y="73.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">Tu código</text>
+<text x="165.0" y="89.0" class="t t-s t-mono" text-anchor="middle">[CmdletBinding(SupportsShouldProcess)]</text>
+<text x="165.0" y="105.0" class="t t-xs t-m" text-anchor="middle">agrega -WhatIf y -Confirm</text>
+<rect x="20" y="150" width="290" height="70" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="165.0" y="173.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">Antes de cada cambio</text>
+<text x="165.0" y="189.0" class="t t-s t-mono" text-anchor="middle">$PSCmdlet.ShouldProcess(</text>
+<text x="165.0" y="205.0" class="t t-s t-mono" text-anchor="middle" style="white-space:pre">  $archivo.Name, "Mover a $carpeta")</text>
+<line x1="165" y1="122" x2="165" y2="148" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f125-a)"/>
+<polygon points="470,130.0 585.0,185 470,240.0 355.0,185" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="470" y="181" class="t t-s" text-anchor="middle">¿Qué modo pidió</text>
+<text x="470" y="197" class="t t-s" text-anchor="middle">quien lo corre?</text>
+<line x1="312" y1="185" x2="353" y2="185" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f125-a)"/>
+<rect x="640" y="50" width="240" height="90" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="760.0" y="83.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Normal</text>
+<text x="760.0" y="99.0" class="t t-s" text-anchor="middle">devuelve True</text>
+<text x="760.0" y="115.0" class="t t-s" text-anchor="middle">Move-Item corre</text>
+<line x1="585" y1="185" x2="638" y2="95" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f125-g)"/>
+<rect x="640" y="165" width="240" height="90" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="760.0" y="198.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--warm)">-WhatIf</text>
+<text x="760.0" y="214.0" class="t t-s" text-anchor="middle">devuelve False</text>
+<text x="760.0" y="230.0" class="t t-s" text-anchor="middle">imprime What if: y no hace nada</text>
+<line x1="585" y1="185" x2="638" y2="210" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f125-w)"/>
+<rect x="640" y="280" width="240" height="90" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="760.0" y="313.0" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">-Confirm</text>
+<text x="760.0" y="329.0" class="t t-s" text-anchor="middle">pregunta [S/N]</text>
+<text x="760.0" y="345.0" class="t t-s" text-anchor="middle">según lo que respondas</text>
+<line x1="585" y1="185" x2="638" y2="325" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f125-a)"/>
+<rect x="20" y="250" width="580" height="130" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="310.0" y="279.0" class="t t-s t-b" text-anchor="middle">Salida real de -WhatIf (el texto sale en el idioma de tu sistema)</text>
+<text x="310.0" y="295.0" class="t t-s" text-anchor="middle"></text>
+<text x="310.0" y="311.0" class="t t-s t-mono" text-anchor="middle">What if: Performing the operation "Mover a documentos"</text>
+<text x="310.0" y="327.0" class="t t-s t-mono" text-anchor="middle">on target "notas.txt".</text>
+<text x="310.0" y="343.0" class="t t-s" text-anchor="middle"></text>
+<text x="310.0" y="359.0" class="t t-xs t-m" text-anchor="middle">Lo que ves es exactamente lo que haría la corrida real, sin cambiar nada.</text>
+<text x="20" y="404" class="t t-s t-m" text-anchor="start">Si tu función llama a otros cmdlets (Move-Item, New-Item), heredan -WhatIf solos.</text>
+</svg></div><figcaption><b><code>-WhatIf</code>, el ensayo que escribe la propia función.</b> La función declara <code>SupportsShouldProcess</code> y consulta <code>ShouldProcess</code> antes de cada cambio; según el modo, la respuesta es sí, no o «pregunta».</figcaption></figure><div class="prose"><p>Los cmdlets que llamas dentro heredan <code>-WhatIf</code> por sí solos, y por eso el script no se «escapa» de un ensayo. Pero la <code>if</code> explícita tiene dos usos: lleva un mensaje con <b>tus</b> palabras («Mover a documentos»), y deja agrupar varios pasos bajo una misma confirmación. Un detalle: si tu función puede ser destructiva (borrar, sobrescribir), <code>[CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]</code> hace que pregunte aun sin <code>-Confirm</code>.</p><p>Con todo lo anterior ya se puede escribir el script completo. Es el que usarás en la práctica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;#</span>
+<span class="ln">.SYNOPSIS</span>
+<span class="ln">Ordena los archivos sueltos de una carpeta según su extensión.</span>
+<span class="ln"></span>
+<span class="ln">.DESCRIPTION</span>
+<span class="ln">Mueve los archivos que están directamente en la carpeta (no los de las subcarpetas):</span>
+<span class="ln">los csv a ventas, los txt y los pdf a documentos, los png y los jpg a imagenes. Crea</span>
+<span class="ln">la carpeta de destino si falta. No toca LEEME.txt, servidor.log ni pedidos.json.</span>
+<span class="ln">Admite -WhatIf.</span>
+<span class="ln"></span>
+<span class="ln">.PARAMETER Ruta</span>
+<span class="ln">Carpeta que se ordena. Si no se da, la carpeta actual.</span>
+<span class="ln"></span>
+<span class="ln">.EXAMPLE</span>
+<span class="ln">.\Ordenar-Oficina.ps1 -Ruta .\oficina -WhatIf</span>
+<span class="ln"></span>
+<span class="ln">.EXAMPLE</span>
+<span class="ln">.\Ordenar-Oficina.ps1 -Ruta .\oficina</span>
+<span class="ln">#&gt;</span>
+<span class="ln">[CmdletBinding(SupportsShouldProcess)]</span>
+<span class="ln">param(</span>
+<span class="ln">    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Container })]</span>
+<span class="ln">    [string]$Ruta = (Get-Location).Path</span>
+<span class="ln">)</span>
+<span class="ln"></span>
+<span class="ln">$destinos = @{</span>
+<span class="ln">    '.csv' = 'ventas'</span>
+<span class="ln">    '.txt' = 'documentos'</span>
+<span class="ln">    '.pdf' = 'documentos'</span>
+<span class="ln">    '.png' = 'imagenes'</span>
+<span class="ln">    '.jpg' = 'imagenes'</span>
+<span class="ln">}</span>
+<span class="ln">$sinTocar = @('LEEME.txt', 'servidor.log', 'pedidos.json')</span>
+<span class="ln"></span>
+<span class="ln">foreach ($archivo in Get-ChildItem -LiteralPath $Ruta -File) {</span>
+<span class="ln">    if ($archivo.Name -in $sinTocar) { continue }</span>
+<span class="ln"></span>
+<span class="ln">    $carpeta = $destinos[$archivo.Extension.ToLowerInvariant()]</span>
+<span class="ln">    if (-not $carpeta) { continue }</span>
+<span class="ln"></span>
+<span class="ln">    $destino = Join-Path $Ruta $carpeta</span>
+<span class="ln">    if ($PSCmdlet.ShouldProcess($archivo.Name, "Mover a $carpeta")) {</span>
+<span class="ln">        if (-not (Test-Path -LiteralPath $destino)) {</span>
+<span class="ln">            New-Item -ItemType Directory -Path $destino | Out-Null</span>
+<span class="ln">        }</span>
+<span class="ln">        Move-Item -LiteralPath $archivo.FullName -Destination $destino</span>
+<span class="ln">    }</span>
+<span class="ln">}</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 48 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Dos decisiones merecen explicación. La primera: <code>New-Item</code> y <code>Move-Item</code> van <b>dentro</b> del <code>if</code> de <code>ShouldProcess</code> para que los dos pasos queden bajo el mismo aviso («Mover a documentos»). No hace falta para proteger el ensayo: los dos cmdlets heredan <code>-WhatIf</code> y, con él, tampoco crearían la carpeta ni moverían nada aunque estuvieran fuera del <code>if</code>. Lo que sí se escaparía de un ensayo es una llamada directa a .NET, como <code>[IO.Directory]::CreateDirectory($destino)</code>, que no sabe nada de <code>-WhatIf</code>: esa solo es segura dentro del <code>if</code>. La segunda, que las extensiones se comparan en minúsculas con <code>ToLowerInvariant()</code> («invariante» significa que no depende del idioma del sistema; en turco, por ejemplo, la <code>I</code> mayúscula no se vuelve la <code>i</code> de siempre al pasar a minúscula con las reglas locales). Con la tabla hash ya no hacía falta, pero así la intención es explícita.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Escribe <code>Ordenar-Oficina.ps1</code>, que mueve los archivos de <code>oficina/</code> a la carpeta que toca según su extensión, y córrelo primero con <code>-WhatIf</code></h3></div><p>Trabajas en tu carpeta personal, con <code>oficina/</code> al lado. Necesitas PowerShell (en Windows ya lo tienes; en macOS y Linux, el programa <code>pwsh</code>). Esta práctica <b>mueve archivos dentro de <code>oficina/</code></b>, pero si algo sale mal basta con borrar la carpeta y descomprimir <code>oficina.zip</code> otra vez. Si ya hiciste el capítulo 3, los <b>CSV</b> (<i>comma-separated values</i>, «valores separados por comas», los archivos de ventas) ya están en <code>ventas/</code>; no importa, el script los deja ahí.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>notepad Ordenar-Oficina.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem oficina -File -Name</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.\Ordenar-Oficina.ps1 -Ruta .\oficina -WhatIf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.\Ordenar-Oficina.ps1 -Ruta .\oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem oficina -Force -Name</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Help .\Ordenar-Oficina.ps1 -Examples</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>nano Ordenar-Oficina.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command "Get-ChildItem oficina -File -Name"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -File ./Ordenar-Oficina.ps1 -Ruta ./oficina -WhatIf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -File ./Ordenar-Oficina.ps1 -Ruta ./oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command "Get-ChildItem oficina -Force -Name"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command "Get-Help ./Ordenar-Oficina.ps1 -Examples"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>nano Ordenar-Oficina.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command "Get-ChildItem oficina -File -Name"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -File ./Ordenar-Oficina.ps1 -Ruta ./oficina -WhatIf</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -File ./Ordenar-Oficina.ps1 -Ruta ./oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command "Get-ChildItem oficina -Force -Name"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pwsh -NoProfile -Command "Get-Help ./Ordenar-Oficina.ps1 -Examples"</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En el editor, escribe el script completo de arriba (puedes copiarlo) y guárdalo como <code>Ordenar-Oficina.ps1</code>, junto a la carpeta <code>oficina</code>. Si usas Bloc de notas, guárdalo como <b>UTF-8</b> (la codificación de texto que guarda bien las tildes y la <code>ñ</code>).</span></li><li><span>Lista los archivos sueltos de <code>oficina</code> antes de empezar.</span></li><li><span>Corre el ensayo con <code>-WhatIf</code> y anota, en orden, los archivos que menciona.</span></li><li><span>Corre el script de verdad y lista otra vez, ahora con los ocultos (<code>-Force</code>).</span></li></ol><p><b>Qué observar:</b> el ensayo escribe una línea por archivo (ocho en la carpeta de partida del capítulo 3; once si no hiciste ese capítulo, porque se suman los tres CSV) y <b>no cambia nada</b>; la corrida real mueve exactamente esos. Quedan sueltos <code>LEEME.txt</code>, <code>servidor.log</code>, <code>pedidos.json</code> y <code>.preferencias</code>, y aparece <code>imagenes/</code> (y <code>ventas/</code>, si no existía; <code>documentos/</code> ya venía en el zip). El ensayo nombra <code>acta reunion 10-nov.TXT</code> aunque su extensión esté en mayúsculas: la tabla hash no distingue mayúsculas. El texto del ensayo sale en el idioma de tu sistema.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Comprueba qué errores atrapa un <code>try</code> y cuáles no</h3></div><p>Son tres comandos sueltos que no tocan ningún archivo: buscan uno que no existe. Corre cada uno en una sesión de PowerShell (en macOS y Linux, entra con <code>pwsh</code>).</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Get-Content ./falta.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>try { Get-Content ./falta.txt; 'sigue dentro de try' } catch { 'catch: ' + $_.Exception.Message }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>try { Get-Content ./falta.txt -ErrorAction Stop } catch { 'catch: ' + $_.Exception.Message }</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el primero escribe el error en rojo y la terminal sigue sin problema. El segundo escribe el mismo error en rojo <b>y después</b> «sigue dentro de try»: el <code>catch</code> nunca se ejecutó, porque el error era no terminante. Solo el tercero, con <code>-ErrorAction Stop</code>, imprime «catch:» con el mensaje. Esa es la diferencia que hace que muchos scripts «con try» fallen en silencio.</p></div></section>
+<section><h2>Ayuda basada en comentarios y módulos para reutilizar</h2><div class="prose"><p>Un script que otra persona (o tú, dentro de seis meses) debe usar necesita instrucciones. PowerShell tiene su manera de escribirlas: la <b>ayuda basada en comentarios</b> (<i>comment-based help</i>), un bloque <code>&lt;# ... #&gt;</code> con palabras clave que empiezan con punto: <code>.SYNOPSIS</code> (una línea), <code>.DESCRIPTION</code>, <code>.PARAMETER Nombre</code> (uno por parámetro), <code>.EXAMPLE</code> (con el comando y, si quieres, su explicación) y <code>.NOTES</code>. Es el bloque que ya viste al principio del script. Después se consulta como la de cualquier cmdlet: <code>Get-Help .\Ordenar-Oficina.ps1 -Examples</code>, o <code>-Full</code> para todo.</p><p>Una trampa para quien la escribe: <b>una línea que empieza con punto dentro del bloque se toma por una palabra clave</b>. Si en <code>.DESCRIPTION</code> escribes una línea que comience con «.csv a ventas», PowerShell ve una palabra clave desconocida y la ayuda deja de funcionar sin avisar (el equivalente de un error silencioso; la versión del script de arriba reescribe esa frase por eso). El bloque debe estar al principio del archivo o justo antes de <code>param</code>.</p><p>Cuando el mismo código lo usan varios scripts, se guarda en un <b>módulo</b> (<i>module</i>): un archivo <code>.psm1</code> con funciones, que se carga con <code>Import-Module</code>. Es la unidad de reutilización de PowerShell.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln"># Oficina.psm1</span>
+<span class="ln">function Get-DestinoDeArchivo {</span>
+<span class="ln">    param([Parameter(Mandatory)][string]$Extension)</span>
+<span class="ln">    $destinos = @{ '.csv' = 'ventas'; '.txt' = 'documentos' }</span>
+<span class="ln">    $destinos[$Extension.ToLowerInvariant()]</span>
+<span class="ln">}</span>
+<span class="ln">Export-ModuleMember -Function Get-DestinoDeArchivo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Import-Module .\Oficina.psm1</span>
+<span class="ln">Get-DestinoDeArchivo -Extension '.CSV'</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>Export-ModuleMember</code> dice cuáles funciones quedan a la vista; las demás son internas. PowerShell busca los módulos en las carpetas de la variable <code>$env:PSModulePath</code>, y un módulo colocado ahí se carga solo al usar uno de sus comandos. Los módulos públicos se descargan de la <b>PowerShell Gallery</b> con <code>Install-Module</code>: así llegan Pester y PSScriptAnalyzer, que verás en el <a href="14-scripts-robustos.html">capítulo 14</a>. Un script suelto también puede <b>cargar</b> funciones de otro con el punto: <code>. .\funciones.ps1</code> (el «punto, espacio, ruta» ejecuta el archivo en el ámbito actual), y su propia ubicación está en <code>$PSScriptRoot</code>, de modo que <code>Join-Path $PSScriptRoot 'funciones.ps1'</code> funciona sin importar desde dónde se invoque.</p><p>Un último consejo: la edición de un script se hace en un editor, no en la terminal. Visual Studio Code con la extensión de PowerShell colorea la sintaxis, marca errores mientras escribes y ejecuta el script con depurador, línea por línea, como el laboratorio del principio.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Un buen script tiene parámetros, maneja sus errores y se puede ensayar sin tocar nada. Un <code>.ps1</code> es la terminal escrita en un archivo que PowerShell lee completo antes de correr; las variables guardan valores, objetos y colecciones (arreglos y tablas hash); <code>if</code>, <code>switch</code> y <code>foreach</code> deciden y repiten; el bloque <code>param</code> con validación rechaza lo que no sirve antes de empezar; <code>try</code>/<code>catch</code> solo atrapa los errores terminantes, y por eso hay que pedir <code>-ErrorAction Stop</code>; y <code>SupportsShouldProcess</code> te da <code>-WhatIf</code> en tu propio código. El siguiente capítulo hace lo mismo en <a href="13-scripts-de-bash.html">Bash</a>, donde las comillas y el orden de las expansiones son el centro de todo.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué <code>Ordenar-Oficina.ps1</code> mueve <code>acta reunion 10-nov.TXT</code> aunque la tabla hash solo tenga claves en minúsculas?</summary><p>Porque las claves de texto de una tabla hash de PowerShell no distinguen mayúsculas, y además el script pasa la extensión por <code>ToLowerInvariant()</code>.</p></details><details><summary>Un <code>try { Get-Content falta.txt } catch { ... }</code> no entra al <code>catch</code>. ¿Por qué y cómo se arregla?</summary><p>El error de <code>Get-Content</code> es no terminante, y <code>try</code> solo atrapa los terminantes. Se arregla con <code>-ErrorAction Stop</code> en el cmdlet, o con <code>$ErrorActionPreference = 'Stop'</code> al principio del script.</p></details><details><summary>¿Qué devuelve <code>$PSCmdlet.ShouldProcess(...)</code> con <code>-WhatIf</code>, y qué pasa con el bloque que protege?</summary><p>Devuelve falso, imprime lo que haría y el bloque no se ejecuta. Por eso un ensayo y una corrida real corren el mismo código.</p></details><details><summary>¿Para qué sirve <code>[ValidateSet('ventas', 'documentos', 'imagenes')]</code> sobre un parámetro?</summary><p>Para rechazar, antes de ejecutar la primera línea, cualquier valor fuera de la lista, y para dar completado con Tab.</p></details><details><summary>¿Por qué los nombres con espacios no dan problema en un script de PowerShell, y sí en Bash?</summary><p>Porque en PowerShell cada archivo es un objeto entero y no un texto que se parta en palabras; en Bash la variable sin comillas se divide en cada espacio.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un <i>splatting</i> (<code>@parametros</code>) y cuándo conviene en vez de escribir los parámetros uno por uno?<small>Pista: busca «about_Splatting».</small></li><li>¿Cómo funcionan los parámetros que reciben objetos por la tubería (<code>ValueFromPipeline</code>) y los bloques <code>begin</code>, <code>process</code> y <code>end</code>?<small>Pista: busca «Advanced functions pipeline input PowerShell».</small></li><li>¿Qué es la firma digital de un script y cómo se hace con <code>Set-AuthenticodeSignature</code>?<small>Pista: busca «about_Signing».</small></li><li>¿Qué cambia entre Windows PowerShell 5.1 y PowerShell 7, y cómo declara un script la versión mínima de PowerShell que necesita?<small>Pista: busca «differences between Windows PowerShell 5.1 and PowerShell 7» y «about_Requires».</small></li><li>¿Qué diferencia hay entre <code>ValueFromPipeline</code> y <code>ValueFromPipelineByPropertyName</code> en un parámetro, y cuándo conviene cada uno?<small>Pista: busca «about_Functions_Advanced_Parameters».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies" target="_blank" rel="noopener">about_Execution_Policies <small>los cinco ámbitos, los valores y qué pasa en macOS y Linux, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally" target="_blank" rel="noopener">about_Try_Catch_Finally <small>errores terminantes, <code>catch</code> por tipo y <code>finally</code>, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-shouldprocess" target="_blank" rel="noopener">Everything you wanted to know about ShouldProcess <small><code>-WhatIf</code> y <code>-Confirm</code> en tus propias funciones, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comment_based_help" target="_blank" rel="noopener">about_Comment_Based_Help <small>las palabras clave de la ayuda de un script, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_modules" target="_blank" rel="noopener">about_Modules <small>cómo se escriben, se cargan y se buscan los módulos, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_hash_tables" target="_blank" rel="noopener">about_Hash_Tables <small>tablas hash, <code>[ordered]</code> y búsqueda por clave, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="12-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const CODIGO=[
+ "$destinos = @{ '.csv' = 'ventas'; '.txt' = 'documentos'; '.png' = 'imagenes' }",
+ "$sinTocar = 'LEEME.txt', 'servidor.log', 'pedidos.json'",
+ "foreach ($archivo in Get-ChildItem -File) {",
+ "    if ($archivo.Name -in $sinTocar) { continue }",
+ "    $carpeta = $destinos[$archivo.Extension.ToLowerInvariant()]",
+ "    if (-not $carpeta) { continue }",
+ "    if ($PSCmdlet.ShouldProcess($archivo.Name, \"Mover a $carpeta\")) {",
+ "        Move-Item $archivo.FullName -Destination $carpeta",
+ "    }",
+ "}"
+];
+const ARCHIVOS=['acta reunion 10-nov.TXT','LEEME.txt','logo.png','pedidos.json','servidor.log','ventas-2026-11.csv'];
+const DESTINOS={'.csv':'ventas','.txt':'documentos','.png':'imagenes'};
+function ext(n){const i=n.lastIndexOf('.');return i<0?'':n.slice(i);}
+function guion(modo,lista){
+  const sin=lista==='completa'?['LEEME.txt','servidor.log','pedidos.json']:[];
+  const P=[];let v={};let raizArch=ARCHIVOS.slice();let carp={ventas:[],documentos:[],imagenes:[]};
+  const snap=()=>({v:Object.assign({},v),raiz:raizArch.slice(),carp:JSON.parse(JSON.stringify(carp))});
+  const add=(linea,nota,salida,nuevo)=>{const s=snap();s.linea=linea;s.nota=nota;s.salida=salida||'';s.nuevo=nuevo||'';s.marca=false;P.push(s);return s;};
+  v.$destinos='3 pares';add(0,'Se crea la tabla hash con tres pares extensión-carpeta. Las claves no distinguen mayúsculas.','','$destinos');
+  v.$sinTocar=sin.length?'3 nombres':'(vacío)';add(1,sin.length?'Se crea el arreglo con los nombres que no se tocan.':'El arreglo queda vacío: nada se protege.','','$sinTocar');
+  ARCHIVOS.forEach(a=>{
+    v.$archivo=a;v.$carpeta='';const s0=add(2,'foreach toma el siguiente archivo: '+a+'.','','$archivo');s0.marca=true;
+    if(sin.indexOf(a)>=0){add(3,a+' está en $sinTocar: continue salta al siguiente archivo.','','');return;}
+    add(3,a+' no está en $sinTocar: sigue.','');
+    const e=ext(a).toLowerCase();const dest=DESTINOS[e]||'';
+    v.$carpeta=dest?dest:'$null';
+    add(4,'La extensión en minúsculas es «'+e+'»; la tabla devuelve '+(dest?'«'+dest+'»':'nada ($null)')+'.','','$carpeta');
+    if(!dest){add(5,'No hay carpeta para «'+e+'»: continue salta al siguiente.','');return;}
+    add(5,'Hay carpeta: sigue.','');
+    if(modo==='whatif'){
+      add(6,'ShouldProcess devuelve False por -WhatIf: escribe el aviso y no entra al if.','What if: Realizando la operación "Mover a '+dest+'" en el objetivo "'+a+'".');
+    }else{
+      add(6,'ShouldProcess devuelve True: entra al if.','');
+      raizArch=raizArch.filter(x=>x!==a);carp[dest].push(a);
+      add(7,'Move-Item mueve «'+a+'» a '+dest+'/.','','');
+    }
+  });
+  v.$archivo='';v.$carpeta='';add(9,'Se acabaron los archivos: el script termina con código 0.','');
+  return P;
+}
+let G=[],k=0;
+function pinta(){
+  const modo=$('#c12l1-modo').value;
+  const cod=$('#c12l1-cod');cod.textContent='';
+  const cur=k>0?G[k-1]:null;
+  CODIGO.forEach((l,i)=>{const d=document.createElement('div');d.className='c12l1-lin'+(cur&&cur.linea===i?' on':'');
+    const n=document.createElement('i');n.textContent=String(i+1);d.appendChild(n);const t=document.createElement('span');t.textContent=l;d.appendChild(t);cod.appendChild(d);});
+  const vars=$('#c12l1-vars');vars.textContent='';
+  const estado=cur||{v:{},raiz:ARCHIVOS.slice(),carp:{ventas:[],documentos:[],imagenes:[]},nuevo:''};
+  const nombres=['$destinos','$sinTocar','$archivo','$carpeta'];
+  nombres.forEach(n=>{const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=n;const b=document.createElement('td');
+    const val=estado.v[n];b.textContent=val===undefined||val===''?'(sin valor)':val;if(cur&&cur.nuevo===n)b.className='nuevo';tr.appendChild(a);tr.appendChild(b);vars.appendChild(tr);});
+  const sal=$('#c12l1-sal');sal.textContent='';
+  for(let i=0;i<k;i++){if(G[i].salida){const l=document.createElement('div');l.textContent=G[i].salida;sal.appendChild(l);}}
+  if(!sal.textContent){const l=document.createElement('div');l.style.color='#7d89a8';l.textContent=modo==='whatif'?'(todavía nada)':'(un script que va bien no escribe nada)';sal.appendChild(l);}
+  const arb=$('#c12l1-arb');arb.textContent='';
+  const add=(t,c)=>{const s=document.createElement('span');if(c)s.className=c;s.textContent=t;arb.appendChild(s);};
+  add('oficina/\n','car');
+  estado.raiz.forEach(a=>add('├── '+a+'\n',''));
+  ['imagenes','documentos','ventas'].forEach(d=>{
+    if(estado.carp[d].length||d==='documentos'||d==='ventas'){
+      add('├── '+d+'/\n','car');
+      estado.carp[d].forEach(a=>add('│   └── '+a+'\n','nue'));
+    }
+  });
+  add('(y .preferencias, respaldo/ y las demás carpetas, que el script no toca)','ocu');
+  const out=$('#c12l1-out');out.textContent='';const sp=document.createElement('span');
+  if(!cur)sp.textContent='Pulsa «Paso». Cada pulsación ejecuta una línea del script.';
+  else sp.textContent='Línea '+(cur.linea+1)+'. '+cur.nota+(k===G.length?(modo==='whatif'?' Con -WhatIf no se movió ninguno: lo que viste es el ensayo exacto de la corrida real.':(G[G.length-1].carp.documentos.indexOf('LEEME.txt')>=0?' Ojo: LEEME.txt se movió a documentos porque $sinTocar estaba vacía.':' Quedaron en la raíz LEEME.txt, pedidos.json y servidor.log, justo lo que el capítulo promete.')):'');
+  out.appendChild(sp);
+  $('#c12l1-paso').disabled=k>=G.length;$('#c12l1-arch').disabled=k>=G.length;$('#c12l1-todo').disabled=k>=G.length;
+}
+function nuevo(){G=guion($('#c12l1-modo').value,$('#c12l1-lista').value);k=0;pinta();}
+$('#c12l1-paso').addEventListener('click',()=>{if(k<G.length){k++;pinta();}});
+$('#c12l1-arch').addEventListener('click',()=>{if(k<G.length){do{k++;}while(k<G.length&&!G[k].marca);pinta();}});
+$('#c12l1-todo').addEventListener('click',()=>{k=G.length;pinta();});
+$('#c12l1-rs').addEventListener('click',nuevo);
+$('#c12l1-modo').addEventListener('change',nuevo);$('#c12l1-lista').addEventListener('change',nuevo);
+nuevo();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="12-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const MSG="No se encuentra la ruta de acceso 'C:\\Users\\usuario\\oficina\\ventas-2026-12.csv' porque no existe.";
+const L={
+ leer:"Write-Output 'Leyendo ventas...'",
+ get:"$filas = Get-Content ventas-2026-12.csv",
+ getS:"$filas = Get-Content ventas-2026-12.csv -ErrorAction Stop",
+ cuenta:"Write-Output \"Filas: $($filas.Count)\""
+};
+function codigo(v){
+  if(v==='A')return [[L.leer],[L.get,1],[L.cuenta]];
+  if(v==='B')return [['try {'],['    '+L.leer],['    '+L.get,1],['    '+L.cuenta],['}'],['catch {'],['    Write-Output "No se pudo leer: $($_.Exception.Message)"'],['    exit 1'],['}']];
+  if(v==='C')return [['try {'],['    '+L.leer],['    '+L.getS,1],['    '+L.cuenta],['}'],['catch {'],['    Write-Output "No se pudo leer: $($_.Exception.Message)"'],['    exit 1'],['}']];
+  if(v==='D')return [['try {'],['    '+L.leer],['    '+L.getS,1],['    '+L.cuenta],['}'],['catch {'],['    Write-Output "No se pudo leer: $($_.Exception.Message)"'],['    exit 1'],['}'],['finally {'],["    Write-Output 'Cerrado.'"],['}']];
+  return [["$ErrorActionPreference = 'Stop'"],[L.leer],[L.get,1],[L.cuenta]];
+}
+function corre(v,existe){
+  const sal=[];let cadena;let codigo=0;
+  const leer=()=>sal.push(['n','Leyendo ventas...']);
+  if(existe){
+    leer();sal.push(['n','Filas: 61']);if(v==='D')sal.push(['n','Cerrado.']);
+    cadena=[['Get-Content','ok'],['sin error','ok'],['siguiente línea','on']];
+    if(v==='D')cadena.push(['finally','on']);
+    cadena.push(['código 0','ok']);
+    return {sal:sal,cadena:cadena,codigo:0,msg:'Con el archivo presente, las cinco versiones dan lo mismo: «Filas: 61» (60 filas más el encabezado) y código 0. La diferencia solo se ve cuando algo falla.'};
+  }
+  leer();
+  if(v==='A'||v==='B'){
+    sal.push(['e','Get-Content: '+MSG]);sal.push(['n','Filas: 0']);
+    cadena=[['Get-Content','er'],['error NO terminante','er'],['sigue con la línea siguiente','on'],['código 0','ok']];
+    if(v==='B')cadena.splice(3,0,['catch (no se ejecuta)','']);
+    return {sal:sal,cadena:cadena,codigo:0,msg:v==='A'?'El error salió en rojo, pero el script siguió y dijo «Filas: 0»: un resultado falso, y termina con código 0, como si todo hubiera ido bien. Nadie que lea el resultado se entera.':'El try no sirvió de nada: el error de Get-Content es no terminante, así que no salta al catch. El script siguió, dijo «Filas: 0» y terminó con código 0. Falta -ErrorAction Stop.'};
+  }
+  if(v==='E'){
+    sal.push(['e','Get-Content: '+MSG]);
+    return {sal:sal,cadena:[['Get-Content','er'],['error terminante','er'],['sin try: el script se detiene','er'],['código 1','er']],codigo:1,msg:'Con $ErrorActionPreference = \'Stop\' todos los errores son terminantes: el script se detuvo en la línea que falló, sin decir «Filas: 0», y terminó con código 1. Sirve de red de seguridad, pero no te deja limpiar ni explicar.'};
+  }
+  sal.push(['n','No se pudo leer: '+MSG]);
+  cadena=[['Get-Content','er'],['error terminante','er'],['catch','ok']];
+  if(v==='D'){sal.push(['n','Cerrado.']);cadena.push(['finally (siempre)','on']);}
+  cadena.push(['exit 1','er']);
+  return {sal:sal,cadena:cadena,codigo:1,msg:v==='C'?'Con -ErrorAction Stop el error es terminante: salta al catch, que explica qué pasó y sale con código 1. Quien llame al script (el Programador de tareas, otro script) sabe que falló.':'Igual que C, y además el bloque finally corrió «Cerrado.» aunque hubo un error: ahí van el cierre de archivos y el borrado de temporales, que deben ocurrir siempre.'};
+}
+function pinta(){
+  const v=$('#c12l2-ver').value;const existe=$('#c12l2-arch').value==='existe';
+  const cod=$('#c12l2-cod');cod.textContent='';
+  codigo(v).forEach(([t,fallo])=>{const s=document.createElement('span');s.className='c12l2-lin'+(fallo&&!existe?' cr':'');s.textContent=t;cod.appendChild(s);});
+  const r=corre(v,existe);
+  const term=$('#c12l2-term');term.textContent='';
+  r.sal.forEach(([c,t])=>{const s=document.createElement('div');if(c==='e')s.className='e';s.textContent=t;term.appendChild(s);});
+  const f=document.createElement('div');f.className='d';f.textContent='código de salida: '+r.codigo;term.appendChild(f);
+  const cad=$('#c12l2-cad');cad.textContent='';
+  r.cadena.forEach(([t,c],i)=>{if(i){const s=document.createElement('li');s.className='sep';s.textContent='→';cad.appendChild(s);}const li=document.createElement('li');if(c)li.className=c;li.textContent=t;cad.appendChild(li);});
+  const out=$('#c12l2-out');out.textContent='';const sp=document.createElement('span');sp.textContent=r.msg;out.appendChild(sp);
+}
+$('#c12l2-ver').addEventListener('change',pinta);$('#c12l2-arch').addEventListener('change',pinta);
+pinta();
+})();
+</script>
+</body>
+</html>

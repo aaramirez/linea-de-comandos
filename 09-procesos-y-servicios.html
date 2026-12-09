@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Procesos y servicios · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="procesos-y-servicios">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 14</span><h1>Procesos, servicios y recursos</h1><p class="lede">Cuando el computador se pone lento o un programa deja de responder, el clic derecho sobre la barra de tareas no siempre alcanza. La terminal te deja ver todo lo que corre, quién lo lanzó, cuánta CPU y memoria usa, y detener lo que se desbocó, con un orden de cortesía que importa: primero se pide, después se ordena. Este capítulo enseña a mirar procesos (`ps`, `top`, `Get-Process`), a mandar trabajos al segundo plano, a hablarles con señales (`kill`, `Stop-Process`) y a reconocer los servicios que arrancan solos (`systemctl`, `launchctl`, `Get-Service`). Dos simuladores propios te dejan desbocar un programa y detenerlo sin riesgo.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Qué corre ahora: <code>ps</code>, <code>top</code>, <code>htop</code> y <code>Get-Process</code></h2><div class="analogia"><b>Imagínalo así</b><p>Imagina la cocina de un restaurante. Cada <b>comanda</b> colgada en la ventanilla es un pedido en marcha: tiene un <b>número</b>, dice <b>quién la pidió</b>, y ocupa una parte de la mesa de trabajo y del tiempo del cocinero. Un cocinero puede atender muchas comandas a la vez, alternando entre ellas tan rápido que parece que todas avanzan juntas. Si una comanda se atasca y ocupa toda la mesa, el restaurante entero va más lento hasta que alguien la retira. En el computador, cada comanda es un <b>proceso</b>.</p></div><div class="prose"><p>Un <b>programa</b> (<i>program</i>) es un archivo en el disco, quieto: el navegador, <code>python3</code>, <code>sleep</code>. Un <b>proceso</b> (<i>process</i>) es ese programa <b>en marcha</b>: con un número, un dueño, un espacio de memoria y un estado. Puedes tener tres procesos del mismo programa (tres ventanas del navegador, por ejemplo), cada uno con su número.</p><p>Cada proceso lleva estos datos, que son los que verás en todas las herramientas del capítulo:</p><ul><li><b>PID</b> (<i>process ID</i>, número de proceso): el identificador que el sistema le da al nacer. En este curso, los de los ejemplos empiezan en 1000.</li><li><b>PPID</b> (<i>parent PID</i>, número del padre): el proceso que lo creó. La terminal es el <b>padre</b> (<i>parent</i>) de cada comando que escribes, y ese comando es su <b>hijo</b> (<i>child</i>).</li><li><b>Dueño</b> (<i>owner</i>): el usuario a cuyo nombre corre. Es el usuario del capítulo anterior: por eso tus procesos pueden leer lo que tú lees y nada más. Todo proceso hereda tus permisos, y ahora verás la consecuencia: solo puedes detener los tuyos.</li><li><b>Consumo</b>: cuánta <b>CPU</b> (<i>central processing unit</i>, el procesador) y cuánta memoria usa.</li><li><b>Estado</b> (<i>state</i>): corriendo, durmiendo (esperando algo), detenido o terminado.</li></ul></div><figure class="fig fig-esquema" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="De programa a proceso, y quién es padre de quién. A la izquierda, el programa sleep como archivo quieto en el disco. Al ejecutarlo, el sistema crea un proceso con su número PID 1100, su padre PPID 1000, su dueño usuario, su memoria y su estado. A la derecha, el árbol de procesos del ejemplo: la terminal bash con PID 1000 es la madre de sleep con PID 1100 y de ps con PID 1101; los números son de ejemplo." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f91-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f91-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f91-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f91-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f91-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">UN PROGRAMA QUIETO, UN PROCESO EN MARCHA</text>
+<rect x="20" y="50" width="200" height="90" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="120" y="80" class="t t-b" text-anchor="middle">Programa</text>
+<text x="120" y="100" class="t t-mono" text-anchor="middle" style="font-size:12px">/usr/bin/sleep</text>
+<text x="120" y="122" class="t t-s t-m" text-anchor="middle">un archivo en el disco</text>
+<line x1="220" y1="95" x2="290" y2="95" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f91-acc)"/>
+<text x="255" y="84" class="t t-s t-b" text-anchor="middle">ejecutar</text>
+<rect x="290" y="50" width="270" height="250" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="305" y="76" class="t t-b" text-anchor="start">Proceso</text>
+<text x="305" y="104" class="t t-s t-b" text-anchor="start">PID</text>
+<text x="375" y="104" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">1100</text>
+<text x="450" y="104" class="t t-s t-m" text-anchor="start">número único</text>
+<text x="305" y="136" class="t t-s t-b" text-anchor="start">PPID</text>
+<text x="375" y="136" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">1000</text>
+<text x="450" y="136" class="t t-s t-m" text-anchor="start">quién lo creó</text>
+<text x="305" y="168" class="t t-s t-b" text-anchor="start">Dueño</text>
+<text x="375" y="168" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">usuario</text>
+<text x="450" y="168" class="t t-s t-m" text-anchor="start">sus permisos</text>
+<text x="305" y="200" class="t t-s t-b" text-anchor="start">Memoria</text>
+<text x="375" y="200" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">760 KB</text>
+<text x="450" y="200" class="t t-s t-m" text-anchor="start">RAM que ocupa</text>
+<text x="305" y="232" class="t t-s t-b" text-anchor="start">CPU</text>
+<text x="375" y="232" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">0,0 %</text>
+<text x="450" y="232" class="t t-s t-m" text-anchor="start">uso del procesador</text>
+<text x="305" y="264" class="t t-s t-b" text-anchor="start">Estado</text>
+<text x="375" y="264" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">S</text>
+<text x="450" y="264" class="t t-s t-m" text-anchor="start">durmiendo (espera)</text>
+<text x="305" y="292" class="t t-s t-m" text-anchor="start">(los números son de ejemplo)</text>
+<text x="600" y="76" class="t t-b" text-anchor="start">El árbol de este ejemplo</text>
+<rect x="640" y="96" width="200" height="50" rx="6" class="caja" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5;"/>
+<text x="740" y="118" class="t t-mono" text-anchor="middle" style="font-size:14px;font-weight:700">bash</text>
+<text x="740" y="136" class="t t-s t-m" text-anchor="middle">PID 1000 · la terminal</text>
+<path d="M740 146 V176 H660 V196" fill="none" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f91-muted)"/>
+<path d="M740 146 V176 H820 V196" fill="none" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f91-muted)"/>
+<rect x="580" y="196" width="160" height="50" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="660" y="218" class="t t-mono" text-anchor="middle" style="font-size:13px;font-weight:700">sleep 300</text>
+<text x="660" y="236" class="t t-s t-m" text-anchor="middle">PID 1100 · hijo</text>
+<rect x="760" y="196" width="120" height="50" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="820" y="218" class="t t-mono" text-anchor="middle" style="font-size:13px;font-weight:700">ps aux</text>
+<text x="820" y="236" class="t t-s t-m" text-anchor="middle">PID 1101 · hijo</text>
+<text x="600" y="276" class="t t-s t-m" text-anchor="start">El padre de bash es el escritorio o el</text>
+<text x="600" y="292" class="t t-s t-m" text-anchor="start">programa de la terminal, y así hasta el PID 1.</text>
+<rect x="20" y="320" width="860" height="64" rx="6" class="caja" style=";"/>
+<text x="34" y="344" class="t t-s" text-anchor="start">Cada comando que escribes es un proceso hijo de la terminal. Cómo lo crea el sistema (fork y exec)</text>
+<text x="34" y="364" class="t t-s" text-anchor="start">está en el curso de Sistemas operativos. Aquí importa que cada uno se puede mirar y detener por su PID.</text>
+</svg></div><figcaption><b>De programa a proceso, y quién es padre de quién.</b> A la izquierda, el programa <code>sleep</code> en el disco. Cada vez que lo ejecutas, el sistema crea un proceso nuevo con su PID, su dueño y su memoria. A la derecha, el árbol de este ejemplo: la terminal (<code>bash</code>, PID 1000) es el padre de <code>sleep</code> (1100) y de <code>ps</code> (1101). Los números son de ejemplo.</figcaption></figure><div class="prose"><p>Cómo el sistema crea el proceso hijo (con <code>fork</code> y <code>exec</code>) y por qué la terminal es su padre está en <a href="https://aaramirez.github.io/sistemas-operativos/03-procesos.html" target="_blank" rel="noopener">Procesos, en Sistemas operativos</a>. Aquí basta con saber que <b>cada comando es un proceso</b>, y por eso se puede mirar y detener.</p><p>Para ver los procesos:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Process</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Id, ProcessName, CPU, WS</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ps</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ps aux</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>top</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b><code>ps</code></b> (<i>process status</i>), a secas, muestra solo los procesos <b>de esta terminal</b>. Con <code>aux</code> muestra todos: <code>a</code> los de todos los usuarios, <code>u</code> en formato de «usuario» (con dueño y consumo) y <code>x</code> también los que no tienen terminal. Una salida de ejemplo:</li></ul><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">USER       PID  %CPU %MEM     VSZ    RSS TTY   STAT START   TIME COMMAND</span>
+<span class="ln">usuario   1000   0.0  0.1   10224   5120 pts/0 Ss   08:55   0:00 bash</span>
+<span class="ln">usuario   1042   0.3  4.8 1812340 392000 ?     Sl   08:57   0:21 navegador</span>
+<span class="ln">usuario   1100   0.0  0.0    5412    760 pts/0 S    09:00   0:00 sleep 300</span>
+<span class="ln">usuario   1101   0.0  0.0   10100   3300 pts/0 R+   09:00   0:00 ps aux</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se lee: el dueño, el PID, el porcentaje de CPU y de memoria, la memoria que ve el proceso (<code>VSZ</code>, virtual) y la que de verdad ocupa en <b>RAM</b> (<i>random access memory</i>, la memoria de trabajo; <code>RSS</code>, en kilobytes), la terminal (<code>TTY</code>, de <i>teletype</i>, el nombre histórico de la terminal), el estado (<code>S</code> durmiendo, <code>R</code> corriendo, <code>T</code> detenido), la hora de inicio, el tiempo de CPU acumulado y el comando. El signo <code>?</code> en <code>TTY</code> significa «sin terminal»: un programa gráfico o un servicio. En macOS salen las mismas columnas, con pequeñas diferencias de formato. - <b><code>top</code></b> muestra la misma lista <b>en vivo</b>, ordenada por CPU, y se actualiza cada pocos segundos. Se sale con <code>q</code>. En la parte de arriba resume el equipo entero, y la figura siguiente lo lee línea por línea. - <b><code>htop</code></b> es un <code>top</code> más cómodo, con colores y barras; no viene instalado (en el capítulo <a href="10-entorno-y-programas.html">entorno y programas</a> verás cómo se instala un programa). Si no lo tienes, <code>top</code> basta. - <b><code>Get-Process</code></b> es el equivalente de PowerShell: devuelve <b>objetos</b> (¿recuerdas el capítulo <a href="06-powershell-y-los-objetos.html">6</a>?), con propiedades <code>Id</code>, <code>ProcessName</code>, <code>CPU</code> y <code>WS</code>. Por eso se ordena y se recorta por propiedad, sin cortar columnas de texto.</p><p>Un detalle que confunde: la <code>CPU</code> de <code>Get-Process</code> son los <b>segundos de procesador acumulados</b> desde que el proceso nació (un navegador abierto toda la mañana tendrá un número grande aunque ahora esté quieto), mientras que <code>%CPU</code> en <code>top</code> y en <code>ps</code> es el uso <b>de este momento</b> (en <code>ps aux</code>, el promedio desde que arrancó). Y <code>WS</code> (<i>working set</i>, conjunto de trabajo) es la memoria RAM que el proceso tiene en uso, en bytes.</p></div><figure class="fig fig-esquema" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Cómo se lee top, de arriba abajo. Línea 1: la hora, cuánto lleva encendido el equipo y la carga promedio de uno, cinco y quince minutos. Línea 2: cuántos procesos hay y en qué estado. Línea 3: cómo se reparte el tiempo de la CPU, con us de programas, sy del sistema e id ociosa. Línea 4: la memoria total, libre, usada y de caché. Línea 5: la memoria de intercambio y la memoria disponible. Debajo, una fila por proceso con PID, dueño, memoria virtual y residente, estado, porcentaje de CPU y de memoria, tiempo y comando." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f92-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f92-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f92-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f92-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f92-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">TOP (VERSIÓN DE LINUX) ANOTADO</text>
+<rect x="20" y="40" width="860" height="250" rx="8" class="caja" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5;fill:var(--ink)"/>
+<text x="34" y="66" class="t t-mono" textLength="518" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">top - 09:00:01 up 3 days,  2:14,  1 user,  load average: 0.52, 0.48, 0.45</text>
+<text x="34" y="88" class="t t-mono" textLength="483" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">Tasks: 212 total,   1 running, 211 sleeping,   0 stopped,   0 zombie</text>
+<text x="34" y="110" class="t t-mono" textLength="497" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">%Cpu(s):  3.1 us,  1.0 sy,  0.0 ni, 95.6 id,  0.2 wa,  0.0 hi,  0.1 si</text>
+<text x="34" y="132" class="t t-mono" textLength="532" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">MiB Mem :   7861.0 total,   3012.4 free,   2310.7 used,   2537.9 buff/cache</text>
+<text x="34" y="154" class="t t-mono" textLength="525" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">MiB Swap:   2048.0 total,   2048.0 free,      0.0 used.   5120.3 avail Mem</text>
+<text x="34" y="198" class="t t-mono" textLength="554" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);font-weight:700;">    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND</text>
+<text x="34" y="220" class="t t-mono" textLength="568" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">   1042 usuario   20   0 1812340 392000  98000 S   4.0   4.8   0:21.40 navegador</text>
+<text x="34" y="242" class="t t-mono" textLength="554" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">   1020 usuario   20   0  412000  95000  12000 S   1.3   1.2   0:03.10 python3</text>
+<text x="34" y="264" class="t t-mono" textLength="540" lengthAdjust="spacing" style="white-space:pre;font-size:11.5px;fill:var(--paper);">   1100 usuario   20   0    5412    760    700 S   0.0   0.0   0:00.00 sleep</text>
+<circle cx="578.3" cy="62" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="578.3" y="66" class="t t-s t-b" text-anchor="middle">1</text>
+<circle cx="542.8" cy="84" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="542.8" y="88" class="t t-s t-b" text-anchor="middle">2</text>
+<circle cx="557.0" cy="106" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="557.0" y="110" class="t t-s t-b" text-anchor="middle">3</text>
+<circle cx="592.5" cy="128" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="592.5" y="132" class="t t-s t-b" text-anchor="middle">4</text>
+<circle cx="585.4" cy="150" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="585.4" y="154" class="t t-s t-b" text-anchor="middle">5</text>
+<circle cx="613.8" cy="194" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="613.8" y="198" class="t t-s t-b" text-anchor="middle">6</text>
+<circle cx="32" cy="318" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="32" y="322" class="t t-s t-b" text-anchor="middle">1</text>
+<text x="50" y="322" class="t t-s" text-anchor="start">Hora, tiempo encendido y la carga promedio: procesos corriendo o</text>
+<text x="50" y="337" class="t t-s" text-anchor="start">esperando turno en el último 1, 5 y 15 minutos.</text>
+<circle cx="472" cy="318" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="472" y="322" class="t t-s t-b" text-anchor="middle">2</text>
+<text x="490" y="322" class="t t-s" text-anchor="start">Cuántos procesos hay y en qué estado: corriendo, durmiendo,</text>
+<text x="490" y="337" class="t t-s" text-anchor="start">detenidos y zombis.</text>
+<circle cx="32" cy="364" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="32" y="368" class="t t-s t-b" text-anchor="middle">3</text>
+<text x="50" y="368" class="t t-s" text-anchor="start">El tiempo de la CPU: us programas de usuarios, sy el sistema, id</text>
+<text x="50" y="383" class="t t-s" text-anchor="start">ociosa (aquí 95,6 % libre), wa esperando al disco.</text>
+<circle cx="472" cy="364" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="472" y="368" class="t t-s t-b" text-anchor="middle">4</text>
+<text x="490" y="368" class="t t-s" text-anchor="start">La memoria RAM en MiB: total, libre, usada y en caché de archivos</text>
+<text x="490" y="383" class="t t-s" text-anchor="start">(que se devuelve al instante si hace falta).</text>
+<circle cx="32" cy="410" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="32" y="414" class="t t-s t-b" text-anchor="middle">5</text>
+<text x="50" y="414" class="t t-s" text-anchor="start">La memoria de intercambio (swap) y, sobre todo, «avail Mem»: lo que</text>
+<text x="50" y="429" class="t t-s" text-anchor="start">de verdad queda disponible.</text>
+<circle cx="472" cy="410" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="472" y="414" class="t t-s t-b" text-anchor="middle">6</text>
+<text x="490" y="414" class="t t-s" text-anchor="start">Una fila por proceso, de más a menos CPU: PID, dueño, memoria</text>
+<text x="490" y="429" class="t t-s" text-anchor="start">virtual (VIRT) y real (RES), estado (S) y consumo.</text>
+</svg></div><figcaption><b>Cómo se lee <code>top</code>.</b> Arriba, cinco líneas de resumen: la hora y la carga promedio (¿cuántos procesos esperaban turno en el último minuto, cinco y quince?), cuántos procesos hay y en qué estado, cómo se reparte el tiempo de la CPU (<code>us</code> de usuario, <code>sy</code> del sistema, <code>id</code> ociosa), y la memoria y la memoria de intercambio. Debajo, una fila por proceso con las columnas que ya conoces de <code>ps</code>. Los números son de ejemplo, de la versión de Linux; macOS muestra un resumen distinto con la misma idea.</figcaption></figure></section>
+<section><h2>Memoria, CPU y disco desde la terminal</h2><div class="prose"><p><code>top</code> y <code>Get-Process</code> responden «¿qué proceso?». Falta la pregunta del equipo entero: <b>¿cuánto queda?</b> Hay tres recursos que se agotan, cada uno de forma distinta:</p><ul><li><b>CPU</b>: se agota <b>en el tiempo</b>. Si todos los núcleos están ocupados, los procesos esperan turno y todo se siente lento.</li><li><b>Memoria</b> (RAM): se agota <b>en el espacio</b>. Cuando se llena, el sistema empieza a usar el disco como memoria de emergencia (la <b>memoria de intercambio</b>, <i>swap</i>), que es mucho más lenta, o a cerrar procesos a la fuerza.</li><li><b>Disco</b>: se agota <b>en el espacio</b>, pero despacio. Cuando se llena, los programas fallan al guardar.</li></ul><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>[Environment]::ProcessorCount</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize, FreePhysicalMemory</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-PSDrive -PSProvider FileSystem</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>sysctl -n hw.ncpu</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>uptime</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>vm_stat</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>df -h</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>nproc</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>uptime</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>free -h</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>df -h</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b>Núcleos de CPU</b>: <code>[Environment]::ProcessorCount</code> (PowerShell, en cualquier sistema), <code>nproc</code> (Linux) o <code>sysctl -n hw.ncpu</code> (macOS). Es el número con el que se compara la carga.</li><li><b><code>uptime</code></b> (macOS y Linux) imprime cuánto lleva encendido el equipo y la <b>carga promedio</b> (<i>load average</i>): tres números, el promedio de procesos que corrían o esperaban turno durante el último minuto, los últimos cinco y los últimos quince. Regla práctica: con cuatro núcleos, una carga de 4 es «ocupado pero al día» y una de 12 es «todos esperando». Windows no tiene este número.</li><li><b>Memoria</b>: en Linux, <code>free -h</code> (<code>-h</code> es <i>human</i>: con unidades legibles) separa la memoria libre de la <b>disponible</b>; la disponible es la que cuenta, porque Linux usa la libre como caché de archivos y la devuelve al instante cuando un programa la pide, así que una «libre» baja no es mala señal. En macOS, <code>vm_stat</code> cuenta <b>páginas</b> de memoria (de 16 KB en los Mac con Apple Silicon y de 4 KB en los de Intel) y en la primera línea dice el tamaño. En Windows, el comando de la lista devuelve el total y el libre <b>en kilobytes</b>.</li><li><b>Disco</b>: <code>df -h</code> (<i>disk free</i>) lista cada unidad con su tamaño, lo usado y lo libre; <code>Get-PSDrive</code> hace lo mismo en PowerShell (en bytes). Para saber <b>qué carpeta</b> ocupa el espacio, vuelve a <code>du</code> y a <code>Measure-Object</code> del capítulo <a href="04-ver-y-buscar.html">4</a>.</li></ul><p>Esas cifras se leen siempre en contexto: la memoria al 90 % en un equipo recién abierto, con muchos programas, es normal; la misma cifra creciendo cada minuto sin que abras nada es una <b>fuga de memoria</b> (<i>memory leak</i>): un programa que pide memoria y nunca la devuelve. El simulador de abajo lo hace visible.</p></div><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Monitor simulado: lanza procesos que consumen CPU y memoria, ordénalos y detén el que se desboca</h3></div><p class="hint">Un equipo con cuatro núcleos y 8 GB de memoria, con un puñado de procesos tuyos y dos del sistema. Lanza programas de ejemplo (uno que termina solo, uno que se queda en un ciclo y otro con una fuga de memoria), ordena por CPU, por memoria o por PID, y avanza el tiempo con «Paso». Elige uno y detenlo con una señal. Intenta detener uno de <code>root</code>: el sistema te lo niega, como en el capítulo anterior.</p><style>
+[id="09-lab-1"] .c9l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="09-lab-1"] .c9l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="09-lab-1"] .c9l1-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:12px;align-items:start}
+[id="09-lab-1"] .c9l1-bar{display:grid;grid-template-columns:90px 1fr 92px;gap:8px;align-items:center;font:600 .82rem var(--f-display);margin-bottom:6px}
+[id="09-lab-1"] .c9l1-pista{height:14px;border-radius:7px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+[id="09-lab-1"] .c9l1-pista i{display:block;height:100%;background:var(--accent);transition:width .25s}
+[id="09-lab-1"] .c9l1-pista i.m{background:var(--good)}
+[id="09-lab-1"] .c9l1-pista i.alto{background:var(--warm)}
+[id="09-lab-1"] .c9l1-bar output{font:600 .8rem var(--f-mono);text-align:right}
+[id="09-lab-1"] .c9l1-sv{overflow-x:auto;max-width:100%}
+[id="09-lab-1"] svg.c9l1-svg{display:block;width:100%;min-width:420px;height:auto;font-family:var(--f-display)}
+[id="09-lab-1"] .c9l1-ej{stroke:var(--line);stroke-width:1}
+[id="09-lab-1"] .c9l1-ln{fill:none;stroke-width:2.2}
+[id="09-lab-1"] .c9l1-ln.c{stroke:var(--accent)}
+[id="09-lab-1"] .c9l1-ln.m{stroke:var(--good)}
+[id="09-lab-1"] .c9l1-tx{fill:var(--muted);font:500 12px var(--f-display)}
+[id="09-lab-1"] .c9l1-tbl{overflow-x:auto}
+[id="09-lab-1"] table.c9l1-t{border-collapse:collapse;width:100%;min-width:520px;font:500 .82rem var(--f-mono)}
+[id="09-lab-1"] table.c9l1-t th{font:700 .68rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
+[id="09-lab-1"] table.c9l1-t th:first-child,[id="09-lab-1"] table.c9l1-t th:nth-child(2),[id="09-lab-1"] table.c9l1-t th:last-child{text-align:left}
+[id="09-lab-1"] table.c9l1-t td{padding:0;border-bottom:1px solid var(--line);text-align:right}
+[id="09-lab-1"] table.c9l1-t td:first-child,[id="09-lab-1"] table.c9l1-t td:nth-child(2),[id="09-lab-1"] table.c9l1-t td:last-child{text-align:left}
+[id="09-lab-1"] table.c9l1-t td>button{all:unset;display:block;box-sizing:border-box;width:100%;padding:6px 8px;cursor:pointer}
+[id="09-lab-1"] table.c9l1-t tr.sel td{background:var(--ink);color:var(--paper)}
+[id="09-lab-1"] table.c9l1-t tr.alto td{color:var(--warm);font-weight:700}
+[id="09-lab-1"] table.c9l1-t tr.sel.alto td{color:var(--paper)}
+[id="09-lab-1"] table.c9l1-t tr.raiz td:nth-child(2){font-style:italic}
+[id="09-lab-1"] table.c9l1-t td>button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+[id="09-lab-1"] .c9l1-term{background:#0f1524;color:#e5eaf6;border-radius:8px;padding:10px 12px;font:500 .84rem/1.5 var(--f-mono);min-height:5em;max-height:12em;overflow:auto}
+[id="09-lab-1"] .c9l1-term .c{color:#8aa4ff}
+[id="09-lab-1"] .c9l1-term .e{color:#ff8166}
+[id="09-lab-1"] .c9l1-term .k{color:#55cf98}
+[id="09-lab-1"] .c9l1-term .p{color:#9ba6c3}
+[id="09-lab-1"] .c9l1-eq{font:500 .8rem var(--f-mono);color:var(--muted);display:grid;gap:2px;overflow-x:auto;white-space:nowrap}
+[id="09-lab-1"] .c9l1-lan{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<div class="opciones">
+  <label>Ordenar por
+    <select id="c9l1-ord"><option value="cpu" selected>CPU (como top)</option><option value="mem">Memoria</option><option value="pid">PID</option></select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Lanzar programas de ejemplo" style="margin-top:10px">
+  <button type="button" id="c9l1-l1">Lanzar sleep 60 &amp;</button>
+  <button type="button" id="c9l1-l2">Lanzar python3 reporte.py &amp;</button>
+  <button type="button" id="c9l1-l3">Lanzar python3 bucle.py &amp;</button>
+  <button type="button" id="c9l1-l4">Lanzar python3 fuga.py &amp;</button>
+</div>
+<div class="btns" role="group" aria-label="Control del tiempo y señales" style="margin-top:8px">
+  <button type="button" class="primary" id="c9l1-paso">Paso (+10 s)</button>
+  <button type="button" id="c9l1-p5">5 pasos</button>
+  <button type="button" id="c9l1-btnterm">kill (SIGTERM) al elegido</button>
+  <button type="button" id="c9l1-kill">kill -9 (SIGKILL) al elegido</button>
+  <button type="button" id="c9l1-rs">Reiniciar</button>
+</div>
+<div class="c9l1-fila" style="margin-top:12px">
+  <div class="c9l1-caja">
+    <span class="c9l1-rot">El equipo: 4 núcleos y 8 GB de memoria</span>
+    <div class="c9l1-bar"><span>CPU total</span><div class="c9l1-pista"><i id="c9l1-bc" style="width:0"></i></div><output id="c9l1-oc">0 %</output></div>
+    <div class="c9l1-bar"><span>Memoria</span><div class="c9l1-pista"><i class="m" id="c9l1-bm" style="width:0"></i></div><output id="c9l1-om">0 GB</output></div>
+    <div class="c9l1-sv"><svg id="c9l1-svg" class="c9l1-svg" viewBox="0 0 720 140" role="img" aria-label="Historial de la CPU total y de la memoria usada en los últimos pasos"></svg></div>
+  </div>
+  <div class="c9l1-caja">
+    <span class="c9l1-rot">Los procesos (toca uno para elegirlo)</span>
+    <div class="c9l1-tbl"><table class="c9l1-t" id="c9l1-t" aria-label="Lista de procesos"></table></div>
+  </div>
+</div>
+<div class="c9l1-caja" style="margin-top:12px">
+  <span class="c9l1-rot">Lo que respondería la terminal</span>
+  <div class="c9l1-term" id="c9l1-term" aria-live="polite"></div>
+  <div class="c9l1-eq" id="c9l1-eq" style="margin-top:8px"></div>
+</div>
+<div class="readout texto" id="c9l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Todo es simulado: cada «Paso» son 10 segundos del equipo de ejemplo. Lanza <code>python3 fuga.py</code> y avanza: su memoria crece sin parar hasta que el sistema se queda sin ella y mata al proceso (en Linux lo hace el <em>OOM killer</em>, <em>Out Of Memory killer</em>: el mecanismo que mata procesos cuando se acaba la memoria; manda <code>SIGKILL</code>). Lanza <code>bucle.py</code> y mira la CPU. Elige uno de <code>root</code> (<code>init</code> o <code>servicio-red</code>) y prueba a detenerlo.</p></div></section>
+<section><h2>Primer plano y segundo plano: <code>&amp;</code>, <code>jobs</code>, <code>fg</code>, <code>bg</code> y los trabajos de PowerShell</h2><div class="prose"><p>Si lanzas <code>sleep 300</code> (esperar cinco minutos), la terminal se queda <b>ocupada</b>: no recupera el prompt hasta que el comando termine. Eso es correr en <b>primer plano</b> (<i>foreground</i>): el comando tiene la atención de la terminal. Hay una segunda opción: dejarlo trabajando <b>detrás</b> y seguir escribiendo. Es el <b>segundo plano</b> (<i>background</i>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la sopa en la cocina. Puedes quedarte parado frente a la olla, mirando, hasta que hierva (primer plano), o dejarla a fuego bajo y ponerte a cortar verduras (segundo plano). La sopa avanza igual; lo que cambia es si tú puedes hacer otra cosa mientras tanto.</p></div><div class="prose"><p>En Bash y <b>zsh</b> (<i>Z shell</i>, el intérprete que macOS trae por omisión) se hace con unas pocas teclas y comandos:</p><div class="cmds"><div class="cmd-panel" data-so="mac linux"><p class="cmd-nota">macOS y Linux</p><div class="cmd-l"><code>sleep 300 &amp;</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>jobs</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>fg %1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>bg %1</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b><code>&amp;</code></b> al final de la línea lanza el comando en segundo plano. El shell responde con el número del <b>trabajo</b> (<i>job</i>, entre corchetes: <code>[1]</code>) y el PID: <code>[1] 1100</code>. El número de trabajo es de <b>esta terminal</b>; el PID es de todo el sistema.</li><li><b><code>jobs</code></b> lista los trabajos de esta terminal y su estado: <code>Running</code> (corriendo), <code>Stopped</code> (detenido).</li><li><b>Ctrl+Z</b> detiene (no mata) el comando que está en primer plano: lo deja congelado y devuelve el prompt. Por detrás envía una señal, <code>SIGTSTP</code>.</li><li><b><code>bg %1</code></b> lo reanuda <b>en segundo plano</b>; <b><code>fg %1</code></b> lo trae de vuelta <b>a primer plano</b>. <code>%1</code> es el trabajo 1.</li><li><b>Ctrl+C</b> interrumpe el de primer plano (ahora verás cómo).</li></ul></div><figure class="fig fig-flujo" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="Los estados de un trabajo en Bash. Un comando nace en primer plano, o en segundo plano si termina con ampersand. Desde primer plano, Ctrl+Z lo deja detenido; desde detenido, bg lo reanuda en segundo plano y fg lo trae de vuelta a primer plano; desde segundo plano, fg lo trae a primer plano. Desde primer plano termina con Ctrl+C o al acabar el comando; desde segundo plano termina con kill o al acabar el comando." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f93-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f93-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f93-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f93-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f93-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">PRIMER PLANO, SEGUNDO PLANO Y DETENIDO</text>
+<rect x="30" y="130" width="230" height="76" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="145" y="158" class="t t-b" text-anchor="middle">Primer plano</text>
+<text x="145" y="178" class="t t-s" text-anchor="middle">corre; la terminal espera</text>
+<text x="145" y="194" class="t t-s t-m" text-anchor="middle">(no hay prompt)</text>
+<rect x="335" y="130" width="230" height="76" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="450" y="158" class="t t-b" text-anchor="middle">Detenido</text>
+<text x="450" y="178" class="t t-s" text-anchor="middle">congelado; no corre</text>
+<text x="450" y="194" class="t t-s t-m" text-anchor="middle">(Stopped en jobs)</text>
+<rect x="640" y="130" width="230" height="76" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="755" y="158" class="t t-b" text-anchor="middle">Segundo plano</text>
+<text x="755" y="178" class="t t-s" text-anchor="middle">corre; el prompt está libre</text>
+<text x="755" y="194" class="t t-s t-m" text-anchor="middle">(Running en jobs)</text>
+<text x="90" y="56" class="t t-mono" text-anchor="middle" style="font-size:13px">comando</text>
+<line x1="90" y1="64" x2="90" y2="128" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f93-muted)"/>
+<text x="830" y="56" class="t t-mono" text-anchor="middle" style="font-size:13px">comando &amp;</text>
+<line x1="830" y1="64" x2="830" y2="128" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f93-muted)"/>
+<line x1="262" y1="156" x2="333" y2="156" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f93-warm)"/>
+<text x="298" y="146" class="t t-mono" text-anchor="middle" style="font-size:11px;font-weight:700">Ctrl+Z</text>
+<line x1="333" y1="188" x2="262" y2="188" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f93-acc)"/>
+<text x="298" y="206" class="t t-mono" text-anchor="middle" style="font-size:11px;font-weight:700">fg %1</text>
+<line x1="567" y1="168" x2="638" y2="168" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f93-good)"/>
+<text x="602" y="158" class="t t-mono" text-anchor="middle" style="font-size:11px;font-weight:700">bg %1</text>
+<path d="M755 128 V92 H200 V126" fill="none" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f93-acc)"/>
+<text x="478" y="84" class="t t-mono" text-anchor="middle" style="font-size:11px;font-weight:700">fg %1</text>
+<rect x="335" y="320" width="230" height="60" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="450" y="346" class="t t-b" text-anchor="middle">Terminado</text>
+<text x="450" y="364" class="t t-s" text-anchor="middle">sale con un código de salida</text>
+<path d="M145 208 V350 H333" fill="none" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f93-warm)"/>
+<text x="150" y="300" class="t t-s t-b" text-anchor="start">Ctrl+C (SIGINT)</text>
+<text x="150" y="316" class="t t-s t-m" text-anchor="start">o el comando acaba</text>
+<path d="M755 208 V350 H567" fill="none" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f93-warm)"/>
+<text x="748" y="300" class="t t-s t-b" text-anchor="end">kill %1 (SIGTERM)</text>
+<text x="748" y="316" class="t t-s t-m" text-anchor="end">o el comando acaba</text>
+<rect x="20" y="396" width="860" height="36" rx="6" class="caja" style=";"/>
+<text x="34" y="418" class="t t-s" text-anchor="start">Si cierras la terminal, el shell manda SIGHUP a sus trabajos y lo habitual es que terminen. Para evitarlo: nohup y disown.</text>
+</svg></div><figcaption><b>Los estados de un trabajo en Bash.</b> Un comando nace en primer plano (o en segundo plano, si terminas con <code>&amp;</code>). Ctrl+Z lo detiene; <code>bg</code> lo reanuda en segundo plano; <code>fg</code> lo trae de vuelta; Ctrl+C o <code>kill</code> lo terminan. Un trabajo en segundo plano que intenta leer del teclado se detiene solo, porque el teclado es del de primer plano. Los trabajos desaparecen con la terminal: si la cierras, el shell les manda <code>SIGHUP</code> («colgaron la llamada») y lo habitual es que terminen. Para evitarlo existen <code>nohup</code> y <code>disown</code>.</figcaption></figure><div class="prose"><p>En PowerShell los trabajos son más explícitos, y son <b>objetos</b>:</p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows</p><div class="cmd-l"><code>$trabajo = Start-Job { Start-Sleep 300 }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Job</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Receive-Job $trabajo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Stop-Job $trabajo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Job $trabajo</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>Start-Job</code> ejecuta el bloque entre llaves en <b>otro proceso</b> (un <code>pwsh</code> hijo) y devuelve de inmediato el objeto del trabajo. <code>Get-Job</code> lista los trabajos con su estado (<code>Running</code>, <code>Completed</code>, <code>Stopped</code>), <code>Receive-Job</code> recoge lo que el trabajo imprimió, <code>Stop-Job</code> lo detiene y <code>Remove-Job</code> lo borra de la lista. Los trabajos viven solo dentro de la sesión de PowerShell que los creó. En PowerShell 7 también existe la forma corta, <code>Start-Sleep 300 &amp;</code>, igual que en Bash; no está en Windows PowerShell 5.1.</p><p>Y si lo que quieres es lanzar <b>un programa independiente</b> (que siga vivo aunque cierres la terminal), en PowerShell se usa <code>Start-Process</code>, que no crea un trabajo sino un proceso independiente; con <code>-PassThru</code> devuelve el proceso, con su PID.</p></div></section>
+<section><h2>Señales: Ctrl+C, <code>kill</code> y <code>Stop-Process</code></h2><div class="prose"><p>Para pedirle algo a un proceso que ya corre no se le habla por la terminal: se le manda una <b>señal</b> (<i>signal</i>), un aviso corto que el sistema entrega a un proceso en cualquier momento. Cada señal tiene un nombre y un número, y el proceso puede reaccionar con un <b>manejador</b> (<i>handler</i>): un trozo de su código que atiende ese aviso, por ejemplo cerrar un archivo y salir ordenadamente.</p></div><div class="analogia"><b>Imagínalo así</b><p>Tres formas de despedir a alguien de una oficina. <b>Tocar la puerta</b> y decirle «cuando termines lo que haces, guarda y sal»: es la más educada, y la persona decide cómo cerrar. <b>Decirlo en voz alta</b>, desde la sala de espera: el mismo aviso, con la misma cortesía. Y <b>cortar la luz del piso</b>: nadie guarda nada, y no hay discusión posible. Las señales de terminación son esas tres, en ese orden de cortesía.</p></div><div class="prose"><div class="tbl"><table><thead><tr><th>Señal</th><th>Número</th><th>Cómo se envía</th><th>Qué significa</th></tr></thead><tbody><tr><td><code>SIGINT</code></td><td>2</td><td>Ctrl+C, o <code>kill -INT PID</code></td><td>«interrumpe»: de quien está en primer plano</td></tr><tr><td><code>SIGTERM</code></td><td>15</td><td><code>kill PID</code> (es la señal por omisión)</td><td>«termina, por favor»: el proceso puede limpiar</td></tr><tr><td><code>SIGKILL</code></td><td>9</td><td><code>kill -9 PID</code></td><td>termina <b>ya</b>: el sistema lo mata, sin avisarle</td></tr><tr><td><code>SIGHUP</code></td><td>1</td><td>al cerrar la terminal</td><td>«colgaron»; muchos servicios la usan para releer su configuración</td></tr></tbody></table></div><p>Hay dos propiedades que importan. <b><code>SIGINT</code> y <code>SIGTERM</code> se pueden atrapar</b>: el proceso las recibe, decide qué hacer (cerrar archivos, borrar temporales, guardar el estado) y sale por su cuenta. Pero poder atrapar no significa que el programa lo haga: <b>sin manejador</b>, la acción por omisión de ambas es terminar al instante, sin limpiar nada, y un programa colgado puede incluso ignorarlas. El segundo simulador de abajo muestra los tres casos. <b><code>SIGKILL</code> no se puede atrapar ni ignorar</b>: el sistema retira el proceso sin darle ni un instante, y por eso deja basura: archivos temporales a medio escribir, candados sin soltar, datos sin guardar. (Igual de intocable es <code>SIGSTOP</code>, que lo congela; Ctrl+Z manda su hermana atrapable, <code>SIGTSTP</code>.)</p><p>De ahí sale una regla de oficio: <b>se empieza por <code>SIGTERM</code>, se espera unos segundos y solo si el proceso no responde se usa <code>SIGKILL</code></b>.</p><div class="cmds"><div class="cmd-panel" data-so="mac linux"><p class="cmd-nota">macOS y Linux (cambia 1100 por el PID de tu proceso)</p><div class="cmd-l"><code>kill 1100</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>kill -TERM 1100</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>kill -9 1100</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>kill -l</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pkill sleep</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b><code>kill PID</code></b> envía <code>SIGTERM</code>; con <code>-9</code> o <code>-KILL</code>, <code>SIGKILL</code>; con <code>-l</code> lista todas las señales. El nombre es engañoso: <code>kill</code> manda <b>cualquier</b> señal, y matar es solo lo más habitual.</li><li><b><code>pkill NOMBRE</code></b> envía la señal a todos los procesos de <b>ese nombre</b> (de los tuyos). Es cómodo y peligroso: si el nombre es genérico, puede alcanzar más de lo que querías. Mira antes con <code>pgrep NOMBRE</code>, que solo lista.</li><li>Solo puedes enviar señales a procesos <b>tuyos</b>: <code>kill 1</code>, sobre un proceso del sistema, responde «Operation not permitted». Es el capítulo anterior en acción: un proceso tiene dueño, y el sistema no te deja tocar lo ajeno sin elevar.</li></ul><p>Cuando un proceso muere por una señal, el shell lo anota con un <b>código de salida</b> (<i>exit code</i>; capítulo <a href="05-tuberias-y-redireccion.html">5</a>): <b>128 más el número de la señal</b>. Por eso <code>Ctrl+C</code> deja un 130 (128 + 2), <code>kill</code> un 143 (128 + 15) y <code>kill -9</code> un 137 (128 + 9). Lo puedes ver con <code>echo $?</code> justo después, o con <code>wait</code>, como en la práctica.</p></div><figure class="fig fig-comparacion" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="Las tres formas de detener un proceso. SIGINT, Ctrl+C, número 2: el proceso la puede atrapar y limpiar antes de salir; código de salida 130; se usa para interrumpir lo que está en primer plano. SIGTERM, kill, número 15: se puede atrapar y limpiar; código 143; es la forma normal de pedir que termine. SIGKILL, kill menos 9, número 9: no se puede atrapar ni ignorar, no hay limpieza y puede dejar archivos temporales; código 137; solo al final. Abajo, el orden recomendado: SIGTERM, esperar unos segundos y solo entonces SIGKILL." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f94-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f94-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f94-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f94-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f94-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">TRES SEÑALES, TRES NIVELES DE CORTESÍA</text>
+<rect x="20" y="44" width="276" height="222" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="34" y="72" class="t t-mono" text-anchor="start" style="font-size:16px;font-weight:700">SIGINT · 2</text>
+<text x="34" y="94" class="t t-mono" text-anchor="start" style="font-size:11.5px">Ctrl+C  o  kill -INT PID</text>
+<line x1="34" y1="106" x2="282" y2="106" style="stroke:var(--line);stroke-width:1.2"/>
+<text x="34" y="134" class="t t-s" text-anchor="start">Interrumpe lo de primer plano</text>
+<text x="34" y="166" class="t t-s t-b" text-anchor="start">Se puede atrapar: SÍ</text>
+<text x="34" y="198" class="t t-s" text-anchor="start">Puede limpiar si tiene manejador</text>
+<text x="34" y="230" class="t t-s" text-anchor="start">Código de salida: 130 (128+2)</text>
+<rect x="312" y="44" width="276" height="222" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="326" y="72" class="t t-mono" text-anchor="start" style="font-size:16px;font-weight:700">SIGTERM · 15</text>
+<text x="326" y="94" class="t t-mono" text-anchor="start" style="font-size:11.5px">kill PID  (por omisión)</text>
+<line x1="326" y1="106" x2="574" y2="106" style="stroke:var(--line);stroke-width:1.2"/>
+<text x="326" y="134" class="t t-s" text-anchor="start">«Termina, por favor»</text>
+<text x="326" y="166" class="t t-s t-b" text-anchor="start">Se puede atrapar: SÍ</text>
+<text x="326" y="198" class="t t-s" text-anchor="start">Puede limpiar si tiene manejador</text>
+<text x="326" y="230" class="t t-s" text-anchor="start">Código de salida: 143 (128+15)</text>
+<rect x="604" y="44" width="276" height="222" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="618" y="72" class="t t-mono" text-anchor="start" style="font-size:16px;font-weight:700">SIGKILL · 9</text>
+<text x="618" y="94" class="t t-mono" text-anchor="start" style="font-size:11.5px">kill -9 PID</text>
+<line x1="618" y1="106" x2="866" y2="106" style="stroke:var(--line);stroke-width:1.2"/>
+<text x="618" y="134" class="t t-s" text-anchor="start">Lo retira el sistema, sin avisar</text>
+<text x="618" y="166" class="t t-s t-b" text-anchor="start">Se puede atrapar: NO</text>
+<text x="618" y="198" class="t t-s" text-anchor="start">No limpia: deja temporales y datos</text>
+<text x="618" y="230" class="t t-s" text-anchor="start">Código de salida: 137 (128+9)</text>
+<text x="20" y="296" class="t t-b" text-anchor="start">El orden de cortesía</text>
+<rect x="20" y="312" width="260" height="64" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="34" y="338" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">1. kill PID</text>
+<text x="34" y="360" class="t t-s" text-anchor="start">SIGTERM: pedir que termine</text>
+<rect x="320" y="312" width="260" height="64" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="334" y="338" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">2. esperar</text>
+<text x="334" y="360" class="t t-s" text-anchor="start">unos segundos: ¿salió?</text>
+<rect x="620" y="312" width="260" height="64" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="634" y="338" class="t t-mono" text-anchor="start" style="font-size:13px;font-weight:700">3. kill -9 PID</text>
+<text x="634" y="360" class="t t-s" text-anchor="start">SIGKILL: solo si no respondió</text>
+<line x1="282" y1="344" x2="318" y2="344" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f94-muted)"/>
+<line x1="582" y1="344" x2="618" y2="344" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f94-muted)"/>
+<text x="20" y="408" class="t t-s t-m" text-anchor="start">Un proceso solo recibe señales de su dueño (o de root): detener procesos ajenos exige elevar privilegios (cap. 8).</text>
+<text x="20" y="426" class="t t-s t-m" text-anchor="start">En Windows, Stop-Process equivale a SIGKILL: termina el proceso de inmediato, sin darle la oportunidad de limpiar.</text>
+</svg></div><figcaption><b>Las tres formas de detener un proceso.</b> <code>SIGINT</code> (Ctrl+C, número 2, código de salida 130), <code>SIGTERM</code> (<code>kill</code>, 15, código 143) y <code>SIGKILL</code> (<code>kill -9</code>, 9, código 137), comparadas: si el proceso las puede atrapar, si puede limpiar antes de salir y cuándo se usa cada una. A la derecha, el orden recomendado: <code>SIGTERM</code> primero, esperar, <code>SIGKILL</code> solo al final.</figcaption></figure><div class="prose"><p>En <b>Windows</b> el modelo es otro: no hay señales de Unix. El equivalente más cercano de <code>SIGKILL</code> es <code>Stop-Process</code>, que termina el proceso <b>de inmediato</b>, sin avisarle:</p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows (cambia 1100 por el PID de tu proceso)</p><div class="cmd-l"><code>Get-Process -Name pwsh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Stop-Process -Id 1100</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>taskkill /PID 1100</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>Stop-Process</code> recibe el <code>-Id</code> o el <code>-Name</code>. Su equivalente clásico, <code>taskkill /PID</code>, pide al programa que se cierre (como pulsar la «X» de su ventana) y con <code>/F</code> lo fuerza. Para el Ctrl+C de la terminal, Windows tiene un evento propio, no una señal de Unix, pero el efecto es el mismo en lo práctico: «interrumpe lo que estás haciendo».</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lanza un proceso largo, encuéntralo en la lista, detenlo tú y mira cómo terminó</h3></div><p>Vas a lanzar una espera de cinco minutos, buscarla entre los procesos o trabajos, detenerla y comprobar que solo detuviste lo que lanzaste. No toca archivos.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>$trabajo = Start-Job { Start-Sleep 300 }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Job</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Process -Name pwsh, powershell -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, StartTime</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Stop-Job $trabajo</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Job</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Remove-Job $trabajo</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>sleep 300 &amp;</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo $!</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>jobs</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ps</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>kill $!</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>wait $!</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo $?</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En Windows, si usas Windows PowerShell 5.1 y no PowerShell 7, el proceso hijo se llama <code>powershell</code> y no <code>pwsh</code>: el comando de la tercera línea cubre los dos.</p><p><b>Qué observar:</b> en macOS y Linux, <code>echo $!</code> imprime el número de proceso (PID) de tu <code>sleep</code>; ese mismo número aparece en <code>ps</code> y en <code>jobs</code> junto al número de trabajo (<code>[1]</code>). El último <code>echo $?</code> imprime <code>143</code>: 128 + 15, la marca de que el proceso murió por <code>SIGTERM</code>. En Windows, <code>Get-Job</code> mostró <code>Running</code> y después <code>Stopped</code>, y en la lista de procesos había un <code>pwsh</code> más mientras duró el trabajo. En los dos sistemas detuviste <b>solo lo que lanzaste</b>: los demás procesos de la lista no los tocaste, y no habrías podido si fueran de otro usuario.</p></div><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Señales en acción: envía SIGINT, SIGTERM y SIGKILL a un proceso simulado y mira cuál le deja limpiar antes de salir</h3></div><p class="hint">Un proceso de ejemplo, <code>reporte.py</code>, trabaja con un archivo temporal que borra al terminar. Elige cómo está escrito (sin manejadores, con manejador de <code>SIGTERM</code> o colgado que ignora las señales), envíale una señal y mira el estado del proceso, el archivo temporal que queda, el código de salida y lo que escribe el proceso al despedirse.</p><style>
+[id="09-lab-2"] .c9l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="09-lab-2"] .c9l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="09-lab-2"] .c9l2-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+[id="09-lab-2"] .c9l2-proc{border:2px solid var(--accent);border-radius:10px;background:var(--accent-soft);padding:10px 12px;display:grid;gap:6px}
+[id="09-lab-2"] .c9l2-proc.det{border-color:var(--muted);background:var(--paper)}
+[id="09-lab-2"] .c9l2-proc.fin{border-color:var(--line);background:var(--paper);opacity:.85}
+[id="09-lab-2"] .c9l2-proc.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="09-lab-2"] .c9l2-nom{font:700 1rem var(--f-mono)}
+[id="09-lab-2"] .c9l2-est{font:600 .85rem var(--f-display)}
+[id="09-lab-2"] .c9l2-pista{height:12px;border-radius:6px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+[id="09-lab-2"] .c9l2-pista i{display:block;height:100%;background:var(--accent);transition:width .2s}
+[id="09-lab-2"] .c9l2-arch{display:grid;gap:6px}
+[id="09-lab-2"] .c9l2-a{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1.5px dashed var(--line);border-radius:8px;padding:7px 10px;font:600 .86rem var(--f-mono);color:var(--muted);background:var(--paper)}
+[id="09-lab-2"] .c9l2-a span.e{font:500 .74rem var(--f-display);text-align:right}
+[id="09-lab-2"] .c9l2-a.si{border:1.5px solid var(--good);background:var(--good-soft);color:var(--ink)}
+[id="09-lab-2"] .c9l2-a.huerf{border:1.5px solid var(--warm);background:var(--warm-soft);color:var(--ink)}
+[id="09-lab-2"] .c9l2-cad{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+[id="09-lab-2"] .c9l2-p{flex:1 1 130px;border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--paper);opacity:.45;display:grid;gap:3px;min-width:0}
+[id="09-lab-2"] .c9l2-p.on{opacity:1;background:var(--card);border-color:var(--ink)}
+[id="09-lab-2"] .c9l2-p.ok{border-color:var(--good);background:var(--good-soft)}
+[id="09-lab-2"] .c9l2-p.no{border-color:var(--warm);background:var(--warm-soft)}
+[id="09-lab-2"] .c9l2-p b{font:700 .68rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+[id="09-lab-2"] .c9l2-p span{font:600 .84rem var(--f-display);overflow-wrap:anywhere}
+[id="09-lab-2"] .c9l2-fl{align-self:center;color:var(--muted);font:700 1.1rem var(--f-display)}
+[id="09-lab-2"] .c9l2-term{background:#0f1524;color:#e5eaf6;border-radius:8px;padding:10px 12px;font:500 .84rem/1.5 var(--f-mono);min-height:5em;max-height:13em;overflow:auto}
+[id="09-lab-2"] .c9l2-term .c{color:#8aa4ff}
+[id="09-lab-2"] .c9l2-term .e{color:#ff8166}
+[id="09-lab-2"] .c9l2-term .k{color:#55cf98}
+[id="09-lab-2"] .c9l2-term .p{color:#9ba6c3}
+[id="09-lab-2"] .opciones label{grid-column:1/-1}
+</style>
+<div class="opciones">
+  <label>Cómo está escrito el proceso reporte.py
+    <select id="c9l2-modo">
+      <option value="A" selected>A · Sin manejadores (acción por omisión)</option>
+      <option value="B">B · Con manejadores (cierra y sale)</option>
+      <option value="C">C · Colgado (ignora SIGINT y SIGTERM)</option>
+    </select>
+  </label>
+</div>
+<div class="btns" role="group" aria-label="Señales para enviar al proceso" style="margin-top:10px">
+  <button type="button" id="c9l2-int">SIGINT (Ctrl+C) · 2</button>
+  <button type="button" id="c9l2-btnterm">SIGTERM (kill) · 15</button>
+  <button type="button" id="c9l2-kill">SIGKILL (kill -9) · 9</button>
+  <button type="button" id="c9l2-stop">SIGSTOP (congelar)</button>
+  <button type="button" id="c9l2-cont">SIGCONT (seguir)</button>
+</div>
+<div class="btns" role="group" aria-label="Control del tiempo" style="margin-top:8px">
+  <button type="button" class="primary" id="c9l2-paso">Paso (el proceso trabaja)</button>
+  <button type="button" id="c9l2-rs">Reiniciar</button>
+</div>
+<div class="c9l2-fila" style="margin-top:12px">
+  <div class="c9l2-caja">
+    <span class="c9l2-rot">El proceso</span>
+    <div class="c9l2-proc" id="c9l2-proc">
+      <div class="c9l2-nom" id="c9l2-nom">python3 reporte.py · PID 1100</div>
+      <div class="c9l2-est" id="c9l2-est"></div>
+      <div class="c9l2-pista"><i id="c9l2-bar" style="width:0"></i></div>
+      <div class="c9l2-est" id="c9l2-fil" style="font-weight:500;color:var(--muted)"></div>
+    </div>
+  </div>
+  <div class="c9l2-caja">
+    <span class="c9l2-rot">Lo que hay en el disco</span>
+    <div class="c9l2-arch" id="c9l2-arch"></div>
+  </div>
+</div>
+<div class="c9l2-caja" style="margin-top:12px">
+  <span class="c9l2-rot">El camino de la última señal</span>
+  <div class="c9l2-cad" id="c9l2-cad"></div>
+</div>
+<div class="c9l2-caja" style="margin-top:12px">
+  <span class="c9l2-rot">Lo que respondería la terminal</span>
+  <div class="c9l2-term" id="c9l2-term" aria-live="polite"></div>
+</div>
+<div class="readout texto" id="c9l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Todo es simulado. <code>reporte.py</code> corre en <strong>primer plano</strong>: Ctrl+C se lo manda la terminal donde corre, y las demás señales (<code>kill</code>) se envían desde otra terminal. El proceso va procesando 48 filas, de 6 en 6 por «Paso», con un archivo temporal abierto; si llega al final solo, escribe <code>reporte.csv</code>, borra el temporal y sale con código 0. Cambia cómo está escrito y mira, para la misma señal, quién deja el archivo temporal huérfano. Prueba también <code>SIGSTOP</code> seguido de <code>SIGTERM</code>: la señal queda pendiente hasta que lo reanudes.</p></div><div class="ml"><b>En la práctica</b><p>El administrador de servicios de Linux, <code>systemd</code>, aplica este mismo orden de cortesía al detener un servicio: primero envía <code>SIGTERM</code> y espera hasta 90 segundos (el valor por omisión del tiempo de parada); si el servicio no salió, le manda <code>SIGKILL</code>. Es la razón por la que a veces un apagado se queda «esperando a que un servicio termine»: un programa que no atiende <code>SIGTERM</code> obliga al sistema a esperar el plazo completo antes de forzarlo. Un servicio bien escrito atiende la señal, cierra lo que tiene abierto y sale en un segundo.</p></div></section>
+<section><h2>Servicios que arrancan solos: <code>systemctl</code>, <code>launchctl</code> y <code>Get-Service</code></h2><div class="prose"><p>Cuando enciendes el computador, no abres tú el programa que administra el Wi-Fi, ni el que sincroniza la hora, ni el que imprime. Ya están corriendo. Son <b>servicios</b> (<i>services</i>): procesos de segundo plano que <b>arrancan con el sistema</b> y esperan pedidos. En el mundo de Unix se les llama también <b>demonios</b> (<i>daemons</i>; el nombre viene de los espíritus que trabajan sin que nadie los vea, no tiene que ver con el diablo).</p></div><div class="analogia"><b>Imagínalo así</b><p>Son los <b>servicios del edificio</b>: el ascensor, el aire acondicionado, la portería. Nadie los enciende cada mañana; están encendidos cuando llegas, y cuando fallan todos lo notan. Y los maneja alguien que no es ningún inquilino: el <b>administrador del edificio</b>. En un computador, ese administrador es un programa especial que arranca primero y lanza todos los demás.</p></div><div class="prose"><p>Cada sistema tiene el suyo, con otro nombre y otros comandos:</p><div class="tbl"><table><thead><tr><th></th><th>Linux</th><th>macOS</th><th>Windows</th></tr></thead><tbody><tr><td>El administrador de servicios</td><td><code>systemd</code></td><td><code>launchd</code></td><td>el Administrador de control de servicios (<i>Service Control Manager</i>)</td></tr><tr><td>Su comando</td><td><code>systemctl</code></td><td><code>launchctl</code></td><td><code>Get-Service</code> y <code>Start-Service</code>, <code>Stop-Service</code></td></tr><tr><td>Dónde se define cada servicio</td><td>archivos <code>.service</code> en <code>/etc/systemd/system</code> y <code>/usr/lib/systemd/system</code></td><td>archivos <code>.plist</code> en <code>/Library/LaunchDaemons</code> y en las carpetas <code>LaunchAgents</code></td><td>el registro, bajo <code>HKLM\SYSTEM\CurrentControlSet\Services</code></td></tr></tbody></table></div></div><figure class="fig fig-comparacion" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Quién arranca los servicios en cada sistema. En Linux, systemd es el proceso número 1; sus servicios se describen en archivos service en etc systemd system; se listan con systemctl list-units y se ve uno con systemctl status. En macOS, launchd es el proceso número 1; sus servicios se describen en archivos plist en Library LaunchDaemons para el sistema y LaunchAgents para cada usuario; se listan con launchctl list. En Windows, el Administrador de control de servicios arranca los servicios definidos en el registro; se listan con Get-Service, y cada uno tiene tipo de inicio automático, manual o deshabilitado." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f95-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f95-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f95-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f95-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f95-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">EL ADMINISTRADOR DE SERVICIOS DE CADA SISTEMA</text>
+<rect x="150" y="40" width="240" height="56" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="270.0" y="64" class="t t-b" text-anchor="middle">Linux</text>
+<text x="270.0" y="83" class="t t-s" text-anchor="middle">systemd</text>
+<rect x="400" y="40" width="240" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="520.0" y="64" class="t t-b" text-anchor="middle">macOS</text>
+<text x="520.0" y="83" class="t t-s" text-anchor="middle">launchd</text>
+<rect x="650" y="40" width="240" height="56" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="770.0" y="64" class="t t-b" text-anchor="middle">Windows</text>
+<text x="770.0" y="83" class="t t-s" text-anchor="middle">Administrador de control de servicios</text>
+<rect x="20" y="108" width="124" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="82" y="128" class="t t-s t-b" text-anchor="middle">El que arranca</text>
+<text x="82" y="143" class="t t-s t-b" text-anchor="middle">primero</text>
+<rect x="150" y="108" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="270.0" y="137" class="t t-s" text-anchor="middle">proceso 1 (PID 1)</text>
+<rect x="400" y="108" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="520.0" y="137" class="t t-s" text-anchor="middle">proceso 1 (PID 1)</text>
+<rect x="650" y="108" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="770.0" y="137" class="t t-s" text-anchor="middle">services.exe (el administrador)</text>
+<rect x="20" y="164" width="124" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="82" y="184" class="t t-s t-b" text-anchor="middle">Cómo se describe</text>
+<text x="82" y="199" class="t t-s t-b" text-anchor="middle">un servicio</text>
+<rect x="150" y="164" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="270.0" y="193" class="t t-s" text-anchor="middle">un archivo .service</text>
+<rect x="400" y="164" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="520.0" y="193" class="t t-s" text-anchor="middle">un archivo .plist</text>
+<rect x="650" y="164" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="770.0" y="193" class="t t-s" text-anchor="middle">una entrada en el registro</text>
+<rect x="20" y="220" width="124" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="82" y="240" class="t t-s t-b" text-anchor="middle">Dónde vive la</text>
+<text x="82" y="255" class="t t-s t-b" text-anchor="middle">descripción</text>
+<rect x="150" y="220" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="270.0" y="249" class="t t-mono" text-anchor="middle" style="font-size:11px">/etc/systemd/system</text>
+<rect x="400" y="220" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="520.0" y="249" class="t t-mono" text-anchor="middle" style="font-size:11px">/Library/LaunchDaemons</text>
+<rect x="650" y="220" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="770.0" y="249" class="t t-mono" text-anchor="middle" style="font-size:11px">HKLM\SYSTEM\...\Services</text>
+<rect x="20" y="276" width="124" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="82" y="296" class="t t-s t-b" text-anchor="middle">Listar los que</text>
+<text x="82" y="311" class="t t-s t-b" text-anchor="middle">corren</text>
+<rect x="150" y="276" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="270.0" y="305" class="t t-mono" text-anchor="middle" style="font-size:11px">systemctl list-units</text>
+<rect x="400" y="276" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="520.0" y="305" class="t t-mono" text-anchor="middle" style="font-size:11px">launchctl list</text>
+<rect x="650" y="276" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="770.0" y="305" class="t t-mono" text-anchor="middle" style="font-size:11px">Get-Service</text>
+<rect x="20" y="332" width="124" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="82" y="352" class="t t-s t-b" text-anchor="middle">Ver uno solo</text>
+<rect x="150" y="332" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="270.0" y="361" class="t t-mono" text-anchor="middle" style="font-size:11px">systemctl status NOMBRE</text>
+<rect x="400" y="332" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="520.0" y="361" class="t t-mono" text-anchor="middle" style="font-size:11px">launchctl print ...</text>
+<rect x="650" y="332" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="770.0" y="361" class="t t-mono" text-anchor="middle" style="font-size:11px">Get-Service NOMBRE</text>
+<rect x="20" y="388" width="124" height="48" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="82" y="408" class="t t-s t-b" text-anchor="middle">Cambiarlo (con</text>
+<text x="82" y="423" class="t t-s t-b" text-anchor="middle">privilegios)</text>
+<rect x="150" y="388" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="270.0" y="417" class="t t-mono" text-anchor="middle" style="font-size:11px">sudo systemctl restart</text>
+<rect x="400" y="388" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="520.0" y="417" class="t t-mono" text-anchor="middle" style="font-size:11px">sudo launchctl kickstart</text>
+<rect x="650" y="388" width="240" height="48" rx="6" class="caja" style=";"/>
+<text x="770.0" y="417" class="t t-mono" text-anchor="middle" style="font-size:11px">Restart-Service (admin)</text>
+<text x="20" y="452" class="t t-s t-m" text-anchor="start">Todos son procesos como los demás: cada servicio tiene su PID, su dueño y su consumo, y se ve en top o Get-Process.</text>
+</svg></div><figcaption><b>Quién arranca los servicios en cada sistema.</b> En Linux, <code>systemd</code> es el primer proceso (PID 1) y lanza los servicios descritos en archivos <code>.service</code>. En macOS, <code>launchd</code> es el PID 1 y lee archivos <code>.plist</code>: los <i>daemons</i> son del sistema y los <i>agents</i>, de cada usuario. En Windows, el Administrador de control de servicios lanza los servicios definidos en el registro, y cada uno tiene un tipo de inicio: automático, manual o deshabilitado. Debajo, el comando para listar y para ver uno solo.</figcaption></figure><div class="prose"><p>Para <b>mirar</b> (sin cambiar nada):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Service | Where-Object Status -eq Running</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Service | Group-Object Status</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><p class="cmd-nota">macOS (cambia la etiqueta por una de la lista)</p><div class="cmd-l"><code>launchctl list</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>launchctl print system/com.ejemplo.servicio</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>systemctl list-units --type=service --state=running</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>systemctl status systemd-journald</code><button type="button" class="copiar">Copiar</button></div></div></div><ul><li><b>Linux:</b> <code>systemctl list-units --type=service --state=running</code> lista los servicios que corren ahora, uno por línea. <code>systemctl status NOMBRE</code> muestra el estado de uno: si está activo, desde cuándo, su PID y las últimas líneas de su registro.</li><li><b>macOS:</b> <code>launchctl list</code> imprime tres columnas: el PID (un guion si el servicio está cargado pero ahora no corre), el último código de salida y la etiqueta del servicio. Para ver <b>uno solo</b> con todo su detalle, <code>launchctl print system/ETIQUETA</code> (para un servicio del sistema).</li><li><b>Windows:</b> <code>Get-Service</code> devuelve objetos con <code>Status</code> (<code>Running</code>, <code>Stopped</code>), <code>Name</code> y <code>DisplayName</code>, y también <code>StartType</code>: <code>Automatic</code> (arranca con el sistema), <code>Manual</code> (lo arranca otro) o <code>Disabled</code>. Como son objetos, ya sabes filtrarlos y agruparlos.</li></ul><p>Para <b>cambiar</b> (en este curso solo se muestra: requiere privilegios de administrador, y detener un servicio equivocado puede dejar el equipo sin red o sin sesión):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows, en una ventana de administrador (se muestra; no lo ejecutes en la práctica)</p><div class="cmd-l"><code>Restart-Service Spooler</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-Service Spooler -StartupType Disabled</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><p class="cmd-nota">macOS (se muestra; no lo ejecutes en la práctica)</p><div class="cmd-l"><code>sudo launchctl kickstart -k system/com.ejemplo.servicio</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><p class="cmd-nota">Linux (se muestra; no lo ejecutes en la práctica)</p><div class="cmd-l"><code>sudo systemctl restart ssh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sudo systemctl enable ssh</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Dos verbos de <code>systemctl</code> conviene distinguirlos, porque parecen sinónimos: <code>start</code> y <code>stop</code> actúan <b>ahora</b>; <code>enable</code> y <code>disable</code> deciden si <b>arranca con el sistema</b>. Un servicio puede estar corriendo pero no habilitado (se acabará al reiniciar), o habilitado pero detenido.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lista los servicios en ejecución de tu equipo y cuéntalos</h3></div><p>Solo lectura: no detienes ni cambias nada. Los servicios que veas dependen de tu sistema.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Service | Where-Object Status -eq Running</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Get-Service | Where-Object Status -eq Running).Count</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>launchctl list</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>launchctl list | wc -l</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>systemctl list-units --type=service --state=running</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>systemctl list-units --type=service --state=running --no-legend --no-pager | wc -l</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> cuántos servicios corren sin que los hayas abierto: en un Windows de uso normal suelen ser del orden de cien o más, y en un Linux o macOS de escritorio, de varias decenas. Fíjate también en los nombres: audio, red, hora, impresión, actualizaciones, servicios de programas que instalaste. En macOS, la primera columna con un guion es un servicio cargado que ahora no corre; los que tienen número ya tienen su PID. Son los procesos de <code>TTY ?</code> que viste con <code>ps aux</code>: cada uno tiene su PID, su dueño y su consumo, y se ven en <code>top</code> o <code>Get-Process</code> como cualquier otro.</p></div></section>
+<section><h2>Procesos, hilos y planificación por dentro están en Sistemas operativos</h2><div class="prose"><p>Este capítulo trató a los procesos <b>desde afuera</b>: qué se ve, qué se manda, qué se detiene. Cómo los crea el sistema (<code>fork</code> y <code>exec</code>), cómo cada uno tiene varios <b>hilos</b> (<i>threads</i>), cómo decide el <b>planificador</b> (<i>scheduler</i>) a quién le toca la CPU en cada instante y por qué un proceso puede quedarse esperando están en <a href="https://aaramirez.github.io/sistemas-operativos/03-procesos.html" target="_blank" rel="noopener">Procesos</a> y <a href="https://aaramirez.github.io/sistemas-operativos/05-planificacion.html" target="_blank" rel="noopener">Planificación</a>, en Sistemas operativos; las señales son un tipo de llamada al sistema, y se explican en <a href="https://aaramirez.github.io/sistemas-operativos/02-llamadas-al-sistema.html" target="_blank" rel="noopener">Llamadas al sistema</a>. Aquí basta con el modelo práctico: cada programa en marcha es un proceso con número, dueño y consumo, y se le habla con señales.</p><p>El siguiente capítulo, <a href="10-entorno-y-programas.html">entorno y programas</a>, sigue con el sistema por dentro: las variables que heredan los procesos hijos y la forma en que el shell encuentra cada programa.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Todo programa en marcha es un <b>proceso</b> con número, dueño y consumo, y se le habla con <b>señales</b>: primero <code>SIGTERM</code> (pedir), solo al final <code>SIGKILL</code> (ordenar). <code>ps</code>, <code>top</code> y <code>Get-Process</code> dicen qué corre; <code>&amp;</code>, <code>jobs</code> y <code>Start-Job</code> mandan trabajos al fondo; y los servicios son los procesos que el sistema lanza por ti al arrancar.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre un programa y un proceso?</summary><p>El programa es el archivo en el disco; el proceso es ese programa en marcha, con su PID, su dueño, su memoria y su estado. De un mismo programa puede haber varios procesos.</p></details><details><summary>Lanzaste <code>sleep 300 &amp;</code> y la terminal respondió <code>[1] 1100</code>. ¿Qué es cada número?</summary><p><code>[1]</code> es el número de trabajo, válido solo en esa terminal (sirve con <code>fg %1</code>); <code>1100</code> es el PID, el número de proceso en todo el sistema (sirve con <code>kill 1100</code>).</p></details><details><summary>¿Por qué se prueba <code>kill</code> (SIGTERM) antes que <code>kill -9</code> (SIGKILL)?</summary><p>Porque SIGTERM se puede atrapar: un proceso con manejador cierra archivos, borra temporales y sale ordenado. SIGKILL lo retira el sistema sin avisarle y puede dejar basura o datos sin guardar, así que va solo al final.</p></details><details><summary>Un proceso terminó con el código 137. ¿Cómo murió?</summary><p>137 es 128 + 9: lo mató SIGKILL (<code>kill -9</code>, o el sistema por falta de memoria).</p></details><details><summary>¿Por qué <code>kill 1</code> te responde «Operation not permitted»?</summary><p>Porque el proceso 1 pertenece al sistema (a <code>root</code>) y solo puedes enviar señales a tus propios procesos, salvo que eleves privilegios.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un proceso zombi (<i>zombie</i>) y por qué no se puede matar con <code>kill -9</code>?<small>Pista: busca «zombie process wait parent».</small></li><li>¿Qué es el valor <code>nice</code> de un proceso y para qué sirven <code>nice</code> y <code>renice</code>?<small>Pista: busca «nice renice prioridad proceso».</small></li><li>¿Qué hace el OOM (<i>Out Of Memory</i>, «sin memoria») <i>killer</i> de Linux y cómo elige a quién matar?<small>Pista: busca «Linux OOM killer oom_score».</small></li><li>¿Qué diferencia hay entre <code>nohup</code>, <code>disown</code> y <code>tmux</code> para que un trabajo sobreviva al cierre de la terminal?<small>Pista: busca «nohup vs disown vs tmux».</small></li><li>¿Qué es <code>/proc</code> en Linux y por qué <code>ps</code> y <code>top</code> lo leen?<small>Pista: busca «Linux /proc filesystem ps».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener">The Linux Command Line, de William Shotts: capítulos sobre procesos y señales <small>el libro gratuito de la terminal, en inglés</small></a><a class="vid" href="https://man7.org/linux/man-pages/man7/signal.7.html" target="_blank" rel="noopener">Página <code>signal(7)</code> del manual de Linux <small>la lista completa de señales y su significado, en inglés</small></a><a class="vid" href="https://man7.org/linux/man-pages/man1/top.1.html" target="_blank" rel="noopener">Página <code>top(1)</code> del manual de Linux <small>cada campo del resumen y cada tecla, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_jobs" target="_blank" rel="noopener"><code>about_Jobs</code>, en Microsoft Learn <small>los trabajos de PowerShell a fondo, en inglés</small></a><a class="vid" href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html" target="_blank" rel="noopener"><code>systemctl(1)</code>, en la documentación de systemd <small>todos los verbos del administrador de servicios de Linux, en inglés</small></a><a class="vid" href="https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/Introduction.html" target="_blank" rel="noopener">Introducción a <code>launchd</code>, en la documentación de Apple <small>cómo arranca macOS sus servicios, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="09-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const NUC=4,MEMT=8192,BASE=1200; // MB que usan el sistema y la caché
+const NS='http://www.w3.org/2000/svg';
+let P,hist,sel,paso,sig,log,semilla;
+function rnd(){semilla=(semilla*1103515245+12345)&0x7fffffff;return semilla/0x7fffffff;}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function ini(){
+  semilla=7;sig=1100;paso=0;sel=null;log=[];hist=[];
+  P=[
+    {pid:1,user:'root',cmd:'init',tipo:'init',cpu:0.1,mem:12,raiz:true},
+    {pid:1001,user:'root',cmd:'servicio-red',tipo:'red',cpu:0.3,mem:48,raiz:true},
+    {pid:1000,user:'usuario',cmd:'bash',tipo:'bash',cpu:0,mem:6},
+    {pid:1010,user:'usuario',cmd:'navegador',tipo:'nav',cpu:6,mem:900},
+    {pid:1030,user:'usuario',cmd:'pwsh',tipo:'pwsh',cpu:0.2,mem:90}
+  ];
+  for(let i=0;i<6;i++){calcula(false);}
+  hist=[];paso=0;
+  P.forEach(p=>{p.edad=0;});
+  registra();
+  pinta();
+}
+function calcula(avanza){
+  P.forEach(p=>{
+    p.edad=(p.edad||0)+(avanza?1:0);
+    switch(p.tipo){
+      case 'nav':p.cpu=3+rnd()*8;p.mem=900+Math.round(rnd()*30);break;
+      case 'pwsh':p.cpu=0.1+rnd()*0.4;break;
+      case 'sleep':p.cpu=0;break;
+      case 'calc':p.cpu=94+rnd()*6;p.mem=300+p.edad*25;break;
+      case 'bucle':p.cpu=97+rnd()*3;p.mem=36;break;
+      case 'fuga':p.cpu=28+rnd()*8;p.mem=200+p.edad*380;break;
+      default:break;
+    }
+  });
+}
+function cpuTotal(){return P.reduce((a,p)=>a+p.cpu,0);}
+function memTotal(){return BASE+P.reduce((a,p)=>a+p.mem,0);}
+function registra(){hist.push({c:Math.min(100,cpuTotal()/NUC),m:Math.min(100,memTotal()/MEMT*100)});if(hist.length>40)hist.shift();}
+function say(txt,k){log.push({t:txt,k:k||''});if(log.length>10)log.shift();}
+function lanza(tipo,cmd,cmdLinea){
+  const pid=sig++;
+  const p={pid:pid,user:'usuario',cmd:cmd,tipo:tipo,cpu:0,mem:20,edad:0};
+  P.push(p);
+  say('usuario@oficina-pc:~$ '+cmdLinea,'c');say('[1] '+pid,'p');
+  calcula(false);registra();pinta();
+}
+function termina(p,codigo,por){
+  P=P.filter(x=>x!==p);if(sel===p.pid)sel=null;
+  say('['+p.pid+']  '+por+'   '+p.cmd+'   (código de salida '+codigo+')','k');
+}
+function paso1(){
+  paso++;
+  const antes=P.slice();
+  calcula(true);
+  antes.forEach(p=>{
+    if(p.tipo==='sleep'&&p.edad>=6)termina(p,0,'Done');
+    else if(p.tipo==='calc'&&p.edad>=8)termina(p,0,'Done');
+  });
+  if(memTotal()>MEMT){
+    const v=P.filter(p=>!p.raiz).sort((a,b)=>b.mem-a.mem)[0];
+    if(v){say('El sistema se quedó sin memoria: el OOM killer mató a '+v.cmd+' (SIGKILL)','e');termina(v,137,'Killed');}
+  }
+  registra();
+}
+function enviar(s){
+  const p=P.find(x=>x.pid===sel);
+  if(!p){say('Elige primero un proceso de la tabla.','e');pinta();return;}
+  const nom=s==='TERM'?'kill '+p.pid:'kill -9 '+p.pid;
+  say('usuario@oficina-pc:~$ '+nom,'c');
+  if(p.user!=='usuario'){say('bash: kill: ('+p.pid+') - Operation not permitted','e');pinta();return;}
+  if(s==='TERM')termina(p,143,'Terminated');else termina(p,137,'Killed');
+  registra();pinta();
+}
+function ordenar(){
+  const o=$('#c9l1-ord').value;
+  const a=P.slice();
+  if(o==='cpu')a.sort((x,y)=>y.cpu-x.cpu||x.pid-y.pid);
+  else if(o==='mem')a.sort((x,y)=>y.mem-x.mem||x.pid-y.pid);
+  else a.sort((x,y)=>x.pid-y.pid);
+  return a;
+}
+function f1(n){return n.toFixed(1).replace('.',',');}
+function pinta(){
+  const t=$('#c9l1-t');t.textContent='';
+  const th=el('thead');const trh=el('tr');
+  ['PID','USER','%CPU','MEM (MB)','%MEM','S','COMMAND'].forEach(h=>trh.appendChild(el('th',null,h)));th.appendChild(trh);t.appendChild(th);
+  const tb=el('tbody');
+  ordenar().forEach(p=>{
+    const tr=el('tr',(p.pid===sel?'sel ':'')+(p.cpu>80?'alto ':'')+(p.raiz?'raiz':''));
+    const vals=[p.pid,p.user,f1(p.cpu),Math.round(p.mem),f1(p.mem/MEMT*100),p.cpu>20?'R':'S',p.cmd];
+    vals.forEach((v,i)=>{
+      const td=el('td');
+      if(i===0){const b=el('button',null,String(v));b.type='button';b.setAttribute('aria-pressed',p.pid===sel?'true':'false');b.setAttribute('aria-label','Elegir el proceso '+p.pid+' '+p.cmd);b.addEventListener('click',()=>{sel=p.pid;pinta();});td.appendChild(b);}
+      else{const b=el('button',null,String(v));b.type='button';b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.addEventListener('click',()=>{sel=p.pid;pinta();});td.appendChild(b);}
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  // barras
+  const c=Math.min(100,cpuTotal()/NUC),m=Math.min(100,memTotal()/MEMT*100);
+  const bc=$('#c9l1-bc');bc.style.width=c+'%';bc.className=c>85?'alto':'';
+  const bm=$('#c9l1-bm');bm.style.width=m+'%';bm.className='m'+(m>90?' alto':'');
+  $('#c9l1-oc').textContent=f1(c)+' %';
+  $('#c9l1-om').textContent=(memTotal()/1024).toFixed(1).replace('.',',')+' GB';
+  // gráfico
+  const svg=$('#c9l1-svg');svg.textContent='';
+  [0,50,100].forEach(v=>{const y=110-v*0.9;svg.appendChild(el2('line',{x1:50,x2:710,y1:y,y2:y,class:'c9l1-ej'}));const tx=el2('text',{x:44,y:y+3,'text-anchor':'end',class:'c9l1-tx'});tx.textContent=v+'%';svg.appendChild(tx);});
+  const n=hist.length;
+  function linea(k,cls){
+    if(n<2)return;
+    const pts=hist.map((h,i)=>(50+i*(660/39))+','+(110-h[k]*0.9)).join(' ');
+    svg.appendChild(el2('polyline',{points:pts,class:'c9l1-ln '+cls}));
+  }
+  linea('c','c');linea('m','m');
+  const l1=el2('text',{x:50,y:132,class:'c9l1-tx'});l1.textContent='azul: CPU total · verde: memoria · tiempo →';svg.appendChild(l1);
+  // terminal
+  const term=$('#c9l1-term');term.textContent='';
+  if(!log.length){const d=el('div');d.appendChild(el('span','p','Lanza un programa o elige un proceso y envíale una señal.'));term.appendChild(d);}
+  log.forEach(l=>{const d=el('div');d.appendChild(el('span',l.k||'',l.t));term.appendChild(d);});
+  term.scrollTop=term.scrollHeight;
+  const o=$('#c9l1-ord').value;
+  const eq=$('#c9l1-eq');eq.textContent='';
+  const e1=o==='cpu'?['Linux: top    ·    ps aux --sort=-%cpu | head','macOS: top -o cpu    ·    ps aux -r | head','PowerShell: Get-Process | Sort-Object CPU -Descending | Select-Object -First 5']
+    :o==='mem'?['Linux: ps aux --sort=-%mem | head','macOS: top -o mem    ·    ps aux -m | head','PowerShell: Get-Process | Sort-Object WS -Descending | Select-Object -First 5']
+    :['Linux y macOS: ps -e','PowerShell: Get-Process | Sort-Object Id'];
+  e1.forEach(x=>eq.appendChild(el('span',null,x)));
+  // lectura
+  const out=$('#c9l1-out');out.textContent='';const sp=el('span');
+  const ord=P.slice().sort((a,b)=>b.cpu-a.cpu)[0];
+  const may=P.slice().sort((a,b)=>b.mem-a.mem)[0];
+  let txt='Segundo '+(paso*10)+'. CPU total '+f1(c)+' %, memoria '+(memTotal()/1024).toFixed(1).replace('.',',')+' GB de 8. ';
+  if(m>=90)txt+='La memoria está casi llena: '+may.cmd+' usa '+Math.round(may.mem)+' MB. Si sigue creciendo sin que lo uses, es una fuga: hay que detenerlo antes de que el sistema lo haga por la fuerza.';
+  else if(ord.cpu>80)txt+=ord.cmd+' (PID '+ord.pid+') usa '+f1(ord.cpu)+' % de un núcleo: está en un ciclo o trabajando a tope. Si no es lo que esperabas, elígelo y envíale kill (SIGTERM).';
+  else txt+='Todo tranquilo. Lanza python3 bucle.py o python3 fuga.py y avanza con «Paso» para ver cómo se ve un proceso desbocado.';
+  sp.textContent=txt;out.appendChild(sp);
+}
+function el2(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+$('#c9l1-l1').addEventListener('click',()=>lanza('sleep','sleep 60','sleep 60 &'));
+$('#c9l1-l2').addEventListener('click',()=>lanza('calc','python3 reporte.py','python3 reporte.py &'));
+$('#c9l1-l3').addEventListener('click',()=>lanza('bucle','python3 bucle.py','python3 bucle.py &'));
+$('#c9l1-l4').addEventListener('click',()=>lanza('fuga','python3 fuga.py','python3 fuga.py &'));
+$('#c9l1-paso').addEventListener('click',()=>{paso1();pinta();});
+$('#c9l1-p5').addEventListener('click',()=>{for(let i=0;i<5;i++)paso1();pinta();});
+$('#c9l1-btnterm').addEventListener('click',()=>enviar('TERM'));
+$('#c9l1-kill').addEventListener('click',()=>enviar('KILL'));
+$('#c9l1-rs').addEventListener('click',ini);
+$('#c9l1-ord').addEventListener('change',pinta);
+ini();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="09-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const TOTAL=48,PASO=6;
+let S;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function modo(){return $('#c9l2-modo').value;}
+function nuevo(){
+  S={vivo:true,det:false,prog:0,tmp:true,csv:null,codigo:null,pend:null,log:[],cam:null,fin:'',msg:'Elige cómo está escrito el proceso, envíale una señal y mira qué pasa. Usa «Paso» para que trabaje.'};
+  S.log.push({t:'usuario@oficina-pc:~$ python3 reporte.py',k:'c'});S.log.push({t:'(corre en primer plano: esta terminal queda ocupada; el PID es 1100)',k:'p'});
+  pinta();
+}
+function say(t,k){S.log.push({t:t,k:k||''});if(S.log.length>14)S.log.shift();}
+function muere(cod,porSenal,msg,huerf){
+  S.vivo=false;S.det=false;S.codigo=cod;S.fin=msg;
+  if(huerf!==false){/* el temporal queda si no hubo limpieza */}
+  if(cod===143)say('Terminated','e');else if(cod===137)say('Killed','e');
+  say('usuario@oficina-pc:~$ echo $?','c');
+  say(String(cod)+(porSenal?'   (128 + '+(cod-128)+': lo mató la señal '+(cod-128)+')':'   (salió por su cuenta)'),'k');
+}
+function entrega(nom,n){
+  if(!S.vivo&&nom==='SIGINT'){say('usuario@oficina-pc:~$ ^C','c');S.msg='Ctrl+C solo llega al programa que está en primer plano, y aquí ya no hay ninguno: la terminal solo muestra ^C y devuelve el prompt. Reinicia para volver a empezar.';S.cam=null;pinta();return;}
+  if(!S.vivo){say('(otra terminal) usuario@oficina-pc:~$ kill -'+nom.replace('SIG','')+' 1100','c');say('bash: kill: (1100) - No such process','e');S.msg='El proceso ya no existe: no hay a quién mandarle la señal. Reinicia para volver a empezar.';S.cam=null;pinta();return;}
+  say(nom==='SIGINT'?'^C   (Ctrl+C en la terminal donde corre)':'(otra terminal) usuario@oficina-pc:~$ kill -'+nom.replace('SIG','')+' 1100',nom==='SIGINT'?'e':'c');
+  const m=modo();
+  if(nom==='SIGKILL'){
+    S.cam={sen:nom,atr:'no',man:'—',res:'muere: no tuvo ni un instante'};
+    muere(137,true,'Lo mató SIGKILL: el sistema lo retiró sin avisarle.');
+    S.msg='SIGKILL no se puede atrapar ni ignorar: el proceso no corrió ni una línea de limpieza. Quedó el temporal reporte.tmp sin borrar y ningún reporte.csv. El código es 137 = 128 + 9. Es el último recurso.';
+    pinta();return;
+  }
+  if(nom==='SIGSTOP'){
+    S.cam={sen:nom,atr:'no',man:'—',res:'congelado'};
+    S.det=true;say('(el proceso queda congelado, en estado T)','k');
+    S.msg='SIGSTOP tampoco se puede atrapar: el proceso queda congelado (estado T), con su archivo abierto, hasta que reciba SIGCONT. No es matarlo.';
+    pinta();return;
+  }
+  if(nom==='SIGCONT'){
+    S.cam={sen:nom,atr:'no',man:'—',res:'sigue trabajando'};
+    S.det=false;say('(el proceso sigue donde estaba)','k');
+    S.msg='SIGCONT lo reanuda donde estaba.';
+    if(S.pend){const p=S.pend;S.pend=null;say('(se entrega la señal que estaba pendiente: '+p+')','p');pinta();entrega(p,p==='SIGINT'?2:15);return;}
+    pinta();return;
+  }
+  // SIGINT y SIGTERM
+  if(S.det){S.pend=nom;S.cam={sen:nom,atr:'sí',man:'queda pendiente',res:'espera a que lo reanudes'};S.msg='El proceso está detenido: la señal queda pendiente y se entregará cuando reciba SIGCONT. (SIGKILL, en cambio, actuaría al instante.)';pinta();return;}
+  if(m==='A'){
+    S.cam={sen:nom,atr:'sí (pero no hay manejador)',man:'no hay: acción por omisión',res:'muere de inmediato'};
+    muere(128+n,true,'Murió por '+nom+' sin manejador.');
+    S.msg='Sin manejador, la acción por omisión de '+nom+' es terminar al instante: el proceso no limpia nada. Quedó el temporal reporte.tmp. El código es '+(128+n)+' = 128 + '+n+'. Que una señal se pueda atrapar no garantiza que el programa la atrape.';
+  }else if(m==='B'){
+    S.cam={sen:nom,atr:'sí',man:'sí: cierra y sale',res:'sale ordenado, código 0'};
+    say('reporte.py: recibí '+nom+', guardo lo procesado y borro el temporal','k');
+    S.tmp=false;S.csv=S.prog;
+    muere(0,false,'Salió ordenado: su manejador de '+nom+' guardó el avance y borró el temporal.');
+    S.msg='El proceso atrapó '+nom+', cerró su archivo, guardó '+S.prog+' filas en reporte.csv y borró reporte.tmp. Salió por su cuenta con código 0: por eso no vale 128 + '+n+', que solo aparece cuando lo mata la señal. Esta es la razón de pedir primero con SIGTERM.';
+  }else{
+    S.cam={sen:nom,atr:'sí',man:'ignora la señal',res:'sigue como si nada'};
+    say('(sin respuesta: el proceso sigue corriendo)','p');
+    S.msg='El proceso ignoró '+nom+' y sigue trabajando. Pasó el tiempo de cortesía: ahora toca SIGKILL, sabiendo que quedará el temporal.';
+  }
+  pinta();
+}
+function paso(){
+  if(!S.vivo){S.msg='El proceso ya terminó. Reinicia para volver a empezar.';pinta();return;}
+  if(S.det){S.msg='El proceso está detenido: no avanza. Envíale SIGCONT.';pinta();return;}
+  S.prog=Math.min(TOTAL,S.prog+PASO);
+  if(S.prog>=TOTAL){
+    S.tmp=false;S.csv=TOTAL;S.vivo=false;S.codigo=0;S.fin='Terminó su trabajo y salió.';
+    say('reporte.py: listo, escribí reporte.csv','k');say('usuario@oficina-pc:~$ echo $?','c');say('0   (salió por su cuenta)','k');
+    S.cam=null;S.msg='Terminó solo: escribió reporte.csv completo, borró el temporal y salió con código 0. Así termina un proceso sin que nadie le mande nada.';
+  }else S.msg='El proceso trabaja: '+S.prog+' de '+TOTAL+' filas.';
+  pinta();
+}
+function pinta(){
+  const pr=$('#c9l2-proc');
+  pr.className='c9l2-proc'+(!S.vivo?(S.codigo>128?' mal':' fin'):S.det?' det':'');
+  $('#c9l2-est').textContent=S.vivo?(S.det?'Estado T: detenido (congelado)':'Estado R/S: corriendo'):'Terminado · '+S.fin+' Código de salida: '+S.codigo;
+  $('#c9l2-bar').style.width=(S.prog/TOTAL*100)+'%';
+  $('#c9l2-fil').textContent='Filas procesadas: '+S.prog+' de '+TOTAL;
+  const ar=$('#c9l2-arch');ar.textContent='';
+  const a1=el('div','c9l2-a'+(S.tmp&&S.vivo?' si':(S.tmp&&!S.vivo?' huerf':'')));
+  a1.appendChild(el('span',null,'reporte.tmp'));
+  a1.appendChild(el('span','e',S.tmp?(S.vivo?'abierto, en escritura':'HUÉRFANO: quedó sin borrar'):'no existe (se borró)'));
+  ar.appendChild(a1);
+  const a2=el('div','c9l2-a'+(S.csv!==null?' si':''));
+  a2.appendChild(el('span',null,'reporte.csv'));
+  a2.appendChild(el('span','e',S.csv===null?'no existe todavía':S.csv===TOTAL?'completo ('+TOTAL+' filas)':'parcial ('+S.csv+' filas)'));
+  ar.appendChild(a2);
+  const cad=$('#c9l2-cad');cad.textContent='';
+  const c=S.cam;
+  const items=[['Señal',c?c.sen:'—',c?'on':''],['¿Se puede atrapar?',c?c.atr:'—',c?(c.atr==='no'?'on no':'on'):''],['¿Tiene manejador?',c?c.man:'—',c?(c.man.indexOf('sí')===0?'on ok':c.man==='—'?'on':'on no'):''],['Resultado',c?c.res:'—',c?(c.res.indexOf('sale ordenado')===0||c.res==='sigue trabajando'?'on ok':c.res.indexOf('espera')===0||c.res==='congelado'?'on':'on no'):'']];
+  items.forEach((it,i)=>{
+    if(i)cad.appendChild(el('span','c9l2-fl','→'));
+    const b=el('div','c9l2-p '+it[2]);b.appendChild(el('b',null,it[0]));b.appendChild(el('span',null,it[1]));cad.appendChild(b);
+  });
+  const term=$('#c9l2-term');term.textContent='';
+  S.log.forEach(l=>{const d=el('div');d.appendChild(el('span',l.k||'',l.t));term.appendChild(d);});
+  term.scrollTop=term.scrollHeight;
+  const out=$('#c9l2-out');out.textContent='';const sp=el('span');sp.textContent=S.msg;out.appendChild(sp);
+}
+$('#c9l2-int').addEventListener('click',()=>entrega('SIGINT',2));
+$('#c9l2-btnterm').addEventListener('click',()=>entrega('SIGTERM',15));
+$('#c9l2-kill').addEventListener('click',()=>entrega('SIGKILL',9));
+$('#c9l2-stop').addEventListener('click',()=>entrega('SIGSTOP',19));
+$('#c9l2-cont').addEventListener('click',()=>entrega('SIGCONT',18));
+$('#c9l2-paso').addEventListener('click',paso);
+$('#c9l2-rs').addEventListener('click',nuevo);
+$('#c9l2-modo').addEventListener('change',nuevo);
+nuevo();
+})();
+</script>
+</body>
+</html>

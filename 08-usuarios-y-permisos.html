@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Usuarios y permisos · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="usuarios-y-permisos">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 14</span><h1>Usuarios, permisos y privilegios</h1><p class="lede">Cuando un comando te responde «Permission denied» o «Acceso denegado», no está roto: el sistema te está diciendo quién eres para él y qué te toca hacer con ese archivo. Este capítulo enseña a leer esa respuesta. Verás quién eres (`whoami`, `id`), cómo se lee la línea `-rw-r--r--` de un archivo, por qué `755` y `644` son números tan repetidos, cómo cambian los permisos en Unix y en Windows, y por qué se trabaja con el mínimo privilegio y se eleva solo para el comando que lo necesita. Dos simuladores propios te dejan marcar casillas y ver al instante quién puede leer, cambiar o ejecutar.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Usuarios y grupos: <code>whoami</code>, <code>id</code> y <code>whoami /groups</code></h2><div class="prose"><p>Un computador compartido necesita saber <b>quién</b> hace cada cosa. Si no, cualquiera podría leer el correo de otro o borrar el trabajo de todos. Por eso todo lo que ocurre en el sistema ocurre a nombre de alguien.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un edificio de oficinas. Cada persona entra con <b>su tarjeta</b>: la tarjeta dice quién eres y a qué pisos puedes subir. Algunas puertas se abren para toda tu área (por ejemplo, el equipo de ventas a empresas), otras solo para ti y otras para cualquiera que pase. Y hay una <b>llave maestra</b> que abre todo: está guardada con el administrador del edificio, y nadie la lleva colgada del cuello todo el día. En un computador, la tarjeta es tu <b>usuario</b>, el área es tu <b>grupo</b> y la llave maestra es la cuenta del administrador.</p></div><div class="prose"><p>Un <b>usuario</b> (<i>user</i>) es una identidad: un nombre (<code>usuario</code>) y, por dentro, un número. Un <b>grupo</b> (<i>group</i>) es un conjunto de usuarios que comparten permisos: <code>ventas</code> reúne a todo el equipo. Unix y Linux guardan el número del usuario como <b>UID</b> (<i>user ID</i>) y el del grupo como <b>GID</b> (<i>group ID</i>). Windows usa un identificador más largo, el <b>SID</b> (<i>Security Identifier</i>, identificador de seguridad), que se ve así: <code>S-1-5-21-…-1001</code>.</p><p>Cada programa que ejecutas <b>hereda tu identidad</b>. Si tú no puedes leer un archivo, el programa que tú lanzas tampoco puede. Esa es la base de todo este capítulo, y la razón por la que un virus que corre con tu usuario solo hace el daño que tú puedes hacer.</p><p>En esta terminal simulada, y en los laboratorios, el mundo es este: el usuario se llama <code>usuario</code>, su grupo es <code>ventas</code> y el equipo es <code>oficina-pc</code>. En tu computador real los nombres serán los tuyos.</p><p>Para saber quién eres:</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>whoami</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>whoami /groups</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>whoami</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>id</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>whoami</code> («¿quién soy?») imprime tu nombre de usuario. En Windows verás <code>NOMBRE-DEL-EQUIPO\usuario</code>: el equipo y la cuenta separados por una barra invertida. <code>id</code> (macOS y Linux) imprime los números y los nombres a la vez:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">uid=1000(usuario) gid=1000(ventas) groups=1000(ventas)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se lee así: «soy el usuario 1000, de nombre <code>usuario</code>; mi grupo principal es el 1000, <code>ventas</code>; y pertenezco a estos grupos: <code>ventas</code>». Algunos detalles que cambian por sistema:</p><ul><li>En <b>Linux</b>, tu usuario suele tener el número 1000 (el primero que crea la instalación) y puede pertenecer a varios grupos, como <code>sudo</code>, que permite elevar privilegios.</li><li>En <b>macOS</b>, tu usuario suele tener el número 501 y el grupo principal es <code>staff</code> (número 20): en vez de <code>ventas</code> verás <code>staff</code>.</li><li>El usuario con número <b>0</b> es <code>root</code>, el <b>superusuario</b> (<i>superuser</i>): el sistema no le niega casi nada. En macOS esa cuenta viene desactivada, y quienes administran el equipo usan <code>sudo</code>, que verás al final del capítulo.</li></ul><p>En Windows, <code>whoami /groups</code> lista los grupos de tu sesión con su SID y sus atributos. Dos renglones merecen mirada. Uno es <code>BUILTIN\Administrators</code>: si tu cuenta es de administrador, aparece con el atributo «Group used for deny only» (<i>grupo usado solo para negar</i>), que significa que tu sesión normal <b>no lo usa</b> aunque pertenezcas a él. Otro es la <b>etiqueta obligatoria</b> (<i>Mandatory Label</i>): «Medium Mandatory Level» es una sesión normal y «High Mandatory Level», una sesión elevada. Los nombres salen en el idioma de tu Windows.</p></div></section>
+<section><h2>Los permisos de Unix: lectura, escritura y ejecución para dueño, grupo y otros</h2><div class="prose"><p>Cada archivo de macOS y de Linux tiene <b>un dueño</b> (<i>owner</i>, un usuario), <b>un grupo</b> y <b>tres permisos</b> (<i>permissions</i>) para cada uno de tres públicos. Se ven con <code>ls -l</code> («lista larga»):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>Get-ChildItem notas.txt | Format-List Name, Mode, Length</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ls -l notas.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p>En el mundo simulado, <code>ls -l notas.txt</code> responde:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">-rw-r--r-- 1 usuario ventas 174 nov 27 16:20 notas.txt</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En Windows, la columna <code>Mode</code> <b>no muestra permisos</b>, sino <b>atributos</b> del archivo (<i>attributes</i>): una letra por marca, como <code>a</code> (<i>archive</i>, archivo) o <code>r</code> (<i>read-only</i>, solo lectura). Un archivo normal sale como <code>-a---</code>. Quién puede leer o cambiar el archivo lo dicen las listas de control de acceso, que llegan en la quinta sección.</p></div><figure class="fig fig-esquema" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:760px" role="img" aria-label="Cómo se lee la línea de ls -l. Ejemplo: -rw-r--r-- 1 usuario ventas 174 nov 27 16:20 notas.txt. El primer carácter es el tipo: guion es archivo, d es carpeta. Siguen tres tríos de letras: los permisos del dueño (rw-, lee y escribe), del grupo (r--, solo lee) y de otros (r--, solo lee). Después vienen el número de enlaces, el dueño usuario, el grupo ventas, el tamaño de 174 bytes, la fecha de modificación y el nombre del archivo." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f81-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f81-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f81-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f81-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f81-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="16" class="t t-xs t-b t-m" text-anchor="start">ANATOMÍA DE UNA LÍNEA DE ls -l</text>
+<rect x="20" y="60" width="40" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="40.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">-</text>
+<text x="40.0" y="128" class="t t-s" text-anchor="middle">tipo</text>
+<rect x="68" y="60" width="70" height="46" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="103.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">rw-</text>
+<text x="103.0" y="128" class="t t-s" text-anchor="middle">dueño</text>
+<rect x="146" y="60" width="70" height="46" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="181.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">r--</text>
+<text x="181.0" y="128" class="t t-s" text-anchor="middle">grupo</text>
+<rect x="224" y="60" width="70" height="46" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="259.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">r--</text>
+<text x="259.0" y="128" class="t t-s" text-anchor="middle">otros</text>
+<rect x="302" y="60" width="40" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="322.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">1</text>
+<text x="322.0" y="128" class="t t-s" text-anchor="middle">enlaces</text>
+<rect x="350" y="60" width="100" height="46" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="400.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">usuario</text>
+<text x="400.0" y="128" class="t t-s" text-anchor="middle">dueño</text>
+<rect x="458" y="60" width="90" height="46" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="503.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">ventas</text>
+<text x="503.0" y="128" class="t t-s" text-anchor="middle">grupo</text>
+<rect x="556" y="60" width="60" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="586.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">174</text>
+<text x="586.0" y="128" class="t t-s" text-anchor="middle">tamaño</text>
+<rect x="624" y="60" width="130" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="689.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">nov 27 16:20</text>
+<text x="689.0" y="128" class="t t-s" text-anchor="middle">modificado</text>
+<rect x="762" y="60" width="110" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="817.0" y="89" class="t t-mono" text-anchor="middle" style="font-size:15px">notas.txt</text>
+<text x="817.0" y="128" class="t t-s" text-anchor="middle">nombre</text>
+<path d="M20 54 v-7 H294 v7" fill="none" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="157.0" y="40" class="t t-s t-b t-m" text-anchor="middle">los 10 caracteres de permisos</text>
+<rect x="20" y="160" width="205" height="130" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="32" y="184" class="t t-s t-b" text-anchor="start">Tipo</text>
+<text x="32" y="208" class="t t-s" text-anchor="start">- archivo normal</text>
+<text x="32" y="228" class="t t-s" text-anchor="start">d carpeta</text>
+<text x="32" y="248" class="t t-s" text-anchor="start">l enlace simbólico</text>
+<rect x="237" y="160" width="205" height="130" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="249" y="184" class="t t-s t-b" text-anchor="start">Dueño: rw-</text>
+<text x="249" y="208" class="t t-s" text-anchor="start">el usuario que lo posee</text>
+<text x="249" y="228" class="t t-s" text-anchor="start">puede leer (r)</text>
+<text x="249" y="248" class="t t-s" text-anchor="start">y escribir (w)</text>
+<text x="249" y="268" class="t t-s" text-anchor="start">no ejecutar (-)</text>
+<rect x="454" y="160" width="205" height="130" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="466" y="184" class="t t-s t-b" text-anchor="start">Grupo: r--</text>
+<text x="466" y="208" class="t t-s" text-anchor="start">los miembros de ventas</text>
+<text x="466" y="228" class="t t-s" text-anchor="start">solo pueden leer</text>
+<text x="466" y="248" class="t t-s" text-anchor="start">no escriben ni ejecutan</text>
+<rect x="671" y="160" width="205" height="130" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="683" y="184" class="t t-s t-b" text-anchor="start">Otros: r--</text>
+<text x="683" y="208" class="t t-s" text-anchor="start">cualquier otro usuario</text>
+<text x="683" y="228" class="t t-s" text-anchor="start">solo puede leer</text>
+<text x="683" y="248" class="t t-s" text-anchor="start">no escribe ni ejecuta</text>
+<rect x="20" y="308" width="860" height="76" rx="6" class="caja" style=";"/>
+<text x="34" y="332" class="t t-s" text-anchor="start">Se lee de izquierda a derecha: «archivo normal; el dueño lee y escribe; el grupo solo lee; los otros solo leen».</text>
+<text x="34" y="352" class="t t-s" text-anchor="start">En octal es 644: 6 (4+2) para el dueño, 4 para el grupo y 4 para otros. El 1 son los enlaces; el tamaño va en bytes.</text>
+<text x="34" y="372" class="t t-s t-m" text-anchor="start">En macOS y Linux, un + o una @ al final de las nueve letras avisa de una lista de acceso o de atributos extendidos.</text>
+</svg></div><figcaption><b>Cómo se lee la línea de <code>ls -l</code>.</b> El primer carácter dice el tipo (<code>-</code> archivo, <code>d</code> carpeta). Siguen nueve letras en tres tríos: lo que puede hacer el dueño, el grupo y cualquier otro. Después vienen el número de enlaces, el dueño, el grupo, el tamaño en bytes, la fecha de modificación y el nombre.</figcaption></figure><div class="prose"><p>Los tres públicos son siempre los mismos y siempre van en este orden:</p><ol class="steps"><li><span><b>Dueño</b> (<i>user</i>, <code>u</code>): la persona a la que pertenece el archivo. Normalmente quien lo creó.</span></li><li><span><b>Grupo</b> (<i>group</i>, <code>g</code>): los miembros del grupo del archivo.</span></li><li><span><b>Otros</b> (<i>others</i>, <code>o</code>): todos los demás usuarios del equipo.</span></li></ol><p>Y los tres permisos son:</p><div class="tbl"><table><thead><tr><th>Letra</th><th>Sobre un archivo</th><th>Sobre una carpeta</th></tr></thead><tbody><tr><td><code>r</code> (<i>read</i>, leer)</td><td>ver su contenido</td><td>ver los nombres de lo que contiene (<code>ls</code>)</td></tr><tr><td><code>w</code> (<i>write</i>, escribir)</td><td>cambiar su contenido</td><td>crear, borrar y renombrar entradas dentro</td></tr><tr><td><code>x</code> (<i>execute</i>, ejecutar)</td><td>correrlo como programa o script</td><td>entrar a ella (<code>cd</code>) y llegar a lo que hay dentro</td></tr></tbody></table></div><p>Un guion <code>-</code> en lugar de la letra significa «sin ese permiso». Así, <code>rw-</code> es «leer y escribir, pero no ejecutar» y <code>r--</code> es «solo leer». Entonces <code>-rw-r--r--</code> se lee: archivo normal; el dueño lee y escribe; el grupo solo lee; los otros solo leen. Justo lo que se espera de las notas del equipo: todos pueden leerlas, solo tú las cambias.</p><p>Dos cosas de la tabla sorprenden. La primera: <b>para borrar un archivo no importa el permiso del archivo, sino el de la carpeta que lo contiene</b>, porque borrar es quitar su nombre de la lista de la carpeta (<code>w</code> sobre la carpeta). La segunda: una carpeta sin <code>x</code> no se puede cruzar aunque tengas <code>r</code>: puedes ver los nombres, pero no abrir nada. Por qué es así, con inodos y enlaces, está en <a href="https://aaramirez.github.io/sistemas-operativos/11-sistemas-de-archivos.html" target="_blank" rel="noopener">Sistemas operativos</a>.</p><h3>Quién decide: el sistema elige un solo público</h3><p>Cuando intentas abrir un archivo, el sistema no suma tus permisos de todos los públicos a los que perteneces. Hace <b>una sola pregunta, en este orden</b>, y se queda con la primera respuesta que sirva:</p></div><figure class="fig fig-flujo" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:780px" role="img" aria-label="Cómo decide el sistema si puedes abrir un archivo. Primero pregunta si eres el dueño: si sí, aplica solo los permisos del dueño. Si no, pregunta si perteneces al grupo del archivo: si sí, aplica solo los del grupo; si no, los de otros. Después comprueba si ese trío incluye la letra necesaria: si la incluye, permite; si no, responde Permission denied. Excepción: root se salta la lectura y la escritura." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f82-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f82-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f82-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f82-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f82-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">UNA SOLA PREGUNTA, EN ESTE ORDEN</text>
+<rect x="40" y="44" width="300" height="54" rx="6" class="caja" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5;"/>
+<text x="190" y="66" class="t t-b" text-anchor="middle">¿Eres el dueño del archivo?</text>
+<text x="190" y="86" class="t t-s t-m" text-anchor="middle">(tu usuario es el dueño)</text>
+<rect x="40" y="144" width="300" height="54" rx="6" class="caja" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5;"/>
+<text x="190" y="166" class="t t-b" text-anchor="middle">¿Perteneces al grupo del archivo?</text>
+<text x="190" y="186" class="t t-s t-m" text-anchor="middle">(tu grupo es el del archivo)</text>
+<rect x="40" y="244" width="300" height="54" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="190" y="276" class="t t-b" text-anchor="middle">Ninguno de los dos: eres «otros»</text>
+<line x1="190" y1="98" x2="190" y2="144" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f82-muted)"/>
+<text x="200" y="126" class="t t-s t-b" text-anchor="start">no</text>
+<line x1="190" y1="198" x2="190" y2="244" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f82-muted)"/>
+<text x="200" y="226" class="t t-s t-b" text-anchor="start">no</text>
+<rect x="470" y="44" width="370" height="54" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="485" y="68" class="t t-s t-b" text-anchor="start">Cuentan SOLO los permisos del dueño</text>
+<text x="485" y="86" class="t t-s" text-anchor="start">el primer trío de letras</text>
+<rect x="470" y="144" width="370" height="54" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="485" y="168" class="t t-s t-b" text-anchor="start">Cuentan SOLO los permisos del grupo</text>
+<text x="485" y="186" class="t t-s" text-anchor="start">el segundo trío de letras</text>
+<rect x="470" y="244" width="370" height="54" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="485" y="268" class="t t-s t-b" text-anchor="start">Cuentan SOLO los permisos de otros</text>
+<text x="485" y="286" class="t t-s" text-anchor="start">el tercer trío de letras</text>
+<line x1="340" y1="71" x2="470" y2="71" style="stroke:var(--accent);stroke-width:1.8" marker-end="url(#f82-acc)"/>
+<text x="395" y="63" class="t t-s t-b" text-anchor="middle">sí</text>
+<line x1="340" y1="171" x2="470" y2="171" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f82-good)"/>
+<text x="395" y="163" class="t t-s t-b" text-anchor="middle">sí</text>
+<line x1="340" y1="271" x2="470" y2="271" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f82-warm)"/>
+<line x1="840" y1="71" x2="870" y2="71" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="840" y1="171" x2="870" y2="171" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="840" y1="271" x2="870" y2="271" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="870" y1="71" x2="870" y2="380" style="stroke:var(--muted);stroke-width:1.8"/>
+<line x1="870" y1="380" x2="840" y2="380" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f82-muted)"/>
+<rect x="40" y="350" width="800" height="60" rx="6" class="caja" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5;"/>
+<text x="440" y="374" class="t t-b" text-anchor="middle">¿Ese trío incluye lo que pediste (leer, escribir o ejecutar)?</text>
+<text x="440" y="395" class="t t-s" text-anchor="middle">Sí: se permite.   No: «Permission denied», y no se mira ningún otro trío.</text>
+<rect x="40" y="428" width="395" height="76" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="54" y="450" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">Consecuencia</text>
+<text x="54" y="470" class="t t-s" text-anchor="start">Un archivo con ---rw-rw- le niega todo a su dueño,</text>
+<text x="54" y="488" class="t t-s" text-anchor="start">aunque el grupo y los otros puedan escribir.</text>
+<rect x="445" y="428" width="395" height="76" rx="6" class="caja" style=";"/>
+<text x="459" y="450" class="t t-s t-b" text-anchor="start">Excepción</text>
+<text x="459" y="470" class="t t-s" text-anchor="start">root se salta la lectura y la escritura. Para ejecutar,</text>
+<text x="459" y="488" class="t t-s" text-anchor="start">hace falta que alguien tenga la x.</text>
+</svg></div><figcaption><b>Cómo decide el sistema si puedes.</b> Primero mira si eres el dueño: si lo eres, solo cuentan los permisos del dueño. Si no, mira si perteneces al grupo del archivo: si sí, solo cuentan los del grupo. Si no, valen los de otros. La consecuencia: un archivo con permisos <code>---rw-rw-</code> le niega todo a su dueño aunque el grupo y los otros puedan escribir. La excepción es <code>root</code>, que se salta la lectura y la escritura (y puede ejecutar si al menos un público tiene <code>x</code>).</figcaption></figure><div class="prose"><p>Es una regla que se olvida y que explica casos raros: el dueño puede quedarse <b>sin</b> acceso a su propio archivo, y no hay forma de «heredar» el permiso del grupo. El laboratorio de más abajo lo hace visible.</p><p>En el listado de macOS y de Linux puedes ver dos signos extra al final de las nueve letras: un <code>+</code> significa que el archivo tiene además una lista de control de acceso (la idea llega en la quinta sección) y un <code>@</code> en macOS, que tiene atributos extendidos. Y si en lugar de <code>x</code> ves una <code>s</code> (por ejemplo <code>-rwsr-xr-x</code>), es el permiso especial <code>setuid</code>, que hace que un programa corra con la identidad de su dueño: la teoría está en <a href="https://aaramirez.github.io/sistemas-operativos/14-seguridad-del-sistema.html" target="_blank" rel="noopener">Sistemas operativos</a> y el lado del atacante, en <a href="https://aaramirez.github.io/seguridad-informatica/10-privilegios-y-aislamiento.html" target="_blank" rel="noopener">Seguridad informática</a>.</p></div></section>
+<section><h2>La notación octal: por qué <code>755</code> y <code>644</code></h2><div class="prose"><p>Escribir nueve letras para cada archivo es largo. Por eso se acostumbra una abreviatura de <b>tres cifras</b>, una por público (dueño, grupo y otros). Cada cifra suma los valores de sus permisos:</p><ul><li><code>r</code> vale <b>4</b></li><li><code>w</code> vale <b>2</b></li><li><code>x</code> vale <b>1</b></li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Imagina que tienes tres monedas de 4, 2 y 1 centavos. Con ellas se forma cualquier cantidad del 0 al 7, y <b>cada cantidad se forma de una sola manera</b>: 6 es 4 + 2, así que <code>rw-</code>; 5 es 4 + 1, así que <code>r-x</code>. Como cada combinación de permisos da un número distinto, el número resume los tres permisos sin ambigüedad.</p></div><figure class="fig fig-comparacion" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="De letras a números. Cada cifra octal suma los pesos r igual a 4, w igual a 2 y x igual a 1 de su trío. rw-r--r-- suma 6, 4 y 4: 644. rwxr-xr-x suma 7, 5 y 5: 755. A la derecha, los valores más usados: 644 para documentos, 755 para programas y carpetas, 600 para lo privado, 700 para carpetas privadas y 777, que da permiso a todo el mundo y casi nunca conviene." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f83-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f83-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f83-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f83-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f83-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b t-m" text-anchor="start">CADA CIFRA SUMA 4 (r) + 2 (w) + 1 (x)</text>
+<text x="20" y="50" class="t t-s t-b" text-anchor="start">Documento: rw-r--r--</text>
+<text x="37.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">4</text>
+<rect x="20" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="37.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">r</text>
+<text x="74.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">2</text>
+<rect x="57" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="74.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">w</text>
+<text x="111.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">1</text>
+<rect x="94" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="111.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">-</text>
+<text x="162.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">4</text>
+<rect x="145" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="162.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">r</text>
+<text x="199.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">2</text>
+<rect x="182" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="199.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">-</text>
+<text x="236.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">1</text>
+<rect x="219" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="236.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">-</text>
+<text x="287.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">4</text>
+<rect x="270" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="287.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">r</text>
+<text x="324.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">2</text>
+<rect x="307" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="324.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">-</text>
+<text x="361.0" y="72" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">1</text>
+<rect x="344" y="80" width="34" height="36" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="361.0" y="104" class="t t-mono" text-anchor="middle" style="font-size:16px">-</text>
+<path d="M20 126 v6 H128 v-6" fill="none" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="74.0" y="150" class="t t-s" text-anchor="middle" style="font-family:var(--f-mono)">4+2+0</text>
+<text x="74.0" y="172" class="t t-mono" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--accent)">6</text>
+<path d="M145 126 v6 H253 v-6" fill="none" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="199.0" y="150" class="t t-s" text-anchor="middle" style="font-family:var(--f-mono)">4+0+0</text>
+<text x="199.0" y="172" class="t t-mono" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--accent)">4</text>
+<path d="M270 126 v6 H378 v-6" fill="none" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="324.0" y="150" class="t t-s" text-anchor="middle" style="font-family:var(--f-mono)">4+0+0</text>
+<text x="324.0" y="172" class="t t-mono" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--accent)">4</text>
+<text x="391" y="172" class="t t-mono" text-anchor="start" style="font-size:20px;font-weight:700">= 644</text>
+<text x="20" y="220" class="t t-s t-b" text-anchor="start">Programa o carpeta: rwxr-xr-x</text>
+<text x="37.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">4</text>
+<rect x="20" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="37.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">r</text>
+<text x="74.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">2</text>
+<rect x="57" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="74.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">w</text>
+<text x="111.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">1</text>
+<rect x="94" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="111.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">x</text>
+<text x="162.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">4</text>
+<rect x="145" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="162.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">r</text>
+<text x="199.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">2</text>
+<rect x="182" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="199.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">-</text>
+<text x="236.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">1</text>
+<rect x="219" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="236.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">x</text>
+<text x="287.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">4</text>
+<rect x="270" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="287.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">r</text>
+<text x="324.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">2</text>
+<rect x="307" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="324.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">-</text>
+<text x="361.0" y="242" class="t t-s t-m" text-anchor="middle" style="font-family:var(--f-mono)">1</text>
+<rect x="344" y="250" width="34" height="36" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="361.0" y="274" class="t t-mono" text-anchor="middle" style="font-size:16px">x</text>
+<path d="M20 296 v6 H128 v-6" fill="none" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="74.0" y="320" class="t t-s" text-anchor="middle" style="font-family:var(--f-mono)">4+2+1</text>
+<text x="74.0" y="342" class="t t-mono" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--accent)">7</text>
+<path d="M145 296 v6 H253 v-6" fill="none" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="199.0" y="320" class="t t-s" text-anchor="middle" style="font-family:var(--f-mono)">4+0+1</text>
+<text x="199.0" y="342" class="t t-mono" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--accent)">5</text>
+<path d="M270 296 v6 H378 v-6" fill="none" style="stroke:var(--muted);stroke-width:1.8"/>
+<text x="324.0" y="320" class="t t-s" text-anchor="middle" style="font-family:var(--f-mono)">4+0+1</text>
+<text x="324.0" y="342" class="t t-mono" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--accent)">5</text>
+<text x="391" y="342" class="t t-mono" text-anchor="start" style="font-size:20px;font-weight:700">= 755</text>
+<rect x="520" y="44" width="360" height="380" rx="6" class="caja" style=";"/>
+<text x="534" y="68" class="t t-b" text-anchor="start">Los valores que más verás</text>
+<rect x="534" y="84" width="332" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="548" y="114" class="t t-mono" text-anchor="start" style="font-size:18px;font-weight:700">644</text>
+<text x="610" y="104" class="t t-mono" text-anchor="start" style="font-size:12px">rw-r--r--</text>
+<text x="610" y="121" class="t t-s t-m" text-anchor="start">un documento</text>
+<rect x="534" y="140" width="332" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="548" y="170" class="t t-mono" text-anchor="start" style="font-size:18px;font-weight:700">755</text>
+<text x="610" y="160" class="t t-mono" text-anchor="start" style="font-size:12px">rwxr-xr-x</text>
+<text x="610" y="177" class="t t-s t-m" text-anchor="start">un script o una carpeta</text>
+<rect x="534" y="196" width="332" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="548" y="226" class="t t-mono" text-anchor="start" style="font-size:18px;font-weight:700">600</text>
+<text x="610" y="216" class="t t-mono" text-anchor="start" style="font-size:12px">rw-------</text>
+<text x="610" y="233" class="t t-s t-m" text-anchor="start">algo privado (una clave)</text>
+<rect x="534" y="252" width="332" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="548" y="282" class="t t-mono" text-anchor="start" style="font-size:18px;font-weight:700">700</text>
+<text x="610" y="272" class="t t-mono" text-anchor="start" style="font-size:12px">rwx------</text>
+<text x="610" y="289" class="t t-s t-m" text-anchor="start">una carpeta privada</text>
+<rect x="534" y="308" width="332" height="46" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="548" y="338" class="t t-mono" text-anchor="start" style="font-size:18px;font-weight:700">444</text>
+<text x="610" y="328" class="t t-mono" text-anchor="start" style="font-size:12px">r--r--r--</text>
+<text x="610" y="345" class="t t-s t-m" text-anchor="start">solo lectura para todos</text>
+<rect x="534" y="364" width="332" height="46" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="548" y="394" class="t t-mono" text-anchor="start" style="font-size:18px;font-weight:700">777</text>
+<text x="610" y="384" class="t t-mono" text-anchor="start" style="font-size:12px">rwxrwxrwx</text>
+<text x="610" y="401" class="t t-s t-m" text-anchor="start">todos pueden todo: evítalo</text>
+</svg></div><figcaption><b>De letras a números.</b> Cada cifra octal (en base 8, porque la cifra más alta es 7) suma los pesos 4, 2 y 1 de <code>r</code>, <code>w</code> y <code>x</code>. <code>rw-r--r--</code> se convierte en 6, 4 y 4: <code>644</code>. <code>rwxr-xr-x</code> es 7, 5 y 5: <code>755</code>. A la derecha, los cinco valores que más verás.</figcaption></figure><div class="prose"><p>Con eso, los números repetidos dejan de ser un misterio:</p><ul><li><b><code>644</code></b> (<code>rw-r--r--</code>): el dueño lee y escribe, todos los demás solo leen. El valor normal de un documento.</li><li><b><code>755</code></b> (<code>rwxr-xr-x</code>): el dueño hace todo, los demás leen y ejecutan. El valor normal de un programa, de un script o de una carpeta (sin <code>x</code>, nadie entraría).</li><li><b><code>600</code></b> (<code>rw-------</code>): solo el dueño. El valor de lo privado: una clave de <b>SSH</b> (<i>Secure Shell</i>, la herramienta para entrar a otro equipo por la red), por ejemplo.</li><li><b><code>700</code></b> (<code>rwx------</code>): una carpeta privada.</li><li><b><code>444</code></b> (<code>r--r--r--</code>): solo lectura para todos.</li><li><b><code>777</code></b> (<code>rwxrwxrwx</code>): todos lo pueden todo. Casi nunca es la respuesta correcta; es la «solución» que se copia de un foro cuando algo da error de permisos, y por eso conviene reconocerla y desconfiar.</li></ul><p>Los archivos nuevos no nacen con permisos al azar: una configuración del sistema llamada <b>máscara</b> (<code>umask</code>) decide cuáles quitar. Lo habitual es que un archivo nuevo nazca <code>644</code> y una carpeta nueva <code>755</code>.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Calculadora de permisos: marca casillas <code>rwx</code> y mira la notación octal y la de <code>ls -l</code>, y al revés</h3></div><p class="hint">Marca o desmarca las nueve casillas y mira cómo cambian el número y el texto de <code>ls -l</code>. También puedes escribir tres cifras (<code>640</code>), la línea de nueve letras o un comando de <code>chmod</code> en forma simbólica (<code>g+w</code>, <code>a-w</code>, <code>u=rwx,go=rx</code>) y aplicarlo sobre lo que está marcado.</p><style>
+[id="08-lab-1"] .c8l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="08-lab-1"] .c8l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="08-lab-1"] .c8l1-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;align-items:start}
+[id="08-lab-1"] .c8l1-tab{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:center;font:600 .85rem var(--f-display)}
+[id="08-lab-1"] .c8l1-cab{text-align:center;padding:4px 6px;border-radius:6px;font-weight:700}
+[id="08-lab-1"] .c8l1-cab.u,[id="08-lab-1"] .c8l1-cel.u.on{background:var(--accent-soft);border-color:var(--accent)}
+[id="08-lab-1"] .c8l1-cab.g,[id="08-lab-1"] .c8l1-cel.g.on{background:var(--good-soft);border-color:var(--good)}
+[id="08-lab-1"] .c8l1-cab.o,[id="08-lab-1"] .c8l1-cel.o.on{background:var(--warm-soft);border-color:var(--warm)}
+[id="08-lab-1"] .c8l1-cab.u{color:var(--accent)}
+[id="08-lab-1"] .c8l1-cab.g{color:var(--good)}
+[id="08-lab-1"] .c8l1-cab.o{color:var(--warm)}
+[id="08-lab-1"] .c8l1-lado{color:var(--muted);font-weight:600;padding-right:4px}
+[id="08-lab-1"] .c8l1-lado small{display:block;font-weight:500;font-size:.72rem}
+[id="08-lab-1"] .c8l1-cel{display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 4px;cursor:pointer;font:700 1rem var(--f-mono);min-height:44px}
+[id="08-lab-1"] .c8l1-cel input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
+[id="08-lab-1"] .c8l1-cel:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+[id="08-lab-1"] .c8l1-grande{font:700 clamp(1.3rem,5.5vw,2rem) var(--f-mono);letter-spacing:.02em;white-space:nowrap;overflow-x:auto;padding:4px 0}
+[id="08-lab-1"] .c8l1-grande .t{color:var(--muted)}
+[id="08-lab-1"] .c8l1-grande .u{color:var(--accent)}
+[id="08-lab-1"] .c8l1-grande .g{color:var(--good)}
+[id="08-lab-1"] .c8l1-grande .o{color:var(--warm)}
+[id="08-lab-1"] .c8l1-oct{font:700 clamp(1.5rem,6vw,2.3rem) var(--f-mono);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+[id="08-lab-1"] .c8l1-oct span.c{display:inline-block}
+[id="08-lab-1"] .c8l1-sum{font:500 .8rem var(--f-mono);color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-top:2px}
+[id="08-lab-1"] .c8l1-cmd{font:600 .9rem var(--f-mono);background:var(--ink);color:var(--paper);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+[id="08-lab-1"] .c8l1-ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+[id="08-lab-1"] .c8l1-ent label{display:grid;gap:4px;font:600 .8rem var(--f-display);color:var(--muted)}
+[id="08-lab-1"] .c8l1-ent input[type=text]{font:600 1rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+[id="08-lab-1"] .c8l1-ent input[type=text].mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="08-lab-1"] .c8l1-ap{display:flex;gap:6px}
+[id="08-lab-1"] .c8l1-ap input{flex:1;min-width:0}
+[id="08-lab-1"] .c8l1-pre{display:flex;flex-wrap:wrap;gap:6px}
+[id="08-lab-1"] .c8l1-pre button{font-family:var(--f-mono)}
+[id="08-lab-1"] .c8l1-lis{list-style:none;margin:0;padding:0;display:grid;gap:5px;font:500 .88rem var(--f-display)}
+[id="08-lab-1"] .c8l1-lis li{padding:5px 9px;border-radius:6px;background:var(--paper);border-left:4px solid var(--line)}
+[id="08-lab-1"] .c8l1-lis li.u{border-left-color:var(--accent)}
+[id="08-lab-1"] .c8l1-lis li.g{border-left-color:var(--good)}
+[id="08-lab-1"] .c8l1-lis li.o{border-left-color:var(--warm)}
+[id="08-lab-1"] .c8l1-lis b{font-weight:700}
+</style>
+<div class="opciones">
+  <label>Qué es el objeto
+    <select id="c8l1-tipo"><option value="-" selected>Un archivo (notas.txt)</option><option value="d">Una carpeta (documentos)</option></select>
+  </label>
+</div>
+<div class="c8l1-fila" style="margin-top:12px">
+  <div class="c8l1-caja">
+    <span class="c8l1-rot">Marca los permisos</span>
+    <div class="c8l1-tab" id="c8l1-tab" role="group" aria-label="Casillas de permisos por público"></div>
+  </div>
+  <div class="c8l1-caja">
+    <span class="c8l1-rot">Lo que muestra el sistema</span>
+    <div class="c8l1-grande" id="c8l1-ls" aria-label="Notación de ls -l"></div>
+    <div class="c8l1-oct" id="c8l1-oct" aria-label="Notación octal"></div>
+    <div class="c8l1-sum" id="c8l1-sum"></div>
+    <div class="c8l1-cmd" id="c8l1-cmd" style="margin-top:8px"></div>
+  </div>
+</div>
+<div class="c8l1-caja" style="margin-top:12px">
+  <span class="c8l1-rot">Escribe en otro idioma y mira cómo se marcan las casillas</span>
+  <div class="c8l1-ent">
+    <label>Tres cifras octales
+      <input type="text" id="c8l1-in-oct" inputmode="numeric" maxlength="3" autocomplete="off" spellcheck="false" placeholder="640">
+    </label>
+    <label>Las nueve letras (con o sin el tipo)
+      <input type="text" id="c8l1-in-ls" maxlength="10" autocomplete="off" spellcheck="false" placeholder="rw-r-----">
+    </label>
+    <label>chmod simbólico sobre lo marcado
+      <span class="c8l1-ap"><input type="text" id="c8l1-in-sim" maxlength="24" autocomplete="off" spellcheck="false" placeholder="g+w,o-r"><button type="button" class="primary" id="c8l1-ap">Aplicar</button></span>
+    </label>
+  </div>
+  <div class="c8l1-pre" style="margin-top:10px" role="group" aria-label="Valores de ejemplo">
+    <button type="button" data-p="644">644</button><button type="button" data-p="755">755</button><button type="button" data-p="600">600</button><button type="button" data-p="700">700</button><button type="button" data-p="444">444</button><button type="button" data-p="777">777</button><button type="button" data-p="000">000</button>
+  </div>
+</div>
+<div class="c8l1-caja" style="margin-top:12px">
+  <span class="c8l1-rot">Qué puede hacer cada público</span>
+  <ul class="c8l1-lis" id="c8l1-lis"></ul>
+</div>
+<div class="readout texto" id="c8l1-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Todo es simulado: no cambia ningún archivo de tu equipo. Prueba <code>g+w</code>, <code>a-w</code>, <code>u=rwx,go=rx</code> o <code>+x</code> en el cuadro de <code>chmod</code>: sin letra de público, <code>+x</code> vale para todos. Una cifra mal escrita (por ejemplo un <code>8</code>) se marca en rojo y no cambia nada.</p></div></section>
+<section><h2>Cambiar permisos en tu carpeta: <code>chmod</code> y <code>chown</code></h2><div class="prose"><p>El comando para cambiar permisos es <code>chmod</code> (<i>change mode</i>, cambiar el modo; el «modo» es el nombre técnico del conjunto de permisos). Acepta los dos idiomas que ya conoces:</p><div class="cmds"><div class="cmd-panel" data-so="mac linux"><p class="cmd-nota">macOS y Linux</p><div class="cmd-l"><code>chmod 644 notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>chmod u+x reporte.sh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>chmod go-w notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>chmod a-w notas.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>reporte.sh</code> es un <b>script imaginario</b>: no viene en tu carpeta <code>oficina</code>; está aquí solo para mostrar la forma del comando.</p><ul><li><b>Octal:</b> <code>chmod 644 notas.txt</code> deja <b>exactamente</b> esos permisos.</li><li><b>Simbólico:</b> una letra de público (<code>u</code> dueño, <code>g</code> grupo, <code>o</code> otros, <code>a</code> todos), un operador (<code>+</code> agrega, <code>-</code> quita, <code>=</code> fija) y los permisos. <code>u+x</code> agrega ejecución al dueño sin tocar lo demás; <code>go-w</code> quita la escritura al grupo y a otros; <code>a-w</code> se la quita a todos. Lo simbólico es más seguro cuando solo quieres cambiar una cosa y no recuerdas el resto.</li></ul><p>Dos precauciones. Con <code>-R</code> (recursivo) <code>chmod</code> cambia <b>toda una carpeta con todo lo que hay dentro</b>: ensáyalo primero sobre un archivo. Y que un script sea ejecutable es solo <code>chmod +x</code>; el capítulo de <a href="13-scripts-de-bash.html">scripts de Bash</a> lo usa.</p><p>Hay un segundo comando, <code>chown</code> (<i>change owner</i>, cambiar el dueño):</p><div class="cmds"><div class="cmd-panel" data-so="mac linux"><p class="cmd-nota">macOS y Linux (se muestra; no lo ejecutes en la práctica)</p><div class="cmd-l"><code>sudo chown usuario:ventas notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>sudo chgrp ventas notas.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Cambiar el <b>dueño</b> de un archivo exige ser <code>root</code>: si cualquiera pudiera regalarle sus archivos a otro, podría llenar la cuenta de un compañero con basura. Cambiar solo el <b>grupo</b> (<code>chgrp</code>) lo puede hacer el dueño, pero únicamente hacia un grupo al que él mismo pertenece. En este curso no cambiarás dueños: lo importante es reconocer los comandos.</p><p>En Windows no hay <code>chmod</code>: los permisos son otra cosa, que ves en la sección siguiente. Para lo más simple, el atributo de solo lectura, PowerShell tiene su propia propiedad:</p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows</p><div class="cmd-l"><code>Set-ItemProperty notas.txt IsReadOnly $true</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-ItemProperty notas.txt IsReadOnly $false</code><button type="button" class="copiar">Copiar</button></div></div></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Quita el permiso de escritura a un archivo de <code>oficina/</code>, intenta cambiarlo y devuélvelo</h3></div><p>Trabajas en tu carpeta <code>oficina</code>, con <code>notas.txt</code>: el archivo queda protegido un momento y vuelve a como estaba. No necesitas permisos especiales.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-ChildItem notas.txt | Format-List Name, Mode</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-ItemProperty notas.txt IsReadOnly $true</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem notas.txt | Format-List Name, Mode</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Add-Content notas.txt "una linea de prueba"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Set-ItemProperty notas.txt IsReadOnly $false</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem notas.txt | Format-List Name, Mode</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ls -l notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>chmod a-w notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo "una linea de prueba" &gt;&gt; notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -l notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>chmod 644 notas.txt</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls -l notas.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Como el intento de escribir falla, <code>notas.txt</code> no cambia: queda exactamente como estaba. En PowerShell el error se imprime y el siguiente comando corre igual. En macOS y Linux, si el primer <code>ls -l</code> mostró otros permisos que <code>-rw-r--r--</code>, vuelve a esos con <code>chmod</code> en lugar de <code>644</code>.</p><p><b>Qué observar:</b> el primer intento de escribir falla con un mensaje (<code>Permission denied</code> en Bash, <code>Access to the path … is denied</code> en PowerShell) y al final el archivo vuelve a quedar como estaba (en Windows, <code>Mode</code> pasa de <code>-a---</code> a <code>-ar--</code>, con la <code>r</code> de solo lectura, y regresa a <code>-a---</code>; en macOS y Linux, el último <code>ls -l</code> vuelve a <code>-rw-r--r--</code>). El sistema protegió el archivo <b>incluso de su dueño</b>: quitar el permiso de escritura es una forma barata de evitar un accidente. Fíjate también en que no necesitaste ser administrador para ponerlo ni para quitarlo: el dueño manda sobre sus archivos.</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Tres usuarios contra un archivo: cambia los permisos y mira quién puede leerlo, cambiarlo o ejecutarlo</h3></div><p class="hint">Tres actores (tú, que eres el dueño; alguien de tu grupo <code>ventas</code>, y cualquier otro) intentan leer, cambiar y ejecutar un archivo o una carpeta. Cambia los permisos y mira quién gana cada intento, con el público que el sistema aplica y por qué. Prueba el caso <code>066</code> y mira qué le pasa al dueño.</p><style>
+[id="08-lab-2"] .c8l2-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="08-lab-2"] .c8l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="08-lab-2"] .c8l2-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+[id="08-lab-2"] .c8l2-perm{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:5px;align-items:center;font:600 .82rem var(--f-display)}
+[id="08-lab-2"] .c8l2-ph{text-align:center;padding:3px;border-radius:6px;font-weight:700}
+[id="08-lab-2"] .c8l2-ph.u,[id="08-lab-2"] .c8l2-pc.u.on{background:var(--accent-soft);border-color:var(--accent)}
+[id="08-lab-2"] .c8l2-ph.g,[id="08-lab-2"] .c8l2-pc.g.on{background:var(--good-soft);border-color:var(--good)}
+[id="08-lab-2"] .c8l2-ph.o,[id="08-lab-2"] .c8l2-pc.o.on{background:var(--warm-soft);border-color:var(--warm)}
+[id="08-lab-2"] .c8l2-pl{color:var(--muted);padding-right:4px}
+[id="08-lab-2"] .c8l2-pc{display:flex;align-items:center;justify-content:center;gap:5px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 2px;cursor:pointer;font:700 .95rem var(--f-mono);min-height:40px}
+[id="08-lab-2"] .c8l2-pc input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+[id="08-lab-2"] .c8l2-pc:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+[id="08-lab-2"] .c8l2-ls{font:700 1.45rem var(--f-mono);white-space:nowrap;overflow-x:auto}
+[id="08-lab-2"] .c8l2-ls .t{color:var(--muted)}
+[id="08-lab-2"] .c8l2-ls .u{color:var(--accent)}
+[id="08-lab-2"] .c8l2-ls .g{color:var(--good)}
+[id="08-lab-2"] .c8l2-ls .o{color:var(--warm)}
+[id="08-lab-2"] .c8l2-ls .d{opacity:.3}
+[id="08-lab-2"] .c8l2-pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+[id="08-lab-2"] .c8l2-pre button{text-align:left}
+[id="08-lab-2"] .c8l2-mat{display:grid;grid-template-columns:minmax(120px,1.5fr) repeat(3,minmax(78px,1fr));gap:6px;align-items:stretch;min-width:480px}
+[id="08-lab-2"] .c8l2-ov{overflow-x:auto}
+[id="08-lab-2"] .c8l2-cab{font:700 .78rem var(--f-display);color:var(--muted);text-align:center;align-self:end;padding:2px}
+[id="08-lab-2"] .c8l2-act{border:1.5px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--paper);font:600 .85rem var(--f-display);text-align:left;cursor:pointer;display:grid;gap:2px}
+[id="08-lab-2"] .c8l2-act small{font:500 .74rem var(--f-mono);color:var(--muted)}
+[id="08-lab-2"] .c8l2-act[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+[id="08-lab-2"] .c8l2-act[aria-pressed="true"] small{color:var(--paper);opacity:.8}
+[id="08-lab-2"] .c8l2-res{border:1.5px solid var(--line);border-radius:8px;padding:6px 4px;font:700 1.15rem var(--f-display);cursor:pointer;display:grid;place-items:center;min-height:44px;background:var(--paper);color:var(--ink)}
+[id="08-lab-2"] .c8l2-res.si{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+[id="08-lab-2"] .c8l2-res.no{background:var(--warm-soft);border-color:var(--warm);color:var(--warm)}
+[id="08-lab-2"] .c8l2-res.sel{outline:3px solid var(--ink);outline-offset:1px}
+[id="08-lab-2"] .c8l2-res small{display:block;font:600 .62rem var(--f-display);text-transform:uppercase;letter-spacing:.05em}
+[id="08-lab-2"] .c8l2-term{background:#0f1524;color:#e5eaf6;border-radius:8px;padding:10px 12px;font:500 .86rem/1.5 var(--f-mono);min-height:4.2em;overflow-x:auto}
+[id="08-lab-2"] .c8l2-term .p{color:#9ba6c3}
+[id="08-lab-2"] .c8l2-term .c{color:#8aa4ff}
+[id="08-lab-2"] .c8l2-term .e{color:#ff8166}
+[id="08-lab-2"] .c8l2-term .k{color:#55cf98}
+[id="08-lab-2"] .c8l2-tira{display:flex;gap:6px;font:700 1rem var(--f-mono);flex-wrap:wrap;align-items:center}
+[id="08-lab-2"] .c8l2-tri{padding:4px 10px;border-radius:7px;border:2px solid var(--line);opacity:.35}
+[id="08-lab-2"] .c8l2-tri.on{opacity:1}
+[id="08-lab-2"] .c8l2-tri.u.on{background:var(--accent-soft);border-color:var(--accent)}
+[id="08-lab-2"] .c8l2-tri.g.on{background:var(--good-soft);border-color:var(--good)}
+[id="08-lab-2"] .c8l2-tri.o.on{background:var(--warm-soft);border-color:var(--warm)}
+[id="08-lab-2"] .c8l2-nota{font:500 .85rem var(--f-display);color:var(--muted);margin-top:6px}
+</style>
+<div class="opciones">
+  <label>Qué intentan abrir
+    <select id="c8l2-obj">
+      <option value="doc" selected>Un documento: notas.txt</option>
+      <option value="script">Un script imaginario: reporte.sh</option>
+      <option value="dir">Una carpeta: documentos</option>
+    </select>
+  </label>
+  <label>Quién más aparece
+    <select id="c8l2-root"><option value="no" selected>Solo los tres de siempre</option><option value="si">Y también el administrador (root)</option></select>
+  </label>
+</div>
+<div class="c8l2-fila" style="margin-top:12px">
+  <div class="c8l2-caja">
+    <span class="c8l2-rot">Los permisos del objeto (dueño: usuario, grupo: ventas)</span>
+    <div class="c8l2-perm" id="c8l2-perm" role="group" aria-label="Casillas de permisos por público"></div>
+    <div class="c8l2-pre" role="group" aria-label="Valores de ejemplo">
+      <button type="button" data-p="644">644 · como llega</button>
+      <button type="button" data-p="444">444 · solo lectura</button>
+      <button type="button" data-p="600">600 · privado</button>
+      <button type="button" data-p="664">664 · el grupo escribe</button>
+      <button type="button" data-p="755">755 · script</button>
+      <button type="button" data-p="066">066 · la trampa</button>
+      <button type="button" data-p="777">777 · todos todo</button>
+    </div>
+  </div>
+  <div class="c8l2-caja">
+    <span class="c8l2-rot">Como lo ve <code>ls -l</code> y qué trío mira el sistema</span>
+    <div class="c8l2-ls" id="c8l2-ls" aria-label="Notación de ls -l"></div>
+    <div class="c8l2-tira" id="c8l2-tira" style="margin-top:8px"></div>
+    <div class="c8l2-nota" id="c8l2-nota"></div>
+  </div>
+</div>
+<div class="c8l2-caja" style="margin-top:12px">
+  <span class="c8l2-rot">Quién puede qué: toca una fila para elegir quién eres y una casilla para intentarlo</span>
+  <div class="c8l2-ov"><div class="c8l2-mat" id="c8l2-mat" role="group" aria-label="Quién puede leer, cambiar y ejecutar"></div></div>
+</div>
+<div class="c8l2-caja" style="margin-top:12px">
+  <span class="c8l2-rot">Lo que respondería la terminal</span>
+  <div class="c8l2-term" id="c8l2-term" aria-live="polite"></div>
+</div>
+<div class="readout texto" id="c8l2-out" aria-live="polite"><span>Cargando…</span></div>
+<p class="hint">Todo es simulado. Prueba el caso <code>066</code>: tú eres el dueño y además perteneces al grupo, pero el sistema solo mira el trío del dueño (<code>---</code>) y te niega todo, mientras el grupo y los demás pueden escribir. Con la carpeta, mira que borrar y crear dependen de la <code>w</code> de la carpeta y que sin <code>x</code> nadie puede entrar.</p></div></section>
+<section><h2>Las listas de control de acceso de Windows: <code>Get-Acl</code> e <code>icacls</code></h2><div class="prose"><p>Windows no usa tres públicos fijos. Cada archivo tiene una <b>lista de control de acceso</b> (<i>ACL</i>, <i>Access Control List</i>): una lista de <b>entradas</b> (<i>ACE</i>, <i>Access Control Entry</i>), y cada una dice «a este usuario o grupo, <b>permitir</b> o <b>negar</b> estas acciones». Puede haber tantas entradas como haga falta: una para ti, una para Contabilidad, una para el sistema. Es más flexible que <code>rwx</code> para tres públicos, y también más difícil de leer.</p></div><figure class="fig fig-comparacion" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 500" style="min-width:760px" role="img" aria-label="Dos modelos de permisos. A la izquierda, Unix: tres públicos fijos, dueño, grupo y otros, con tres permisos cada uno. A la derecha, Windows: una lista de control de acceso con tantas entradas como haga falta; cada entrada nombra un usuario o grupo, dice permitir o negar y los derechos, y la entrada de negar gana. Abajo, cómo se lee un renglón de icacls: nombre del usuario o grupo, indicador de herencia entre paréntesis y la clave de derechos, por ejemplo F de control total." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f84-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f84-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f84-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f84-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f84-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<rect x="20" y="20" width="420" height="270" rx="6" class="caja" style=";"/>
+<text x="34" y="44" class="t t-b" text-anchor="start">Unix: tres públicos fijos</text>
+<rect x="34" y="64" width="392" height="46" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="50" y="93" class="t t-b" text-anchor="start">dueño</text>
+<text x="150" y="93" class="t t-mono" text-anchor="start" style="font-size:16px">rw-</text>
+<text x="240" y="93" class="t t-s" text-anchor="start">lee y escribe</text>
+<rect x="34" y="120" width="392" height="46" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="50" y="149" class="t t-b" text-anchor="start">grupo</text>
+<text x="150" y="149" class="t t-mono" text-anchor="start" style="font-size:16px">r--</text>
+<text x="240" y="149" class="t t-s" text-anchor="start">solo lee</text>
+<rect x="34" y="176" width="392" height="46" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="50" y="205" class="t t-b" text-anchor="start">otros</text>
+<text x="150" y="205" class="t t-mono" text-anchor="start" style="font-size:16px">r--</text>
+<text x="240" y="205" class="t t-s" text-anchor="start">solo lee</text>
+<text x="34" y="252" class="t t-s" text-anchor="start">Siempre tres filas; el sistema elige UNA.</text>
+<text x="34" y="272" class="t t-s t-m" text-anchor="start">Alcanza para casi todo el trabajo diario.</text>
+<rect x="460" y="20" width="420" height="270" rx="6" class="caja" style=";"/>
+<text x="474" y="44" class="t t-b" text-anchor="start">Windows: una lista de entradas (ACL)</text>
+<rect x="474" y="60" width="392" height="38" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="488" y="84" class="t t-s t-b" text-anchor="start">usuario</text>
+<text x="660" y="84" class="t t-s" text-anchor="start">Permitir</text>
+<text x="724" y="84" class="t t-s" text-anchor="start">F  control total</text>
+<rect x="474" y="106" width="392" height="38" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="488" y="130" class="t t-s t-b" text-anchor="start">BUILTIN\Administrators</text>
+<text x="660" y="130" class="t t-s" text-anchor="start">Permitir</text>
+<text x="724" y="130" class="t t-s" text-anchor="start">F  control total</text>
+<rect x="474" y="152" width="392" height="38" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="488" y="176" class="t t-s t-b" text-anchor="start">BUILTIN\Users</text>
+<text x="660" y="176" class="t t-s" text-anchor="start">Permitir</text>
+<text x="724" y="176" class="t t-s" text-anchor="start">RX  leer y ejecutar</text>
+<rect x="474" y="198" width="392" height="38" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="488" y="222" class="t t-s t-b" text-anchor="start">un grupo cualquiera</text>
+<text x="660" y="222" class="t t-s" text-anchor="start">Negar</text>
+<text x="724" y="222" class="t t-s" text-anchor="start">W  escribir</text>
+<text x="474" y="262" class="t t-s" text-anchor="start">Tantas entradas como hagan falta; una de negar gana.</text>
+<text x="474" y="280" class="t t-s t-m" text-anchor="start">Se hereda de la carpeta que contiene el archivo.</text>
+<rect x="20" y="312" width="860" height="176" rx="6" class="caja" style=";"/>
+<text x="34" y="336" class="t t-b" text-anchor="start">Cómo se lee un renglón de icacls</text>
+<text x="450" y="356" class="t t-s" text-anchor="start">(F): derechos. F control total, M modificar,</text>
+<text x="450" y="372" class="t t-s t-m" text-anchor="start">RX leer y ejecutar, R leer, W escribir.</text>
+<path d="M446 364 H365 V388" fill="none" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f84-muted)"/>
+<text x="40" y="404" class="t t-mono" textLength="340" lengthAdjust="spacing" style="font-size:17px;font-weight:700">notas.txt OFICINA-PC\usuario:(I)(F)</text>
+<line x1="224" y1="412" x2="224" y2="432" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f84-muted)"/>
+<text x="40" y="450" class="t t-s" text-anchor="start">El nombre del usuario o grupo</text>
+<text x="40" y="466" class="t t-s t-m" text-anchor="start">al que se refiere la entrada</text>
+<line x1="335" y1="412" x2="335" y2="432" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f84-muted)"/>
+<text x="300" y="450" class="t t-s" text-anchor="start">(I): heredado,</text>
+<text x="300" y="466" class="t t-s t-m" text-anchor="start">viene de la carpeta</text>
+<text x="450" y="450" class="t t-s t-m" text-anchor="start">En una carpeta: (OI) pasa la entrada a los archivos</text>
+<text x="450" y="466" class="t t-s t-m" text-anchor="start">y (CI) a las subcarpetas.</text>
+</svg></div><figcaption><b>Tres públicos fijos frente a una lista de entradas.</b> A la izquierda, los permisos de Unix: tres bloques de <code>rwx</code>. A la derecha, una ACL de Windows: una lista de entradas, cada una con un usuario o grupo, permitir o negar, y los derechos. Debajo, cómo se lee un renglón de <code>icacls</code>: el nombre, los indicadores de herencia entre paréntesis y la sigla de los derechos.</figcaption></figure><div class="prose"><p>Dos formas de verla desde PowerShell, y una tercera clásica:</p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows</p><div class="cmd-l"><code>Get-Acl notas.txt | Format-List</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>icacls notas.txt</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>Get-Acl</code> devuelve el objeto de seguridad del archivo y <code>Format-List</code> lo despliega. Los renglones relevantes son <code>Owner</code> (el dueño) y <code>Access</code> (las entradas, una por línea). <code>icacls</code> es el programa clásico y muestra lo mismo más compacto:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">notas.txt OFICINA-PC\usuario:(I)(F)</span>
+<span class="ln">          BUILTIN\Administrators:(I)(F)</span>
+<span class="ln">          NT AUTHORITY\SYSTEM:(I)(F)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se lee así: «el usuario <code>usuario</code> tiene control total, el grupo de administradores también, y el sistema también». Lo que va entre paréntesis son claves:</p><div class="tbl"><table><thead><tr><th>Clave</th><th>Significa</th></tr></thead><tbody><tr><td><code>F</code></td><td>control total (<i>Full</i>)</td></tr><tr><td><code>M</code></td><td>modificar (<i>Modify</i>): leer, escribir y borrar</td></tr><tr><td><code>RX</code></td><td>leer y ejecutar</td></tr><tr><td><code>R</code></td><td>solo leer</td></tr><tr><td><code>W</code></td><td>solo escribir</td></tr><tr><td><code>(I)</code></td><td>heredado (<i>Inherited</i>) de la carpeta que contiene el archivo</td></tr><tr><td><code>(OI)</code> <code>(CI)</code></td><td>en una carpeta: la entrada pasa a los archivos (<i>Object Inherit</i>) y a las subcarpetas (<i>Container Inherit</i>)</td></tr></tbody></table></div><p>La <b>herencia</b> es lo que hace manejable la lista: no se pone una entrada por archivo, sino que se pone una en la carpeta y todo lo que se crea después la hereda, que es lo que indica <code>(I)</code>. Además, una entrada de <b>negar</b> gana a una de permitir. En Windows el atributo de solo lectura que cambiaste con <code>IsReadOnly</code> es <b>otra</b> cosa: una marca del archivo, no una entrada de la ACL. Por eso <code>icacls</code> no cambia cuando lo activas, y por eso el sistema te impide escribir de todos modos.</p><p>macOS y Linux también pueden tener ACL (el <code>+</code> que viste al final de <code>ls -l</code>), con <code>getfacl</code> y <code>setfacl</code> en Linux y con <code>chmod +a</code> en macOS; se usan menos. El modelo de <code>rwx</code> alcanza para casi todo el trabajo diario.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Mira los permisos de un archivo del sistema que puedes leer pero no cambiar</h3></div><p><code>hosts</code> es el archivo donde el sistema guarda nombres de equipos y sus direcciones. Todos pueden leerlo y solo el administrador puede cambiarlo. Solo lo miras.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Acl C:\Windows\System32\drivers\etc\hosts | Format-List</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>icacls C:\Windows\System32\drivers\etc\hosts</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>ls -l /etc/hosts</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>id</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> quién es el dueño y qué puede hacer tu usuario. En macOS y Linux, el dueño es <code>root</code> y el archivo suele estar en <code>-rw-r--r--</code>: tú eres «otros» y solo lees. En Windows, el dueño es <code>NT AUTHORITY\SYSTEM</code>, <code>BUILTIN\Administrators</code> tiene control total y <code>BUILTIN\Users</code> tiene solo <code>RX</code>: tu cuenta normal cae en <code>Users</code>. Eso responde a la pregunta del capítulo: no necesitas ser administrador para <b>leer</b> el archivo, y no puedes cambiarlo sin elevar.</p></div></section>
+<section><h2><code>sudo</code> y «Ejecutar como administrador»: el principio de mínimo privilegio</h2><div class="prose"><p>Si el administrador puede todo, ¿por qué no trabajar siempre como administrador? Porque entonces <b>todo lo que corra</b> lo puede todo. Un error de tecleo al borrar (<code>rm -rf</code> en el lugar equivocado), un programa descargado con un virus o una página que aprovecha una falla del navegador: todos hacen el daño con la fuerza máxima en vez de con la tuya.</p></div><div class="analogia"><b>Imagínalo así</b><p>La llave maestra del edificio no se lleva colgada todo el día: se guarda en una caja, se saca para abrir <b>una puerta</b> y se vuelve a guardar. Si la pierdes, pierdes una puerta; si te la roban de un cuello, pierdes el edificio. A esa idea se le llama <b>principio de mínimo privilegio</b> (<i>principle of least privilege</i>): cada persona y cada programa tiene los permisos necesarios para su tarea y ninguno más.</p></div><div class="prose"><p>En la práctica funciona como un <b>ascensor de un solo comando</b>:</p></div><figure class="fig fig-flujo" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Elevar solo para un comando. Participantes: tú con tu sesión normal, sudo en macOS y Linux o el aviso del Control de cuentas de usuario en Windows, y el comando ya con permisos de administrador. Paso 1: escribes sudo y el comando. Paso 2: el sistema pide tu contraseña, o un clic en Sí en Windows. Paso 3: confirmas. Paso 4: se ejecuta solo ese comando como administrador. Paso 5: termina y tu sesión sigue siendo la normal. A la derecha, tres fases: sesión normal, elevación de un solo comando y de vuelta al mínimo privilegio." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f85-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f85-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f85-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="f85-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f85-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<rect x="50" y="20" width="200" height="52" rx="6" class="caja" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5;"/>
+<text x="150" y="44" class="t t-b" text-anchor="middle">Tú</text>
+<text x="150" y="62" class="t t-s t-m" text-anchor="middle">sesión normal</text>
+<line x1="150" y1="72" x2="150" y2="440" style="stroke:var(--line);stroke-width:1.3" stroke-dasharray="5 4"/>
+<rect x="310" y="20" width="200" height="52" rx="6" class="caja" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5;"/>
+<text x="410" y="44" class="t t-b" text-anchor="middle">sudo / aviso UAC</text>
+<text x="410" y="62" class="t t-s t-m" text-anchor="middle">pide confirmar</text>
+<line x1="410" y1="72" x2="410" y2="440" style="stroke:var(--line);stroke-width:1.3" stroke-dasharray="5 4"/>
+<rect x="570" y="20" width="200" height="52" rx="6" class="caja" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5;"/>
+<text x="670" y="44" class="t t-b" text-anchor="middle">El comando</text>
+<text x="670" y="62" class="t t-s t-m" text-anchor="middle">con permisos de administrador</text>
+<line x1="670" y1="72" x2="670" y2="440" style="stroke:var(--line);stroke-width:1.3" stroke-dasharray="5 4"/>
+<line x1="154" y1="110" x2="406" y2="110" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f85-muted)"/>
+<text x="280.0" y="102" class="t t-s" text-anchor="middle">sudo comando</text>
+<circle cx="172" cy="128" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="172" y="132" class="t t-s t-b" text-anchor="middle">1</text>
+<line x1="406" y1="170" x2="154" y2="170" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f85-warm)"/>
+<text x="280.0" y="162" class="t t-s" text-anchor="middle">¿tu contraseña? (Windows: ¿Sí / No?)</text>
+<circle cx="388" cy="188" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="388" y="192" class="t t-s t-b" text-anchor="middle">2</text>
+<line x1="154" y1="230" x2="406" y2="230" style="stroke:var(--muted);stroke-width:1.8" marker-end="url(#f85-muted)"/>
+<text x="280.0" y="222" class="t t-s" text-anchor="middle">tu contraseña (o clic en «Sí»)</text>
+<circle cx="172" cy="248" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="172" y="252" class="t t-s t-b" text-anchor="middle">3</text>
+<line x1="414" y1="290" x2="666" y2="290" style="stroke:var(--warm);stroke-width:1.8" marker-end="url(#f85-warm)"/>
+<text x="540.0" y="282" class="t t-s" text-anchor="middle">ejecuta solo este comando</text>
+<circle cx="432" cy="308" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="432" y="312" class="t t-s t-b" text-anchor="middle">4</text>
+<line x1="666" y1="350" x2="154" y2="350" style="stroke:var(--good);stroke-width:1.8" marker-end="url(#f85-good)"/>
+<text x="410.0" y="342" class="t t-s" text-anchor="middle">termina; tu sesión sigue siendo normal</text>
+<circle cx="648" cy="368" r="10" style="fill:var(--card);stroke:var(--ink);stroke-width:1.3"/>
+<text x="648" y="372" class="t t-s t-b" text-anchor="middle">5</text>
+<rect x="20" y="400" width="650" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="34" y="422" class="t t-s t-b" text-anchor="start">Mínimo privilegio: el poder de administrador existió durante un solo comando.</text>
+<text x="34" y="442" class="t t-s" text-anchor="start">Una terminal de administrador abierta toda la tarde lo daría para cada cosa que corra en ella.</text>
+<rect x="800" y="96" width="80" height="106" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="840" y="140" class="t t-xs t-b" text-anchor="middle">Usuario</text>
+<text x="840" y="154" class="t t-xs t-b" text-anchor="middle">normal</text>
+<rect x="800" y="210" width="80" height="110" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="840" y="256" class="t t-xs t-b" text-anchor="middle">Un solo</text>
+<text x="840" y="270" class="t t-xs t-b" text-anchor="middle">comando</text>
+<rect x="800" y="328" width="80" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="840" y="352" class="t t-xs t-b" text-anchor="middle">De vuelta</text>
+<text x="840" y="366" class="t t-xs t-b" text-anchor="middle">al mínimo</text>
+</svg></div><figcaption><b>Elevar solo para un comando.</b> Trabajas como usuario normal. Cuando un comando necesita más permisos, <code>sudo</code> (macOS y Linux) o el aviso de control de cuentas (Windows) te pide confirmar: tu contraseña, o un clic en «Sí». Ese único comando corre con la identidad de administrador, termina, y tu sesión sigue siendo la normal. Por eso conviene anteponer <code>sudo</code> a un comando y no abrir una terminal de administrador para toda la tarde.</figcaption></figure><div class="prose"><ul><li><b><code>sudo</code></b> (<i>superuser do</i>, «hacer como superusuario») ejecuta <b>un</b> comando con permisos de <code>root</code>. Te pide <b>tu</b> contraseña, no la de <code>root</code>, y solo funciona si tu usuario figura en su lista de autorizados (el archivo <code>/etc/sudoers</code>, que se edita con <code>visudo</code>). Recuerda tu autorización por unos minutos y luego vuelve a pedirla. Se usa así: <code>sudo apt update</code> en Linux. Es el mecanismo de elevación que más verás en macOS y Linux (existen otros, como <code>su</code> y <code>doas</code>).</li><li><b>«Ejecutar como administrador»</b> (<i>Run as administrator</i>), en Windows: al abrir PowerShell con esa opción, o al aceptar un aviso de <b>Control de cuentas de usuario</b> (<i>UAC</i>, <i>User Account Control</i>, que Windows trae desde Windows Vista, en 2007), el programa corre con el <b>token</b> (<i>access token</i>, la credencial de la sesión: la lista de quién eres y qué privilegios llevas) completo de administrador y no con el reducido. Windows 11 versión 24H2 y posteriores agregan además un comando <code>sudo</code> opcional, que hay que activar en la configuración.</li></ul><p><b>En este curso no usarás <code>sudo</code> ni «Ejecutar como administrador»</b>: todas las prácticas se hacen con tu usuario normal, dentro de tu carpeta. Cuando veas un tutorial que empieza con <code>sudo</code> o pide una terminal de administrador, vale la pena preguntarse qué necesita el comando y si lo puedes hacer sin elevar. Casi siempre, instalar algo <b>para ti</b> (en tu carpeta, con <code>pip install --user</code> o con <code>-Scope CurrentUser</code> en PowerShell) no requiere privilegios, y es la mejor opción.</p></div><div class="ml"><b>En la práctica</b><p>Cuando alguien intenta conectarse con SSH (que verás en el capítulo de <a href="11-la-red-desde-la-terminal.html">red</a>) usando una clave privada con permisos demasiado abiertos (por ejemplo <code>644</code>), el programa se niega con un mensaje que empieza así: «Permissions 0644 for '…' are too open» (permisos 0644 demasiado abiertos). No es un capricho: una clave que otros usuarios del equipo pueden leer ya no es secreta. La corrección es la de este capítulo, <code>chmod 600</code> sobre la clave, y el caso muestra que los permisos no son un detalle administrativo: forman parte de la seguridad de la herramienta.</p></div></section>
+<section><h2>La teoría de la protección está en Sistemas operativos</h2><div class="prose"><p>Este capítulo enseñó a <b>usar</b> los permisos desde la terminal. Por qué los sistemas operativos se diseñan así (dominios de protección, la matriz de acceso, listas frente a capacidades, <code>setuid</code> y el fallo clásico del «delegado confundido») es el tema del capítulo <a href="https://aaramirez.github.io/sistemas-operativos/14-seguridad-del-sistema.html" target="_blank" rel="noopener">Seguridad del sistema, en Sistemas operativos</a>. Y cómo aprovecha un atacante un permiso mal puesto o un <code>sudo</code> demasiado generoso está en <a href="https://aaramirez.github.io/seguridad-informatica/10-privilegios-y-aislamiento.html" target="_blank" rel="noopener">Privilegios y aislamiento, en Seguridad informática</a>. Aquí basta con la regla práctica.</p><p>El siguiente capítulo, <a href="09-procesos-y-servicios.html">procesos y servicios</a>, usa lo que acabas de ver: cada proceso corre a nombre de un usuario, y por eso puedes detener los tuyos pero no los de otro.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Trabaja con el <b>mínimo privilegio</b> y eleva solo para el comando que lo necesita. Tu usuario y tus grupos deciden qué puedes hacer: en Unix lo resumen nueve letras (<code>rwxr-xr-x</code>, o tres cifras como <code>755</code>) y en Windows, una lista de entradas. <code>whoami</code> o <code>id</code> dicen quién eres, <code>ls -l</code> o <code>icacls</code> dicen qué puedes, y <code>chmod</code> cambia lo tuyo.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cómo se lee <code>-rw-r--r--</code>?</summary><p>Es un archivo normal (<code>-</code>); el dueño puede leer y escribir (<code>rw-</code>); el grupo solo leer (<code>r--</code>); y los otros solo leer (<code>r--</code>). En octal, <code>644</code>.</p></details><details><summary>¿Cuál es el número octal de <code>rwxr-x---</code>?</summary><p>750: el dueño suma 4 + 2 + 1 = 7, el grupo 4 + 1 = 5 y los otros 0.</p></details><details><summary>Un archivo está en <code>---rw-rw-</code>. Eres su dueño y también perteneces a su grupo. ¿Puedes escribirlo?</summary><p>No. El sistema se queda con el primer público que te corresponde (el dueño), y el dueño no tiene ningún permiso; no pasa al grupo aunque ahí sí podrías.</p></details><details><summary>En macOS y Linux, ¿por qué se puede borrar un archivo que está en solo lectura?</summary><p>Porque borrar es quitar su nombre de la carpeta, y eso depende del permiso de escritura de la <b>carpeta</b>, no del archivo. (En Windows, el atributo de solo lectura sí frena <code>Remove-Item</code> si no se agrega <code>-Force</code>.)</p></details><details><summary>¿Por qué no conviene trabajar siempre como administrador, aunque sea cómodo?</summary><p>Porque cada programa y cada error heredan esa fuerza: un comando mal escrito o un programa malicioso puede cambiar o borrar todo el sistema. Con el mínimo privilegio, el daño posible se limita a lo que tu usuario puede tocar.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>Con la máscara <code>022</code>, ¿qué cuenta hace el sistema para que un archivo nuevo salga <code>644</code> y una carpeta nueva <code>755</code>? ¿Por qué ningún archivo nuevo nace con <code>x</code>?<small>Pista: busca «umask 022 explicado».</small></li><li>¿Para qué sirve el bit pegajoso (<i>sticky bit</i>, la <code>t</code> de <code>drwxrwxrwt</code>) en una carpeta como <code>/tmp</code>?<small>Pista: busca «sticky bit /tmp».</small></li><li>Una sola persona de otra área necesita leer una carpeta tuya y no quieres cambiar su grupo ni abrirla a todos. ¿Por qué una ACL resuelve eso y <code>chmod</code> no?<small>Pista: busca «setfacl usuario específico ejemplo».</small></li><li>En Windows, ¿qué es un nivel de integridad (<i>integrity level</i>) y por qué una sesión elevada tiene «High»?<small>Pista: busca «Windows mandatory integrity control».</small></li><li>¿Qué diferencia hay entre <code>su</code> y <code>sudo</code>?<small>Pista: busca «su vs sudo».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener">The Linux Command Line, de William Shotts: capítulo «Permissions» <small>el mejor libro gratuito de la terminal; el capítulo 9 trata permisos, en inglés</small></a><a class="vid" href="https://man7.org/linux/man-pages/man1/chmod.1.html" target="_blank" rel="noopener">Página <code>chmod</code> del manual de Linux <small>todas las formas de escribir un modo, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls" target="_blank" rel="noopener"><code>icacls</code>, en Microsoft Learn <small>cada clave de permiso y de herencia, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-acl" target="_blank" rel="noopener"><code>Get-Acl</code>, en Microsoft Learn <small>la lista de acceso como objeto de PowerShell, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/windows/advanced-settings/sudo/" target="_blank" rel="noopener">Sudo para Windows, en Microsoft Learn <small>el <code>sudo</code> de Windows 11 24H2 y sus modos, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="08-lab-1"]');
+const $=s=>raiz.querySelector(s);
+const PUB=[{k:'u',n:'Dueño',s:'usuario'},{k:'g',n:'Grupo',s:'ventas'},{k:'o',n:'Otros',s:'los demás'}];
+const LET=['r','w','x'];
+let bits=[1,1,0,1,0,0,1,0,0]; // rw-r--r--
+let cel=[];
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function montar(){
+  const tab=$('#c8l1-tab');tab.textContent='';
+  tab.appendChild(el('span'));
+  PUB.forEach(p=>{const h=el('span','c8l1-cab '+p.k,p.n);tab.appendChild(h);});
+  LET.forEach((l,j)=>{
+    const lado=el('span','c8l1-lado');lado.appendChild(document.createTextNode(l+' '));
+    const sm=el('small',null,nombre(l));lado.appendChild(sm);tab.appendChild(lado);
+    PUB.forEach((p,i)=>{
+      const lab=el('label','c8l1-cel '+p.k);
+      const cb=el('input');cb.type='checkbox';cb.setAttribute('aria-label',p.n+': '+nombre(l));
+      cb.addEventListener('change',()=>{bits[i*3+j]=cb.checked?1:0;pinta();});
+      lab.appendChild(cb);lab.appendChild(el('span',null,l));tab.appendChild(lab);
+      cel[i*3+j]={cb:cb,lab:lab};
+    });
+  });
+}
+function nombre(l){return {r:'leer',w:'escribir',x:'ejecutar'}[l];}
+function esDir(){return $('#c8l1-tipo').value==='d';}
+function cadena(){let s='';for(let i=0;i<9;i++)s+=bits[i]?LET[i%3]:'-';return s;}
+function cifras(){const c=[];for(let i=0;i<3;i++)c.push(bits[i*3]*4+bits[i*3+1]*2+bits[i*3+2]);return c;}
+function que(i,l){ // frase de lo que permite cada letra
+  const d=esDir();
+  if(l==='r')return d?'ver los nombres de lo que hay dentro':'leer el contenido';
+  if(l==='w')return d?'crear, borrar y renombrar lo de dentro (si además puede entrar)':'cambiar el contenido';
+  return d?'entrar con cd y llegar a lo de dentro':'ejecutarlo como programa o script';
+}
+function pinta(opts){
+  opts=opts||{};
+  const d=esDir();
+  bits.forEach((b,i)=>{cel[i].cb.checked=!!b;cel[i].lab.classList.toggle('on',!!b);});
+  const ls=$('#c8l1-ls');ls.textContent='';
+  ls.appendChild(el('span','t',d?'d':'-'));
+  PUB.forEach((p,i)=>ls.appendChild(el('span',p.k,cadena().slice(i*3,i*3+3))));
+  const c=cifras();
+  const oc=$('#c8l1-oct');oc.textContent='';
+  c.forEach((n,i)=>{const s=el('span','c '+PUB[i].k,String(n));s.style.color='var(--'+({u:'accent',g:'good',o:'warm'})[PUB[i].k]+')';oc.appendChild(s);});
+  const sm=$('#c8l1-sum');sm.textContent='';
+  c.forEach((n,i)=>{const t=[bits[i*3]?4:0,bits[i*3+1]?2:0,bits[i*3+2]?1:0];sm.appendChild(el('span',null,PUB[i].n.toLowerCase()+': '+t.join('+')+' = '+n));});
+  $('#c8l1-cmd').textContent='chmod '+c.join('')+' '+(d?'documentos':'notas.txt');
+  if(opts.salvo!=='oct'){$('#c8l1-in-oct').value=c.join('');$('#c8l1-in-oct').classList.remove('mal');}
+  if(opts.salvo!=='ls'){$('#c8l1-in-ls').value=cadena();$('#c8l1-in-ls').classList.remove('mal');}
+  const lis=$('#c8l1-lis');lis.textContent='';
+  PUB.forEach((p,i)=>{
+    const li=el('li',p.k);const b=el('b',null,p.n+' ('+p.s+'): ');li.appendChild(b);
+    const lista=[];LET.forEach((l,j)=>{if(bits[i*3+j])lista.push(que(i,l));});
+    li.appendChild(document.createTextNode(lista.length?lista.join('; ')+'.':'nada: no puede hacer nada con él.'));
+    lis.appendChild(li);
+  });
+  const m=c.join('');
+  const out=$('#c8l1-out');out.textContent='';const sp=el('span');
+  let t='Se lee: '+(d?'carpeta':'archivo normal')+'; el dueño '+ac(0)+'; el grupo '+ac(1)+'; los otros '+ac(2)+'. ';
+  if(m==='644'&&!d)t+='Es el valor normal de un documento: todos leen, solo el dueño cambia.';
+  else if(m==='755')t+=d?'Es el valor normal de una carpeta: todos entran y miran, solo el dueño cambia lo de dentro.':'Es el valor normal de un script o un programa.';
+  else if(m==='644'&&d)t+='Ojo: una carpeta sin x no se puede cruzar. Con 644, nadie (ni tú) puede entrar: se ven los nombres, pero no se abre nada.';
+  else if(m==='600'||m==='700')t+='Privado: solo el dueño. Es lo que pide una clave de SSH.';
+  else if(m==='777')t+='Todos pueden todo, hasta cambiarlo. Casi nunca es la solución correcta.';
+  else if(m==='000')t+='Nadie puede nada (solo root). Útil para entender el modo en que el sistema te niega el paso.';
+  else if(bits[7]===1)t+='Cualquier usuario del equipo puede cambiar el archivo.';
+  else if(!d&&bits[2]+bits[5]+bits[8]===0)t+='Nadie lo puede ejecutar: es un documento, no un programa.';
+  else if(d&&bits[0]&&!bits[2])t+='Ojo: el dueño ve los nombres de la carpeta pero no puede entrar (le falta la x).';
+  sp.textContent=t;out.appendChild(sp);
+}
+function ac(i){
+  const l=[];if(bits[i*3])l.push('lee');if(bits[i*3+1])l.push('escribe');if(bits[i*3+2])l.push('ejecuta');
+  return l.length?l.join(', '):'no puede nada';
+}
+function dePermisos(s){return s.split('').map(ch=>ch==='-'?0:1);}
+function aplicaOct(v){
+  if(!/^[0-7]{3}$/.test(v))return false;
+  const n=v.split('').map(Number);
+  for(let i=0;i<3;i++){bits[i*3]=(n[i]>>2)&1;bits[i*3+1]=(n[i]>>1)&1;bits[i*3+2]=n[i]&1;}
+  return true;
+}
+function aplicaLs(v){
+  let s=v;
+  if(s.length===10){if(s[0]!=='-'&&s[0]!=='d')return false;$('#c8l1-tipo').value=s[0];s=s.slice(1);}
+  if(!/^[r-][w-][x-][r-][w-][x-][r-][w-][x-]$/.test(s))return false;
+  bits=dePermisos(s);return true;
+}
+function simbolico(txt){
+  const cls=txt.split(',');
+  const nb=bits.slice();
+  for(const c of cls){
+    const m=/^([ugoa]*)([+\-=])([rwx]*)$/.exec(c);
+    if(!m)return null;
+    let quien=m[1]||'a';
+    const idx=new Set();
+    for(const q of quien){if(q==='a'){idx.add(0);idx.add(1);idx.add(2);}else idx.add({u:0,g:1,o:2}[q]);}
+    idx.forEach(i=>{
+      for(let j=0;j<3;j++){
+        const tiene=m[3].indexOf(LET[j])>=0;
+        if(m[2]==='+'&&tiene)nb[i*3+j]=1;
+        else if(m[2]==='-'&&tiene)nb[i*3+j]=0;
+        else if(m[2]==='=')nb[i*3+j]=tiene?1:0;
+      }
+    });
+  }
+  return nb;
+}
+$('#c8l1-tipo').addEventListener('change',()=>pinta());
+$('#c8l1-in-oct').addEventListener('input',e=>{
+  const v=e.target.value.trim();
+  if(v.length<3){e.target.classList.remove('mal');return;}
+  if(aplicaOct(v)){pinta({salvo:'oct'});}else{e.target.classList.add('mal');avisa('«'+v+'» no es un modo octal: son tres cifras y cada una va del 0 al 7.');}
+});
+$('#c8l1-in-ls').addEventListener('input',e=>{
+  const v=e.target.value.trim();
+  if(v.length<9){e.target.classList.remove('mal');return;}
+  if(aplicaLs(v)){pinta({salvo:'ls'});}else{e.target.classList.add('mal');avisa('«'+v+'» no son nueve letras válidas: en cada trío van r, w y x, o un guion (por ejemplo rw-r--r--).');}
+});
+function avisa(m){const o=$('#c8l1-out');o.textContent='';const s=el('span','warn',m);o.appendChild(s);}
+function aplicar(){
+  const inp=$('#c8l1-in-sim');const v=inp.value.replace(/\s+/g,'');
+  if(!v){avisa('Escribe algo como g+w, a-w o u=rwx,go=rx.');return;}
+  const nb=simbolico(v);
+  if(!nb){inp.classList.add('mal');avisa('«'+v+'» no es un chmod simbólico válido. La forma es público (u, g, o, a), operador (+, - o =) y permisos (r, w, x).');return;}
+  inp.classList.remove('mal');bits=nb;pinta();
+}
+$('#c8l1-ap').addEventListener('click',aplicar);
+$('#c8l1-in-sim').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();aplicar();}});
+raiz.querySelectorAll('.c8l1-pre button').forEach(b=>b.addEventListener('click',()=>{aplicaOct(b.dataset.p);pinta();}));
+montar();pinta();
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="08-lab-2"]');
+const $=s=>raiz.querySelector(s);
+const LET=['r','w','x'];
+const PUB=[{k:'u',n:'Dueño'},{k:'g',n:'Grupo'},{k:'o',n:'Otros'}];
+const ACTORES=[
+  {id:'tu',n:'Tú',s:'dueño de notas.txt',pub:0},
+  {id:'grupo',n:'Alguien de tu grupo (ventas)',s:'no es el dueño',pub:1},
+  {id:'otro',n:'Cualquier otro usuario',s:'ni dueño ni de ventas',pub:2},
+  {id:'root',n:'El administrador (root)',s:'se salta la lectura y la escritura',pub:-1}
+];
+let bits=[1,1,0,1,0,0,1,0,0];
+let sel='tu',acc=null,cel=[];
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+const OBJ={
+  doc:{nom:'notas.txt',acc:['Leer','Cambiar','Ejecutar']},
+  script:{nom:'reporte.sh',acc:['Leer','Cambiar','Ejecutar']},
+  dir:{nom:'documentos',acc:['Listar','Crear y borrar dentro','Entrar']}
+};
+function obj(){return $('#c8l2-obj').value;}
+function cad(){let s='';for(let i=0;i<9;i++)s+=bits[i]?LET[i%3]:'-';return s;}
+function puede(a,k){ // k: 0 leer, 1 cambiar, 2 ejecutar
+  const d=obj()==='dir';
+  if(a.pub<0){ // root
+    if(k===2&&!d)return bits[2]||bits[5]||bits[8]?1:0;
+    return 1;
+  }
+  const b=bits[a.pub*3];
+  const r=bits[a.pub*3],w=bits[a.pub*3+1],x=bits[a.pub*3+2];
+  if(k===0)return r;
+  if(k===1)return d?(w&&x?1:0):w;
+  return x;
+}
+function actoresVisibles(){return $('#c8l2-root').value==='si'?ACTORES:ACTORES.slice(0,3);}
+function montarPerm(){
+  const t=$('#c8l2-perm');t.textContent='';t.appendChild(el('span'));
+  PUB.forEach(p=>t.appendChild(el('span','c8l2-ph '+p.k,p.n)));
+  LET.forEach((l,j)=>{
+    t.appendChild(el('span','c8l2-pl',l));
+    PUB.forEach((p,i)=>{
+      const lab=el('label','c8l2-pc '+p.k);const cb=el('input');cb.type='checkbox';
+      cb.setAttribute('aria-label',p.n+': '+({r:'leer',w:'escribir',x:'ejecutar'})[l]);
+      cb.addEventListener('change',()=>{bits[i*3+j]=cb.checked?1:0;acc=null;pinta();});
+      lab.appendChild(cb);lab.appendChild(el('span',null,l));t.appendChild(lab);cel[i*3+j]={cb:cb,lab:lab};
+    });
+  });
+}
+const CMD={
+  doc:['cat notas.txt','echo "otra linea" >> notas.txt','./notas.txt'],
+  script:['cat reporte.sh','echo "# nota" >> reporte.sh','./reporte.sh'],
+  dir:['ls documentos','touch documentos/nuevo.txt','cd documentos']
+};
+const DENY={
+  doc:['cat: notas.txt: Permission denied','bash: notas.txt: Permission denied','bash: ./notas.txt: Permission denied'],
+  script:['cat: reporte.sh: Permission denied','bash: reporte.sh: Permission denied','bash: ./reporte.sh: Permission denied'],
+  dir:["ls: cannot open directory 'documentos': Permission denied","touch: cannot touch 'documentos/nuevo.txt': Permission denied",'bash: cd: documentos: Permission denied']
+};
+const OKS={
+  doc:['(se muestra el contenido de notas.txt)','(sin error: la línea se agrega al final)','(el sistema lo intentaría; un texto no es un programa y daría otro error)'],
+  script:['(se muestra el contenido del script)','(sin error: la línea se agrega al final)','(se ejecuta el script)'],
+  dir:['(se listan los nombres: plantillas, politicas)','(sin error: se crea el archivo nuevo)','(sin error: ahora estás dentro de documentos)']
+};
+function pinta(){
+  const o=obj(),d=OBJ[o];
+  bits.forEach((b,i)=>{cel[i].cb.checked=!!b;cel[i].lab.classList.toggle('on',!!b);});
+  const ls=$('#c8l2-ls');ls.textContent='';
+  ls.appendChild(el('span','t',o==='dir'?'d':'-'));
+  PUB.forEach((p,i)=>ls.appendChild(el('span',p.k,cad().slice(i*3,i*3+3))));
+  const a=ACTORES.find(x=>x.id===sel);
+  const tira=$('#c8l2-tira');tira.textContent='';
+  PUB.forEach((p,i)=>tira.appendChild(el('span','c8l2-tri '+p.k+(a.pub===i?' on':''),p.n+' '+cad().slice(i*3,i*3+3))));
+  const nota=$('#c8l2-nota');
+  if(a.pub<0)nota.textContent='root no pasa por los tríos: el sistema le abre casi todo.';
+  else nota.textContent='Eliges «'+a.n.toLowerCase()+'»: el sistema mira solo el trío resaltado.';
+  const mat=$('#c8l2-mat');mat.textContent='';
+  mat.appendChild(el('span'));
+  d.acc.forEach(t=>mat.appendChild(el('span','c8l2-cab',t)));
+  const vis=actoresVisibles();
+  if(!vis.find(x=>x.id===sel)){sel='tu';}
+  vis.forEach(ac=>{
+    const b=el('button','c8l2-act');b.type='button';b.setAttribute('aria-pressed',ac.id===sel?'true':'false');
+    b.appendChild(el('span',null,ac.n));b.appendChild(el('small',null,ac.s));
+    b.addEventListener('click',()=>{sel=ac.id;acc=null;pinta();});
+    mat.appendChild(b);
+    for(let k=0;k<3;k++){
+      const ok=puede(ac,k);
+      const c=el('button','c8l2-res '+(ok?'si':'no')+(acc&&acc.a===ac.id&&acc.k===k?' sel':''));c.type='button';
+      c.setAttribute('aria-label',ac.n+', '+d.acc[k]+': '+(ok?'se permite':'se niega'));
+      c.appendChild(document.createTextNode(ok?'✔':'✘'));
+      c.addEventListener('click',()=>{sel=ac.id;acc={a:ac.id,k:k};pinta();});
+      mat.appendChild(c);
+    }
+  });
+  // terminal
+  const term=$('#c8l2-term');term.textContent='';
+  const a2=acc?ACTORES.find(x=>x.id===acc.a):null;
+  if(!a2){const l=el('div');l.appendChild(el('span','p','Toca una casilla de la tabla para intentarlo con un comando.'));term.appendChild(l);}
+  else{
+    const ok=puede(a2,acc.k);
+    const quien=a2.id==='tu'?'usuario':a2.id==='grupo'?'compañero':a2.id==='otro'?'visitante':'root';
+    const l1=el('div');l1.appendChild(el('span','p',quien+'@oficina-pc:~/oficina$ '));l1.appendChild(el('span','c',CMD[o][acc.k]));term.appendChild(l1);
+    term.appendChild(el('div',ok?'k':'e',ok?OKS[o][acc.k]:DENY[o][acc.k]));
+  }
+  // lectura
+  const out=$('#c8l2-out');out.textContent='';const sp=el('span');
+  const dueno=bits.slice(0,3),grupo=bits.slice(3,6);
+  let t='';
+  if(!dueno[0]&&!dueno[1]&&!dueno[2]&&(grupo[0]||grupo[1]||grupo[2])){
+    t='Tú eres el dueño y además perteneces al grupo ventas, pero el sistema solo mira el trío del dueño ('+cad().slice(0,3)+'), y ahí no hay nada: te niega todo aunque el grupo sí pueda. No se «suman» los públicos.';
+  }else if(obj()==='dir'&&!bits[2]&&!bits[5]&&!bits[8]){
+    t='Ningún público tiene la x de la carpeta: nadie puede entrar a documentos, aunque algunos vean los nombres con r. En una carpeta, la x es la llave de la puerta.';
+  }else if(obj()==='dir'&&bits[1]&&!bits[2]){
+    t='El dueño tiene w pero no x: sin x, la w no sirve para crear ni borrar dentro. Prueba marcar también la x.';
+  }else if(a&&a.pub>=0&&!bits[a.pub*3+1]&&!bits[a.pub*3]&&!bits[a.pub*3+2]){
+    t='«'+a.n+'» no tiene ningún permiso: lo niega todo, aunque otros públicos sí puedan.';
+  }else if(a){
+    const ps=[0,1,2].map(k=>(puede(a,k)?'puede ':'no puede ')+OBJ[o].acc[k].toLowerCase());
+    t='«'+a.n+'» '+(a.pub>=0?'cae en el trío de '+PUB[a.pub].n.toLowerCase()+' ('+cad().slice(a.pub*3,a.pub*3+3)+')':'es root')+': '+ps.join('; ')+'.';
+    if(o!=='dir'&&bits[7])t+=' Ojo: cualquier usuario puede cambiar este archivo.';
+  }
+  sp.textContent=t;out.appendChild(sp);
+}
+raiz.querySelectorAll('.c8l2-pre button').forEach(b=>b.addEventListener('click',()=>{
+  const n=b.dataset.p.split('').map(Number);
+  for(let i=0;i<3;i++){bits[i*3]=(n[i]>>2)&1;bits[i*3+1]=(n[i]>>1)&1;bits[i*3+2]=n[i]&1;}
+  acc=null;pinta();
+}));
+$('#c8l2-obj').addEventListener('change',()=>{
+  const o=obj();
+  if(o==='script'){bits=[1,1,1,1,0,1,1,0,1];}
+  else if(o==='dir'){bits=[1,1,1,1,0,1,1,0,1];}
+  else{bits=[1,1,0,1,0,0,1,0,0];}
+  ACTORES[0].s=o==='dir'?'dueño de la carpeta':'dueño de '+OBJ[o].nom;
+  acc=null;pinta();
+});
+$('#c8l2-root').addEventListener('change',()=>{acc=null;pinta();});
+montarPerm();pinta();
+})();
+</script>
+</body>
+</html>

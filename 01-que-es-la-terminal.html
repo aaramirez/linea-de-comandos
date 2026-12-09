@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qué es la terminal · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="que-es-la-terminal">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 14</span><h1>Qué es la terminal y por qué todavía se usa</h1><p class="lede">Detrás de casi todo lo que haces con el ratón hay un comando que también se puede escribir, y escrito se puede repetir, compartir y automatizar. Este capítulo abre la «ventana negra» sin miedo: de dónde viene (el teletipo), qué son la terminal, la consola y el shell, qué trae cada sistema (cmd, PowerShell, Bash y zsh), cómo abrirla en Windows, macOS y Linux, cómo se escribe un comando (nombre, opciones y argumentos) y cómo pedir ayuda cuando no recuerdas cómo va. Al final descargas la carpeta de práctica `oficina`, con la que trabajarás todo el curso.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Antes de las ventanas: el teletipo, la consola y la línea de comandos</h2><div class="prose"><p>Imagina que trabajas con un empleado muy eficiente y muy literal, que está en otro cuarto. No lo ves ni le hablas: le pasas por debajo de la puerta un papel con <b>una orden corta y precisa</b>, él la cumple, te devuelve la respuesta en otro papel y se queda esperando la siguiente. No adivina lo que quisiste decir, y si la orden está mal escrita te contesta que no la entiende. Esa es toda la idea de la <b>línea de comandos</b> (<i>command line</i>): le escribes una orden al computador, él responde y espera.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en pedir por escrito en un mostrador antiguo: llenas una papeleta con lo que necesitas («tres cajas de papel, entrega mañana»), la entregas y esperas la respuesta. Una ventanilla así se puede atender muy rápido, no se confunde y deja <b>constancia</b> de cada pedido. Hacer clic en una pantalla es más cómodo para explorar, pero las papeletas se pueden <b>archivar, copiar y repetir cien veces sin cansarse</b>. La terminal es esa ventanilla.</p></div><div class="prose"><p>La idea no nació con las pantallas. En los años sesenta, un computador era una máquina enorme compartida por muchas personas, y cada una trabajaba en un <b>teletipo</b> (<i>teletypewriter</i>): un teclado con una impresora, unido por cable a la máquina. Escribías una línea, el computador respondía imprimiendo en papel, y de ahí viene el nombre <b>tty</b> que todavía usan los sistemas <b>Unix</b> (una familia de sistemas operativos nacida en 1969, de la que descienden Linux y macOS) para sus terminales. El Teletype Modelo 33, de 1963, fue uno de los más comunes en esa época.</p><p>Después el papel se cambió por una pantalla. El <b>VT100</b>, de 1978, de la empresa DEC (<i>Digital Equipment Corporation</i>), mostraba 24 líneas de 80 caracteres, y por eso muchas ventanas de terminal todavía abren con ese tamaño. En los años ochenta llegaron las <b>interfaces gráficas</b> (<i>graphical user interfaces</i>, GUI) con ventanas y ratón, como las del Macintosh (1984) y Windows (1985). La línea de comandos no desapareció: se mudó a una ventana dentro de la interfaz gráfica, donde sigue hoy.</p></div><figure class="fig fig-esquema" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:760px" role="img" aria-label="Línea de tiempo en cuatro etapas. Años sesenta: el teletipo, un teclado con impresora que responde en papel (de ahí el nombre tty). 1978: el terminal de pantalla DEC VT100, con 24 líneas de 80 caracteres. Años ochenta: las interfaces gráficas con ventanas y ratón, como el Macintosh de 1984 y Windows de 1985. Hoy: la ventana de terminal dentro de la interfaz gráfica, como Windows Terminal, Terminal de macOS o GNOME Terminal. En todas el diálogo es el mismo: escribes una línea, el computador responde y espera la siguiente." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a11-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a11-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a11-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a11-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a11-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">DE LA PAPELETA A LA VENTANA</text>
+<rect x="15" y="36" width="210" height="220" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="120" y="58" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Años 60</text>
+<text x="120" y="78" class="t t-b" text-anchor="middle">Teletipo</text>
+<rect x="60" y="92" width="120" height="64" rx="3" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="68" y="110" class="t t-mono" text-anchor="start" style="font-size:12px">&gt; ls</text>
+<text x="68" y="127" class="t t-mono" text-anchor="start" style="font-size:12px">oficina</text>
+<text x="68" y="144" class="t t-mono" text-anchor="start" style="font-size:12px">notas.txt</text>
+<text x="120" y="182" class="t t-s" text-anchor="middle">Teclado e impresora</text>
+<text x="120" y="198" class="t t-s" text-anchor="middle">unidos al computador</text>
+<text x="120" y="214" class="t t-s" text-anchor="middle">Responde en papel</text>
+<text x="120" y="230" class="t t-s" text-anchor="middle">tty = teletype</text>
+<path d="M227 146 L247 146" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a11-acc)"/>
+<rect x="235" y="36" width="210" height="220" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="340" y="58" class="t t-b" text-anchor="middle" style="fill:var(--accent)">1978</text>
+<text x="340" y="78" class="t t-b" text-anchor="middle">Terminal de pantalla</text>
+<rect x="280" y="92" width="120" height="64" rx="5" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="288" y="110" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">&gt; ls</text>
+<text x="288" y="127" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">oficina</text>
+<text x="288" y="144" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">notas.txt</text>
+<text x="340" y="182" class="t t-s" text-anchor="middle">DEC VT100</text>
+<text x="340" y="198" class="t t-s" text-anchor="middle">24 líneas de 80 columnas</text>
+<text x="340" y="214" class="t t-s" text-anchor="middle">Sin papel: la respuesta</text>
+<text x="340" y="230" class="t t-s" text-anchor="middle">aparece en la pantalla</text>
+<path d="M447 146 L467 146" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a11-acc)"/>
+<rect x="455" y="36" width="210" height="220" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="560" y="58" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Años 80</text>
+<text x="560" y="78" class="t t-b" text-anchor="middle">Ventanas y ratón</text>
+<rect x="485" y="92" width="150" height="64" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="485" y="92" width="150" height="12" rx="3" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<rect x="535" y="112" width="90" height="38" rx="5" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="543" y="130" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">&gt; ls</text>
+<rect x="493" y="112" width="32" height="38" rx="3" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="560" y="182" class="t t-s" text-anchor="middle">Macintosh (1984)</text>
+<text x="560" y="198" class="t t-s" text-anchor="middle">Windows (1985)</text>
+<text x="560" y="214" class="t t-s" text-anchor="middle">Los comandos se mudan</text>
+<text x="560" y="230" class="t t-s" text-anchor="middle">a una ventana</text>
+<path d="M667 146 L687 146" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a11-acc)"/>
+<rect x="675" y="36" width="210" height="220" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="780" y="58" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Hoy</text>
+<text x="780" y="78" class="t t-b" text-anchor="middle">Ventana de terminal</text>
+<rect x="705" y="92" width="150" height="64" rx="4" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<rect x="705" y="92" width="150" height="12" rx="3" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<rect x="713" y="108" width="134" height="42" rx="5" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="721" y="126" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">&gt; ls</text>
+<text x="721" y="143" class="t t-mono" text-anchor="start" style="font-size:12px;fill:var(--paper)">oficina</text>
+<text x="780" y="182" class="t t-s" text-anchor="middle">Windows Terminal,</text>
+<text x="780" y="198" class="t t-s" text-anchor="middle">Terminal de macOS,</text>
+<text x="780" y="214" class="t t-s" text-anchor="middle">GNOME Terminal</text>
+<text x="780" y="230" class="t t-s" text-anchor="middle">Pestañas y colores</text>
+<rect x="15" y="272" width="870" height="48" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="450" y="293" class="t t-b" text-anchor="middle">En todas las etapas el diálogo es el mismo:</text>
+<text x="450" y="311" class="t" text-anchor="middle">escribes una línea  →  el computador responde  →  espera la siguiente</text>
+</svg></div><figcaption><b>De la papeleta a la ventana.</b> Una línea de tiempo de cuatro etapas: el teletipo de los años sesenta (teclado e impresora, respuesta en papel), el terminal de pantalla de 1978 (24 líneas de 80 caracteres), las interfaces gráficas de los años ochenta (ventanas y ratón) y la ventana de terminal de hoy dentro de una interfaz gráfica. En todas el diálogo es el mismo: escribes una línea, el computador responde y espera la siguiente.</figcaption></figure><div class="prose"><p>¿Por qué sobrevive? Porque un comando escrito es <b>texto</b>, y el texto se puede copiar a un correo, guardar en un archivo, repetir mañana, ejecutar en un servidor lejano que no tiene pantalla y encadenar con otros comandos. Eso es lo que el resto del curso va a explotar.</p></div></section>
+<section><h2>Terminal, consola y shell: tres palabras para tres cosas distintas</h2><div class="prose"><p>En el habla diaria se mezclan tres palabras. Conviene separarlas desde el principio, porque más adelante, cuando algo no funcione, saber <b>cuál de las tres</b> falla ahorra mucho tiempo.</p><ul><li><b>Terminal</b> (<i>terminal</i> o <i>terminal emulator</i>): la <b>ventana</b> donde escribes y lees. Es el teclado y la pantalla. No entiende ningún comando: solo muestra letras y envía lo que tecleas. Ejemplos: Windows Terminal, Terminal de macOS, GNOME Terminal (GNOME, <i>GNU Network Object Model Environment</i>, es el escritorio gráfico de muchas versiones de Linux).</li><li><b>Consola</b> (<i>console</i>): al principio fue la terminal física pegada al computador, la del operador. Hoy se usa casi como sinónimo de terminal, y Windows la llama así: la «ventana de consola» de <code>cmd</code> o de PowerShell.</li><li><b>Shell</b> (<i>shell</i>, «concha»): el <b>programa</b> que corre dentro de la terminal, lee lo que escribes, lo interpreta y le pide al sistema operativo que lo ejecute. Se llama «concha» porque rodea al corazón del sistema (el <b>núcleo</b>, <i>kernel</i>) y es la capa con la que tú hablas.</li></ul></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un restaurante. La <b>terminal</b> es la mesa con la carta: ahí pides y ahí te sirven, pero la mesa no cocina nada. El <b>shell</b> es el mesero: entiende tu pedido, sabe qué decirle a la cocina y te trae el resultado. La <b>cocina</b> es el sistema operativo con sus programas. Si cambias de mesa (otra terminal), el mesero puede ser el mismo; si cambias de mesero (otro shell), la mesa sigue igual, pero el mesero habla otro dialecto.</p></div><figure class="fig fig-capas" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 430" style="min-width:760px" role="img" aria-label="Tres capas, de arriba abajo. La terminal es la ventana donde tecleas y lees, por ejemplo Windows Terminal, Terminal de macOS o GNOME Terminal. El shell es el programa que interpreta la línea, por ejemplo PowerShell, Bash, zsh o cmd. El sistema operativo con sus programas (ls, copy, el núcleo o kernel) hace el trabajo. Una flecha baja con la línea de texto que escribes y otra sube con la respuesta. A la izquierda está la persona con teclado y pantalla. En el restaurante: la terminal es la mesa, el shell el mesero y el sistema la cocina." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a12-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a12-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a12-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a12-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a12-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">TRES CAPAS, TRES PAPELES</text>
+<rect x="20" y="150" width="120" height="100" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="80" y="190" class="t t-b" text-anchor="middle">Tú</text>
+<text x="80" y="210" class="t t-s" text-anchor="middle">teclado y</text>
+<text x="80" y="226" class="t t-s" text-anchor="middle">pantalla</text>
+<rect x="210" y="36" width="480" height="92" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="450" y="64" class="t t-b" text-anchor="middle" style="font-size:15px">La terminal</text>
+<text x="450" y="88" class="t" text-anchor="middle">la ventana: muestra letras y envía lo que tecleas</text>
+<text x="450" y="110" class="t t-s t-m" text-anchor="middle">Windows Terminal · Terminal de macOS · GNOME Terminal</text>
+<rect x="720" y="57" width="160" height="50" rx="6" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="800" y="87" class="t t-s" text-anchor="middle">La mesa y la carta</text>
+<rect x="210" y="168" width="480" height="92" rx="8" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="450" y="196" class="t t-b" text-anchor="middle" style="font-size:15px">El shell</text>
+<text x="450" y="220" class="t" text-anchor="middle">el programa que entiende tu línea y la ejecuta</text>
+<text x="450" y="242" class="t t-s t-m" text-anchor="middle">PowerShell · Bash · zsh · cmd</text>
+<rect x="720" y="189" width="160" height="50" rx="6" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="800" y="219" class="t t-s" text-anchor="middle">El mesero</text>
+<rect x="210" y="300" width="480" height="92" rx="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="450" y="328" class="t t-b" text-anchor="middle" style="font-size:15px">El sistema operativo y sus programas</text>
+<text x="450" y="352" class="t" text-anchor="middle">hacen el trabajo de verdad</text>
+<text x="450" y="374" class="t t-s t-m" text-anchor="middle">ls · copy · el núcleo (kernel)</text>
+<rect x="720" y="321" width="160" height="50" rx="6" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="800" y="351" class="t t-s" text-anchor="middle">La cocina</text>
+<path d="M140 200 L170 200 L170 82 L208 82" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a12-acc)"/>
+<path d="M240 129 L240 167" style="fill:none;stroke:var(--muted);stroke-width:1.6;" marker-end="url(#a12-muted)"/>
+<path d="M660 167 L660 129" style="fill:none;stroke:var(--good);stroke-width:1.6;" marker-end="url(#a12-good)"/>
+<text x="252" y="152" class="t t-s t-m" text-anchor="start">tu línea</text>
+<text x="648" y="152" class="t t-s t-m" text-anchor="end">la respuesta</text>
+<path d="M240 261 L240 299" style="fill:none;stroke:var(--muted);stroke-width:1.6;" marker-end="url(#a12-muted)"/>
+<path d="M660 299 L660 261" style="fill:none;stroke:var(--good);stroke-width:1.6;" marker-end="url(#a12-good)"/>
+<text x="252" y="284" class="t t-s t-m" text-anchor="start">tu línea</text>
+<text x="648" y="284" class="t t-s t-m" text-anchor="end">la respuesta</text>
+<text x="450" y="414" class="t t-s t-m" text-anchor="middle">Cambiar de ventana no cambia el shell; cambiar de shell no cambia el sistema.</text>
+</svg></div><figcaption><b>Tres capas, tres papeles.</b> De arriba abajo: la terminal (la ventana donde tecleas y lees), el shell (el programa que interpreta la línea, por ejemplo Bash o PowerShell) y el sistema operativo con los programas que hacen el trabajo (<code>ls</code>, <code>copy</code>, el núcleo o <i>kernel</i>). Tu línea baja por las tres capas y la respuesta sube por las mismas. Cambiar de ventana no cambia de shell, y cambiar de shell no cambia el sistema.</figcaption></figure><div class="prose"><p>El shell repite siempre el mismo ciclo, que los informáticos llaman <b>leer, evaluar, imprimir</b> (<i>read, eval, print</i>, a veces con «repetir», <i>REPL</i>):</p></div><figure class="fig fig-flujo" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:760px" role="img" aria-label="El ciclo del shell, una línea a la vez. Uno: aparece el prompt y el shell espera. Dos: escribes una línea y pulsas Enter. Tres: el shell la parte en palabras. Cuatro: pregunta si la primera palabra es un comando que existe. Si sí, cinco: lo ejecuta con el resto como datos y seis: muestra la salida. Si no, muestra un error. En los dos casos vuelve al prompt y espera la siguiente línea." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a13-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a13-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a13-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a13-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a13-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">LEER, EVALUAR, IMPRIMIR, REPETIR</text>
+<rect x="15" y="40" width="140" height="70" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="85" y="64" class="t t-b" text-anchor="middle">1  El prompt</text>
+<text x="85" y="82" class="t" text-anchor="middle">el shell espera</text>
+<rect x="185" y="40" width="140" height="70" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="255" y="64" class="t t-b" text-anchor="middle">2  Escribes</text>
+<text x="255" y="82" class="t" text-anchor="middle">y pulsas Enter</text>
+<rect x="355" y="40" width="140" height="70" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="425" y="64" class="t t-b" text-anchor="middle">3  Lo parte</text>
+<text x="425" y="82" class="t" text-anchor="middle">en palabras</text>
+<polygon points="610,25.0 710.0,75 610,125.0 510.0,75" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="610" y="70" class="t t-b" text-anchor="middle" style="font-size:12px">4  ¿La primera palabra</text>
+<text x="610" y="86" class="t t-b" text-anchor="middle" style="font-size:12px">es un comando?</text>
+<path d="M157 75 L183 75" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a13-acc)"/>
+<path d="M327 75 L353 75" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a13-acc)"/>
+<path d="M497 75 L508 75" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a13-acc)"/>
+<rect x="500" y="215" width="220" height="70" rx="8" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="610" y="239" class="t t-b" text-anchor="middle">5  Lo ejecuta</text>
+<text x="610" y="257" class="t" text-anchor="middle">con el resto como datos</text>
+<path d="M610 125 L610 213" style="fill:none;stroke:var(--good);stroke-width:1.6;" marker-end="url(#a13-good)"/>
+<text x="622" y="170" class="t t-b" text-anchor="start" style="fill:var(--good)">sí</text>
+<rect x="755" y="40" width="130" height="70" rx="8" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="820" y="62" class="t t-b" text-anchor="middle">Error</text>
+<text x="820" y="78" class="t" text-anchor="middle">no existe ese</text>
+<text x="820" y="94" class="t" text-anchor="middle">comando</text>
+<path d="M710 75 L753 75" style="fill:none;stroke:var(--warm);stroke-width:1.6;" marker-end="url(#a13-warm)"/>
+<text x="731" y="66" class="t t-b" text-anchor="middle" style="fill:var(--warm)">no</text>
+<rect x="255" y="215" width="200" height="70" rx="8" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="355" y="239" class="t t-b" text-anchor="middle">6  Muestra la salida</text>
+<text x="355" y="257" class="t" text-anchor="middle">en la pantalla</text>
+<path d="M500 250 L457 250" style="fill:none;stroke:var(--good);stroke-width:1.6;" marker-end="url(#a13-good)"/>
+<path d="M820 112 L820 325 L85 325 L85 112" style="fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 4;" marker-end="url(#a13-muted)"/>
+<path d="M255 250 L85 250" style="fill:none;stroke:var(--good);stroke-width:1.6;stroke-dasharray:5 4;"/>
+<text x="450" y="316" class="t t-s t-m" text-anchor="middle">vuelve al prompt y espera la siguiente línea</text>
+</svg></div><figcaption><b>El ciclo del shell, una línea a la vez.</b> Aparece el <i>prompt</i> (la señal de que el shell espera); tú escribes una línea y pulsas Enter; el shell la parte en palabras; busca qué comando es la primera palabra; lo ejecuta con el resto como datos; muestra la salida (o el error) y vuelve a mostrar el <i>prompt</i>. Si la primera palabra no corresponde a ningún comando, el ciclo salta directo al mensaje de error y vuelve al prompt, sin romper nada.</figcaption></figure><div class="prose"><p>El <i>prompt</i> es el texto que el shell muestra antes de tu cursor y suele decir quién eres, en qué equipo estás y <b>dónde</b> (en qué carpeta). En el mundo de práctica del curso lo verás así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Bash:        usuario@oficina-pc:~/oficina$</span>
+<span class="ln">PowerShell:  PS C:\Users\usuario\oficina&gt;</span>
+<span class="ln">cmd:         C:\Users\usuario\oficina&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>En las prácticas del curso el prompt <b>nunca se escribe</b>: se muestra solo para que reconozcas dónde empieza tu comando. Cómo le pide el shell el trabajo al sistema operativo (las llamadas al sistema) es tema de <a href="https://aaramirez.github.io/sistemas-operativos/02-llamadas-al-sistema.html" target="_blank" rel="noopener">Sistemas operativos</a>; aquí basta con la imagen de las tres capas.</p></div></section>
+<section><h2>Los shells de hoy: cmd, PowerShell, Bash y zsh, y cuál trae cada sistema</h2><div class="prose"><p>Un shell es un programa como cualquier otro, y hay varios. Los cuatro que importan:</p><ul><li><b>cmd</b> (<code>cmd.exe</code>, el «Símbolo del sistema», <i>Command Prompt</i>): el shell clásico de Windows, heredero del <code>COMMAND.COM</code> de MS-DOS (<i>Microsoft Disk Operating System</i>, el sistema de Microsoft de los años ochenta, anterior a Windows). Sus comandos (<code>dir</code>, <code>copy</code>, <code>type</code>) vienen de los años ochenta. Sigue en Windows por compatibilidad: lo verás en instrucciones antiguas y en archivos <code>.bat</code>. En este curso <b>se reconoce, no se enseña</b>.</li><li><b>PowerShell</b>: el shell moderno de Microsoft, que apareció en 2006. Su idea distinta es que entre un comando y el siguiente no pasan líneas de texto sino <b>objetos</b> con propiedades (lo verás en el capítulo de <a href="06-powershell-y-los-objetos.html">PowerShell y los objetos</a>). Existen dos versiones que conviven: <b>Windows PowerShell 5.1</b> (<code>powershell.exe</code>), que ya viene en Windows 10 y 11 y no recibe funciones nuevas, y <b>PowerShell 7</b> (<code>pwsh.exe</code>), de código abierto, que funciona también en macOS y Linux y se instala aparte.</li><li><b>Bash</b> (<i>Bourne-Again Shell</i>, el juego de palabras con el shell de Bourne): de 1989, escrito para el proyecto <b>GNU</b> (<i>GNU's Not Unix</i>, un sistema libre tipo Unix). Es el shell de casi todas las distribuciones de <b>Linux</b> (Linux es un sistema operativo libre, y una <b>distribución</b> es una versión que lo empaqueta con sus programas: Ubuntu, Debian, Fedora…) y de los servidores del mundo.</li><li><b>zsh</b> (<i>Z shell</i>): de 1990, muy parecido a Bash para todo lo que verás en el curso. Es el shell que trae <b>macOS</b> desde Catalina (10.15, en 2019); antes traía Bash. macOS conserva un <code>/bin/bash</code>, pero es la versión 3.2, muy vieja: otra razón para que los <b>scripts</b> (archivos de texto con una lista de comandos que se ejecuta de una vez) de este curso eviten lo que esa versión no entiende.</li></ul><p>Para el curso, la regla es simple:</p><div class="tbl"><table><thead><tr><th>Sistema</th><th>Shell que trae</th><th>Lo que se usa en el curso</th></tr></thead><tbody><tr><td>Windows 10 y 11</td><td>cmd y Windows PowerShell 5.1</td><td><b>PowerShell</b> (el 5.1 que ya tienes; el 7 si lo instalas)</td></tr><tr><td>macOS</td><td>zsh (Bash 3.2 incluido)</td><td>zsh, que para este curso se comporta casi siempre como <b>Bash</b> (el curso avisa donde no, como con un comodín que no encuentra nada)</td></tr><tr><td>Linux</td><td>Bash en casi todas las distribuciones</td><td><b>Bash</b></td></tr></tbody></table></div><p>PowerShell 7 se instala aparte, con el gestor de paquetes de Windows (<code>winget</code>, que viene en Windows 10 y 11 recientes). Aquí <b>solo se muestra</b> el comando; no lo ejecutes ahora, porque instalar programas es tema del capítulo de <a href="10-entorno-y-programas.html">entorno y programas</a> y el instalador puede pedir permiso de administrador:</p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows</p><div class="cmd-l"><code>winget install --id Microsoft.PowerShell --source winget</code><button type="button" class="copiar">Copiar</button></div></div></div><p>No hace falta para seguir el curso: <b>las prácticas funcionan también con el 5.1</b> que trae Windows, salvo donde el texto diga lo contrario.</p></div><figure class="fig fig-comparacion" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:760px" role="img" aria-label="Tabla de qué shell trae cada sistema. Windows: cmd y Windows PowerShell 5.1 vienen instalados; PowerShell 7 se instala aparte; Bash llega con WSL o Git Bash; zsh solo con WSL. macOS: zsh viene por omisión y Bash 3.2 viene incluido; PowerShell 7 se instala aparte; cmd y Windows PowerShell no existen. Linux: Bash viene por omisión; zsh y PowerShell 7 se instalan aparte. Una franja marca lo que enseña el curso: PowerShell en Windows, Bash en macOS y Linux." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a14-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a14-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a14-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a14-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a14-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">QUIÉN TRAE QUÉ</text>
+<rect x="130" y="30" width="150" height="40" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="205.0" y="55" class="t t-b" text-anchor="middle" style="fill:var(--paper);font-size:12px">cmd</text>
+<rect x="284" y="30" width="150" height="40" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="359.0" y="55" class="t t-b" text-anchor="middle" style="fill:var(--paper);font-size:12px">Windows PowerShell 5.1</text>
+<rect x="438" y="30" width="150" height="40" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="513.0" y="55" class="t t-b" text-anchor="middle" style="fill:var(--paper);font-size:12px">PowerShell 7</text>
+<rect x="592" y="30" width="150" height="40" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="667.0" y="55" class="t t-b" text-anchor="middle" style="fill:var(--paper);font-size:12px">Bash</text>
+<rect x="746" y="30" width="150" height="40" rx="6" class="caja" style="fill:var(--ink);stroke:var(--ink);stroke-width:1.2;"/>
+<text x="821.0" y="55" class="t t-b" text-anchor="middle" style="fill:var(--paper);font-size:12px">zsh</text>
+<rect x="20" y="78" width="106" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="73" y="111" class="t t-b" text-anchor="middle">Windows</text>
+<rect x="130" y="78" width="150" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="205.0" y="111" class="t" text-anchor="middle" style="font-size:12px">viene</text>
+<rect x="284" y="78" width="150" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="359.0" y="111" class="t" text-anchor="middle" style="font-size:12px">viene</text>
+<rect x="438" y="78" width="150" height="56" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="513.0" y="111" class="t" text-anchor="middle" style="font-size:12px">se instala aparte</text>
+<rect x="592" y="78" width="150" height="56" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="667.0" y="111" class="t" text-anchor="middle" style="font-size:12px">WSL o Git Bash</text>
+<rect x="746" y="78" width="150" height="56" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="821.0" y="111" class="t" text-anchor="middle" style="font-size:12px">solo con WSL</text>
+<rect x="20" y="140" width="106" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="73" y="173" class="t t-b" text-anchor="middle">macOS</text>
+<rect x="130" y="140" width="150" height="56" rx="6" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="205.0" y="173" class="t" text-anchor="middle" style="font-size:12px">no existe</text>
+<rect x="284" y="140" width="150" height="56" rx="6" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="359.0" y="173" class="t" text-anchor="middle" style="font-size:12px">no existe</text>
+<rect x="438" y="140" width="150" height="56" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="513.0" y="173" class="t" text-anchor="middle" style="font-size:12px">se instala aparte</text>
+<rect x="592" y="140" width="150" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="667.0" y="173" class="t" text-anchor="middle" style="font-size:12px">viene (versión 3.2)</text>
+<rect x="746" y="140" width="150" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="821.0" y="173" class="t" text-anchor="middle" style="font-size:12px">viene, por omisión</text>
+<rect x="20" y="202" width="106" height="56" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="73" y="235" class="t t-b" text-anchor="middle">Linux</text>
+<rect x="130" y="202" width="150" height="56" rx="6" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="205.0" y="235" class="t" text-anchor="middle" style="font-size:12px">no existe</text>
+<rect x="284" y="202" width="150" height="56" rx="6" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="359.0" y="235" class="t" text-anchor="middle" style="font-size:12px">no existe</text>
+<rect x="438" y="202" width="150" height="56" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="513.0" y="235" class="t" text-anchor="middle" style="font-size:12px">se instala aparte</text>
+<rect x="592" y="202" width="150" height="56" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="667.0" y="235" class="t" text-anchor="middle" style="font-size:12px">viene, por omisión</text>
+<rect x="746" y="202" width="150" height="56" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="821.0" y="235" class="t" text-anchor="middle" style="font-size:12px">se instala aparte</text>
+<rect x="20" y="272" width="860" height="46" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="450" y="293" class="t t-b" text-anchor="middle">El curso enseña dos dialectos</text>
+<text x="450" y="310" class="t t-s" text-anchor="middle">PowerShell en Windows  ·  Bash (y zsh, casi igual) en macOS y Linux</text>
+</svg></div><figcaption><b>Quién trae qué.</b> Una tabla con los cuatro shells en columnas y los tres sistemas en filas. En Windows: cmd y Windows PowerShell 5.1 vienen instalados, PowerShell 7 se instala aparte, y Bash llega con el subsistema de Windows para Linux (WSL) o con Git Bash. En macOS: zsh por omisión, Bash 3.2 incluido, PowerShell 7 opcional. En Linux: Bash por omisión, zsh y PowerShell 7 opcionales. Una franja debajo marca los dos «dialectos» que enseña el curso: PowerShell para Windows y Bash para macOS y Linux.</figcaption></figure><div class="prose"><p>En Windows, Bash llega por dos caminos: el <b>subsistema de Windows para Linux</b> (<i>Windows Subsystem for Linux</i>, <b>WSL</b>), que se presenta en la sección siguiente, o <b>Git Bash</b>. Una advertencia que ahorra confusiones: dentro de PowerShell muchos comandos de Unix <b>existen con el mismo nombre</b> (<code>ls</code>, <code>cat</code>, <code>pwd</code>, <code>cd</code>, <code>man</code>), pero son <b>alias</b>, atajos de los <b>cmdlets</b> (<i>command-lets</i>: los comandos propios de PowerShell, con nombre «Verbo-Sustantivo») de PowerShell (<code>Get-ChildItem</code>, <code>Get-Content</code>, <code>Get-Location</code>…). Parecen lo mismo y a menudo se comportan distinto: <code>ls -la</code> funciona en Bash y falla en PowerShell. El laboratorio de abajo pone un mismo pedido en los tres shells para que veas qué cambia y qué no.</p></div><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mismo pedido en cmd, PowerShell y Bash, lado a lado</h3></div><p class="hint">Elige un pedido (quién soy, dónde estoy, qué hay en la carpeta, leer un archivo, contar líneas, buscar texto…) y mira en tres columnas el comando de cada shell y lo que responde. Bash y PowerShell corren en la terminal simulada sobre tu copia de <code>oficina</code>; la columna de cmd es una tabla fija con salidas tomadas de un cmd real.</p><style>
+[id="01-lab-2"] #c1l2-adivina[aria-pressed="true"]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+[id="01-lab-2"] .c1l2-pedidos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+[id="01-lab-2"] .c1l2-pedidos button{font-family:var(--f-display)}
+[id="01-lab-2"] .c1l2-pedidos button[aria-pressed="true"]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+[id="01-lab-2"] .c1l2-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;align-items:start;margin-top:12px}
+[id="01-lab-2"] .c1l2-col{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0}
+[id="01-lab-2"] .c1l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="01-lab-2"] .c1l2-cmd{font:700 .95rem var(--f-mono);background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:6px 9px;overflow-x:auto;white-space:nowrap;min-height:1.9rem}
+[id="01-lab-2"] .c1l2-cmd.nada{background:var(--paper);border-color:var(--line);color:var(--muted);font-weight:500;font-family:var(--f-display);white-space:normal}
+[id="01-lab-2"] .c1l2-sal{margin:8px 0 0;background:var(--ink);color:var(--paper);border-radius:8px;padding:8px 10px;font:500 .78rem/1.4 var(--f-mono);white-space:pre;overflow:auto;max-height:15rem;min-height:3rem}
+[id="01-lab-2"] .c1l2-sal .e{color:var(--warm)}
+[id="01-lab-2"] .c1l2-sal .p{color:var(--muted)}
+[id="01-lab-2"] .c1l2-vel{margin:8px 0 0;min-height:3rem;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line);border-radius:8px;background:var(--paper)}
+[id="01-lab-2"] .c1l2-fin{font:600 .78rem var(--f-display);color:var(--muted);margin-top:4px}
+</style>
+<div class="btns"><button type="button" id="c1l2-adivina" aria-pressed="false">Adivina primero: las respuestas están a la vista</button></div>
+<div class="c1l2-pedidos" id="c1l2-pedidos" role="group" aria-label="Pedidos"></div>
+<div class="c1l2-cols">
+  <div class="c1l2-col"><span class="c1l2-rot">Bash · macOS y Linux</span><div class="c1l2-cmd" id="c1l2-c-bash"></div><div id="c1l2-s-bash"></div></div>
+  <div class="c1l2-col"><span class="c1l2-rot">PowerShell · Windows</span><div class="c1l2-cmd" id="c1l2-c-ps"></div><div id="c1l2-s-ps"></div></div>
+  <div class="c1l2-col"><span class="c1l2-rot">cmd · Windows (tabla fija)</span><div class="c1l2-cmd" id="c1l2-c-cmd"></div><div id="c1l2-s-cmd"></div></div>
+</div>
+<div class="readout texto" id="c1l2-out" aria-live="polite"><span>Cargando la terminal simulada…</span></div>
+<p class="hint">Bash y PowerShell son simulados y trabajan sobre una copia de <code>oficina</code>; la columna de cmd son salidas de un cmd real en un Windows en español, con la ruta, las fechas y el número de serie cambiados a los de la carpeta de práctica. Con «Adivina primero», piensa qué responderá cada shell y pulsa «Mostrar» para comprobarlo.</p></div><div class="prose"><p>Los tres shells piden lo mismo con palabras distintas, y por eso hay tres columnas. Si ya dominas uno, aprender otro es aprender sus nombres, no la idea.</p><p>Hay otros shells (<code>fish</code>, <code>nushell</code>, <code>dash</code>), pero los cuatro de arriba cubren casi todo lo que encontrarás. En Windows existe además <b>Git Bash</b>, que se instala con <i>Git for Windows</i> y da un Bash dentro de Windows: no es Linux, pero para lo que se enseña aquí sirve.</p></div></section>
+<section><h2>Abrir la terminal en Windows, macOS y Linux, y el subsistema de Linux en Windows (WSL)</h2><div class="prose"><p><b>Windows.</b> Abre el menú Inicio y escribe <code>terminal</code> (Windows 11) o <code>powershell</code> (Windows 10 y también 11). Con la tecla Windows + X aparece un menú con «Terminal» o «Windows PowerShell». En Windows 11, desde la versión 22H2, la ventana se llama <b>Windows Terminal</b> y es la aplicación por omisión: una ventana con pestañas donde cada pestaña puede ser PowerShell, cmd o Linux. Cuidado con una opción: el menú también ofrece «Ejecutar como administrador». <b>No la uses en este curso</b>: si la barra de título dice «Administrador», ciérrala y abre una normal (por qué, en el capítulo de <a href="08-usuarios-y-permisos.html">usuarios y permisos</a>).</p><p><b>macOS.</b> Pulsa Comando + Espacio para abrir Spotlight, escribe <code>Terminal</code> y pulsa Enter. También está en Aplicaciones, dentro de Utilidades. La ventana abre con zsh.</p><p><b>Linux.</b> En Ubuntu y otras distribuciones con escritorio GNOME, pulsa Ctrl + Alt + T. Si no funciona, busca «Terminal» en el menú de aplicaciones. Abre con Bash.</p><p>En las tres, la ventana empieza con un prompt y un cursor parpadeando. Eso es todo: no hay que «iniciar» nada más. Para <b>cerrar</b> el shell escribe <code>exit</code> y pulsa Enter, o cierra la ventana.</p><h3>WSL: Bash dentro de Windows</h3><p>Si usas Windows y quieres un Bash de verdad, hay una opción oficial: el <b>Subsistema de Windows para Linux</b> (<i>Windows Subsystem for Linux</i>, <b>WSL</b>). Apareció en 2016 y hoy deja correr una distribución de Linux completa dentro de Windows, sin máquina virtual visible. Se instala con un comando, desde una terminal <b>de administrador</b> (por eso aquí solo se muestra: no lo ejecutes en la práctica):</p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows</p><div class="cmd-l"><code>wsl --install</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Ese comando necesita Windows 11 o Windows 10 versión 2004 o posterior, instala por omisión una distribución Ubuntu y pide reiniciar. Desde entonces, la lista de perfiles de Windows Terminal incluye «Ubuntu», y ahí todos los comandos de macOS y Linux del curso funcionan. <b>No hace falta WSL para seguir el curso</b>: cada práctica da la versión de PowerShell. Lo vas a necesitar solo en los capítulos que usan las herramientas de Unix a fondo (<a href="07-procesar-texto.html">procesar texto</a> y <a href="13-scripts-de-bash.html">scripts de Bash</a>), donde la pestaña de Windows dirá «en WSL o Git Bash» cuando no haya equivalente razonable.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Abre tu terminal y pregunta quién eres y qué shell usas</h3></div><p>Abre una terminal normal (no de administrador) como se explicó arriba. No cambia nada en tu equipo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>whoami</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>$PSVersionTable</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>whoami</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo $SHELL</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>echo $0</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Escribe cada comando y pulsa Enter. Anota el resultado de <code>whoami</code>.</span></li><li><span>En macOS y Linux, <code>echo $SHELL</code> imprime el shell que usa tu usuario por omisión, y <code>echo $0</code> imprime el nombre del programa que está corriendo ahora mismo (algo como <code>bash</code>, <code>-bash</code> o <code>-zsh</code>; el guion inicial indica un shell de sesión).</span></li><li><span>En PowerShell, busca en la tabla de <code>$PSVersionTable</code> la línea <code>PSVersion</code> y la línea <code>PSEdition</code>.</span></li></ol><p><b>Qué observar:</b> tu <b>usuario</b> (en Windows con el formato <code>equipo\usuario</code>), el <b>shell</b> que te tocó y su <b>versión</b>. Si <code>PSEdition</code> dice <code>Desktop</code>, estás en Windows PowerShell 5.1; si dice <code>Core</code>, en PowerShell 7 (o superior). En macOS probablemente verás <code>/bin/zsh</code>; en Linux, <code>/bin/bash</code>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Descarga y descomprime la carpeta de práctica <code>oficina</code></h3></div><p>Con estos comandos descargas un archivo comprimido con la carpeta <code>oficina</code> y la descomprimes en tu carpeta personal. Contiene 18 archivos repartidos en la carpeta y cuatro subcarpetas más (<code>documentos</code>, <code>plantillas</code>, <code>politicas</code> y <code>respaldo</code>; hay actas, presupuestos, un registro de servidor, reportes de ventas y un par de imágenes); todo es de ejemplo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl.exe -LO https://aaramirez.github.io/linea-de-comandos/descargas/oficina.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Expand-Archive oficina.zip -DestinationPath .</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -LO https://aaramirez.github.io/linea-de-comandos/descargas/oficina.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip oficina.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>cd ~</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>curl -LO https://aaramirez.github.io/linea-de-comandos/descargas/oficina.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>unzip oficina.zip</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd oficina</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span><code>cd ~</code> te lleva a tu carpeta personal (el <code>~</code> significa «mi carpeta personal»; el capítulo siguiente lo explica).</span></li><li><span><code>curl</code> descarga el archivo: <code>-L</code> sigue las redirecciones y <code>-O</code> lo guarda con su nombre original. En Windows se escribe <code>curl.exe</code> y no <code>curl</code>, porque dentro de Windows PowerShell 5.1 <code>curl</code> es un alias de otro comando, <code>Invoke-WebRequest</code>, que tiene otras opciones.</span></li><li><span><code>Expand-Archive</code> o <code>unzip</code> descomprimen. Si en Linux falta <code>unzip</code>, instálalo con el gestor de paquetes de tu distribución (en Ubuntu y Debian, <code>sudo apt install unzip</code>; <code>sudo</code> ejecuta un comando como administrador y es la <b>única excepción</b> de este curso, solo si tu distribución no trae <code>unzip</code>) o descomprime el archivo con el explorador de archivos (clic derecho y «Extraer aquí»).</span></li><li><span><code>cd oficina</code> entra en la carpeta y el último comando la lista.</span></li></ol><p><b>Qué observar:</b> que aparecen carpetas (<code>documentos</code>, <code>respaldo</code>) y archivos con nombres desordenados a propósito: espacios, tildes, mayúsculas y paréntesis. <b>Todo lo que hagas en el curso ocurrirá dentro de esta carpeta</b>, así que nada puede dañar tus documentos. Si ya existe <code>oficina</code>, no repitas el descomprimir (Windows se quejaría de que ya existe y <code>unzip</code> abriría una pregunta); para empezar de cero, bórrala con el explorador de archivos y descomprime de nuevo.</p></div></section>
+<section><h2>La anatomía de un comando: nombre, opciones y argumentos</h2><div class="prose"><p>Todos los shells leen una línea de la misma manera: la parten en <b>palabras separadas por espacios</b>. La primera es el <b>nombre</b> del comando; las demás son <b>opciones</b> o <b>argumentos</b>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un comando es como una orden en una cafetería: «<b>prepara</b> un café <b>grande y sin azúcar</b> para <b>Ana</b>». El <b>verbo</b> (prepara) es el nombre del comando: qué hacer. Los <b>modificadores</b> (grande, sin azúcar) son las opciones: cómo hacerlo. El <b>complemento</b> (Ana) es el argumento: sobre qué o para quién. Cambia solo uno y cambia el resultado, sin tocar los otros.</p></div><div class="prose"><ul><li><b>Nombre</b> (<i>command name</i>): el programa o la orden que quieres ejecutar. Es siempre la primera palabra.</li><li><b>Opciones</b> (<i>options</i>, <i>flags</i> o <i>switches</i>): cambian <b>cómo</b> actúa el comando. En Bash y zsh empiezan con un guion (<code>-l</code>) o con dos si son largas (<code>--all</code>); en PowerShell se llaman <b>parámetros</b> (<i>parameters</i>) y empiezan con un guion y llevan el nombre completo (<code>-Force</code>); en cmd empiezan con una barra (<code>/a</code>).</li><li><b>Argumentos</b> (<i>arguments</i>): <b>sobre qué</b> actúa el comando: un archivo, una carpeta, un texto. Algunas opciones traen su propio valor (<code>head -n 3</code>: la opción <code>-n</code> recibe el <code>3</code>).</li></ul></div><figure class="fig fig-esquema" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:760px" role="img" aria-label="Una línea desarmada en nombre, opciones y argumentos, en tres shells. En Bash: ls -l oficina, donde ls es el nombre, -l la opción y oficina el argumento. En PowerShell: Get-ChildItem -Path oficina -Force, donde Get-ChildItem es el nombre, -Path una opción que recibe el valor oficina, y -Force una opción sin valor. En cmd: dir oficina /a, donde dir es el nombre, oficina el argumento y /a la opción. Colores: azul para el nombre (qué hacer), verde para las opciones (cómo) y rojo suave para los argumentos (sobre qué)." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a15-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a15-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a15-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a15-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a15-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">UNA LÍNEA DESARMADA</text>
+<rect x="15" y="40" width="100" height="80" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="65" y="86" class="t t-b" text-anchor="middle">Bash</text>
+<rect x="135" y="44" width="70" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="170.0" y="71" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">ls</text>
+<text x="170.0" y="102" class="t t-s t-b" text-anchor="middle">nombre</text>
+<text x="170.0" y="117" class="t t-s t-m" text-anchor="middle">lista</text>
+<rect x="231" y="44" width="70" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="266.0" y="71" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">-l</text>
+<text x="266.0" y="102" class="t t-s t-b" text-anchor="middle">opción</text>
+<text x="266.0" y="117" class="t t-s t-m" text-anchor="middle">con detalles</text>
+<rect x="327" y="44" width="105" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="379.5" y="71" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">oficina</text>
+<text x="379.5" y="102" class="t t-s t-b" text-anchor="middle">argumento</text>
+<text x="379.5" y="117" class="t t-s t-m" text-anchor="middle">la carpeta</text>
+<rect x="15" y="150" width="100" height="80" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="65" y="196" class="t t-b" text-anchor="middle">PowerShell</text>
+<rect x="135" y="154" width="171" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="220.5" y="181" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">Get-ChildItem</text>
+<text x="220.5" y="212" class="t t-s t-b" text-anchor="middle">nombre</text>
+<text x="220.5" y="227" class="t t-s t-m" text-anchor="middle">lista</text>
+<rect x="332" y="154" width="83" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="373.5" y="181" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">-Path</text>
+<text x="373.5" y="212" class="t t-s t-b" text-anchor="middle">opción</text>
+<text x="373.5" y="227" class="t t-s t-m" text-anchor="middle">dime la ruta</text>
+<rect x="441" y="154" width="105" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="493.5" y="181" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">oficina</text>
+<text x="493.5" y="212" class="t t-s t-b" text-anchor="middle">argumento</text>
+<text x="493.5" y="227" class="t t-s t-m" text-anchor="middle">su valor</text>
+<rect x="572" y="154" width="94" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="619.0" y="181" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">-Force</text>
+<text x="619.0" y="212" class="t t-s t-b" text-anchor="middle">opción</text>
+<text x="619.0" y="227" class="t t-s t-m" text-anchor="middle">incluye ocultos</text>
+<rect x="15" y="260" width="100" height="80" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="65" y="306" class="t t-b" text-anchor="middle">cmd</text>
+<rect x="135" y="264" width="70" height="40" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="170.0" y="291" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">dir</text>
+<text x="170.0" y="322" class="t t-s t-b" text-anchor="middle">nombre</text>
+<text x="170.0" y="337" class="t t-s t-m" text-anchor="middle">lista</text>
+<rect x="231" y="264" width="105" height="40" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="283.5" y="291" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">oficina</text>
+<text x="283.5" y="322" class="t t-s t-b" text-anchor="middle">argumento</text>
+<text x="283.5" y="337" class="t t-s t-m" text-anchor="middle">la carpeta</text>
+<rect x="362" y="264" width="70" height="40" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="397.0" y="291" class="t t-mono" text-anchor="middle" style="font-size:18px;font-weight:700">/a</text>
+<text x="397.0" y="322" class="t t-s t-b" text-anchor="middle">opción</text>
+<text x="397.0" y="337" class="t t-s t-m" text-anchor="middle">todos los atributos</text>
+<rect x="150" y="378" width="18" height="18" rx="3" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="178" y="392" class="t t-s" text-anchor="start">nombre: qué hacer</text>
+<rect x="310" y="378" width="18" height="18" rx="3" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="338" y="392" class="t t-s" text-anchor="start">opción: cómo hacerlo</text>
+<rect x="470" y="378" width="18" height="18" rx="3" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5;"/>
+<text x="498" y="392" class="t t-s" text-anchor="start">argumento: sobre qué</text>
+</svg></div><figcaption><b>Una línea desarmada.</b> Arriba, <code>ls -l oficina</code> en Bash: <code>ls</code> es el nombre (lista el contenido), <code>-l</code> la opción (con detalles) y <code>oficina</code> el argumento (la carpeta). Abajo, el mismo pedido en PowerShell, <code>Get-ChildItem -Path oficina -Force</code>, con dos parámetros con nombre y un valor, y en cmd, <code>dir oficina /a</code>. Cada pieza va con un color y la línea punteada que la une a su papel: nombre, opción o argumento.</figcaption></figure><div class="prose"><p>Algunas reglas que conviene saber desde el primer día:</p><ul><li><b>El espacio separa.</b> <code>ls oficina</code> son dos palabras; <code>lsoficina</code> es una palabra que no existe. Si un nombre de archivo lleva espacios, hay que <b>entrecomillarlo</b> (<code>"Acta reunión 3-nov.txt"</code>): lo verás en el capítulo siguiente.</li><li><b>Las opciones cortas se pueden juntar.</b> <code>ls -l -a</code> y <code>ls -la</code> significan lo mismo. Las largas (<code>--all</code>) no se juntan.</li><li><b>Mayúsculas.</b> Bash y zsh distinguen: <code>ls</code> existe, <code>LS</code> no. PowerShell y cmd no distinguen (<code>dir</code>, <code>DIR</code> y <code>Dir</code> son lo mismo). Los nombres de archivo en Linux sí distinguen mayúsculas; en Windows no (más en el capítulo 2).</li><li><b>Enter ejecuta.</b> Mientras no pulses Enter no pasa nada, y puedes corregir con las flechas y la tecla de retroceso. <b>Ctrl + C</b> cancela lo que esté corriendo o lo que estés escribiendo.</li><li><b>El error es información.</b> Si escribes un nombre que no existe, el shell lo dice. En Bash: <code>bash: lsx: command not found</code>; en zsh: <code>zsh: command not found: lsx</code>; en PowerShell: <code>lsx: The term 'lsx' is not recognized as a name of a cmdlet, function, script file, or executable program</code> (en PowerShell 7 en inglés; en Windows PowerShell 5.1 en español dice «El término 'lsx' no se reconoce como nombre de un cmdlet, función, archivo de script o programa ejecutable»); en cmd: <code>'lsx' is not recognized as an internal or external command, operable program or batch file</code>. El texto exacto varía según la versión y el idioma, pero en todos significa lo mismo: <b>no hay ningún programa con ese nombre</b>, casi siempre por una letra de más o de menos.</li></ul></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Terminal simulada: escribe tus primeros comandos y mira cómo se separan en nombre, opciones y argumentos</h3></div><p class="hint">Elige Bash o PowerShell y escribe comandos en la terminal simulada (empieza con <code>whoami</code>, <code>pwd</code> y <code>ls</code>). Debajo ves cada línea desarmada en nombre, opciones y argumentos, y una lista de seis misiones que se marcan solas.</p><style>
+[id="01-lab-1"] .c1l1-caja{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;margin-top:12px}
+[id="01-lab-1"] .c1l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 8px}
+[id="01-lab-1"] .c1l1-piezas{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;min-height:3.6rem}
+[id="01-lab-1"] .c1l1-pz{display:grid;gap:3px;max-width:11rem;min-width:0}
+[id="01-lab-1"] .c1l1-tok{font:700 1rem var(--f-mono);padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);overflow-wrap:anywhere}
+[id="01-lab-1"] .c1l1-pz.nombre .c1l1-tok{background:var(--accent-soft);border-color:var(--accent)}
+[id="01-lab-1"] .c1l1-pz.opcion .c1l1-tok{background:var(--good-soft);border-color:var(--good)}
+[id="01-lab-1"] .c1l1-pz.argumento .c1l1-tok{background:var(--warm-soft);border-color:var(--warm)}
+[id="01-lab-1"] .c1l1-pz.operador .c1l1-tok,[id="01-lab-1"] .c1l1-pz.redireccion .c1l1-tok{border-style:dashed;color:var(--muted)}
+[id="01-lab-1"] .c1l1-tip{font:700 .72rem var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+[id="01-lab-1"] .c1l1-pz.nombre .c1l1-tip{color:var(--accent)}
+[id="01-lab-1"] .c1l1-pz.opcion .c1l1-tip{color:var(--good)}
+[id="01-lab-1"] .c1l1-pz.argumento .c1l1-tip{color:var(--warm)}
+[id="01-lab-1"] .c1l1-pz.operador .c1l1-tip,[id="01-lab-1"] .c1l1-pz.redireccion .c1l1-tip{color:var(--muted)}
+[id="01-lab-1"] .c1l1-ayu{font:500 .78rem var(--f-display);color:var(--muted)}
+[id="01-lab-1"] .c1l1-vacio{font:500 .9rem var(--f-display);color:var(--muted)}
+[id="01-lab-1"] .c1l1-mis{list-style:none;margin:0;padding:0;display:grid;gap:5px;font:500 .9rem var(--f-display)}
+[id="01-lab-1"] .c1l1-mis li{display:flex;gap:9px;align-items:baseline;padding:5px 9px;border-radius:6px;background:var(--paper);border-left:4px solid var(--line)}
+[id="01-lab-1"] .c1l1-mis li.ok{border-left-color:var(--good);background:var(--good-soft)}
+[id="01-lab-1"] .c1l1-mis .m{font:700 1rem var(--f-mono);min-width:1.2em;color:var(--muted)}
+[id="01-lab-1"] .c1l1-mis li.ok .m{color:var(--good)}
+[id="01-lab-1"] .c1l1-mis code{font-size:.85em}
+[id="01-lab-1"] .c1l1-term{margin-top:12px;min-width:0}
+</style>
+<div class="opciones">
+  <label>Shell
+    <select id="c1l1-sh"><option value="bash" selected>Bash (macOS y Linux)</option><option value="powershell">PowerShell (Windows)</option></select>
+  </label>
+</div>
+<div class="c1l1-term" id="c1l1-term"></div>
+<div class="c1l1-caja">
+  <span class="c1l1-rot">Tu última línea, desarmada</span>
+  <div class="c1l1-piezas" id="c1l1-piezas"><span class="c1l1-vacio">Escribe un comando en la terminal y pulsa Enter.</span></div>
+</div>
+<div class="c1l1-caja">
+  <span class="c1l1-rot">Seis misiones (se marcan solas)</span>
+  <ul class="c1l1-mis" id="c1l1-mis"></ul>
+</div>
+<div class="readout texto" id="c1l1-out" aria-live="polite"><span>Cargando la terminal simulada…</span></div>
+<p class="hint">Todo es simulado y trabaja sobre una copia de <code>oficina</code>: no toca tu equipo. Pulsa la flecha hacia arriba para repetir una línea y Tab para completar nombres. Prueba también un error a propósito, por ejemplo <code>lsx</code>.</p></div></section>
+<section><h2>Pedir ayuda: <code>man</code>, <code>--help</code>, <code>Get-Help</code> y <code>tldr</code></h2><div class="prose"><p>Nadie se sabe todas las opciones de memoria; los expertos buscan en la ayuda <b>varias veces al día</b>. Cada sistema trae la suya.</p><p><b>macOS y Linux: <code>man</code> y <code>--help</code>.</b></p><div class="cmds"><div class="cmd-panel" data-so="mac linux"><p class="cmd-nota">macOS y Linux</p><div class="cmd-l"><code>man ls</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>man</code> (de <i>manual</i>) abre la <b>página de manual</b> del comando en un lector: las flechas y la barra espaciadora recorren el texto, <code>/</code> busca una palabra (<code>/recursive</code>, Enter, y <code>n</code> para la siguiente coincidencia) y <b><code>q</code> sale</b>. Una página de manual siempre tiene las mismas partes: NAME (qué es), <b>SYNOPSIS</b> (cómo se escribe), DESCRIPTION y la lista de opciones. La sinopsis se lee con una convención: lo que va en <b>corchetes</b> <code>[ ]</code> es opcional y los <b>tres puntos</b> <code>...</code> significan «se puede repetir». Por ejemplo, la de <code>ls</code> en GNU:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">ls [OPTION]... [FILE]...</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>se lee: «<code>ls</code>, seguido de cero o más opciones, seguido de cero o más archivos». La mayoría de los comandos de Linux (no todos) también aceptan <code>--help</code>, que imprime un resumen corto sin abrir un lector: <code>ls --help</code>. En <b>macOS</b> muchos comandos no entienden <code>--help</code> (usan versiones de <b>BSD</b>, <i>Berkeley Software Distribution</i>, una familia de Unix nacida en la Universidad de California en Berkeley): ahí se usa <code>man</code>. Para las órdenes que son parte del propio shell (como <code>cd</code>), la ayuda en Bash es <code>help cd</code>; en zsh (macOS), <code>man zshbuiltins</code>.</p><p><b>Windows: <code>Get-Help</code>.</b></p><div class="cmds"><div class="cmd-panel" data-so="win"><p class="cmd-nota">Windows</p><div class="cmd-l"><code>Get-Command Get-ChildItem -Syntax</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Help Get-ChildItem -Online</code><button type="button" class="copiar">Copiar</button></div></div></div><p><code>Get-Command … -Syntax</code> imprime <b>todas las formas de escribir</b> el comando, con todos sus parámetros, y no depende de nada descargado. <code>Get-Help</code> muestra el nombre, la descripción y, con <code>-Examples</code>, ejemplos de uso; <code>-Online</code> abre la página de Microsoft Learn en el navegador. La sintaxis de PowerShell usa la misma convención de corchetes: <code>[-Force]</code> es un parámetro opcional y <code>&lt;string[]&gt;</code> indica el <b>tipo</b> de valor que espera. Una sorpresa de la primera vez: en un Windows recién instalado, <code>Get-Help</code> solo muestra una <b>ayuda parcial</b> (nombre, alias y notas, sin la lista completa de parámetros ni ejemplos) y avisa que hay que correr <code>Update-Help</code> para descargar los archivos completos. <code>Update-Help</code> baja la ayuda de internet; en PowerShell 7 se puede pedir solo para tu usuario con <code>Update-Help -Scope CurrentUser</code>, pero en Windows PowerShell 5.1 necesita permisos de administrador, y por eso en este curso solo se menciona. Dos datos más: dentro de PowerShell, <code>man</code> es un <b>alias</b> de <code>help</code>, así que <code>man ls</code> funciona (porque <code>ls</code> es un alias de <code>Get-ChildItem</code>); y para <b>descubrir</b> comandos sin saber el nombre, <code>Get-Command</code> lista los que existen (por ejemplo, <code>Get-Command *Item*</code>).</p><p><b>cmd</b> pide ayuda con la barra y el signo de interrogación (<code>dir /?</code>) o con <code>help dir</code>.</p><p><b><code>tldr</code>: la versión corta y con ejemplos.</b> Las páginas de manual son completas pero largas. El proyecto comunitario <b>tldr</b> (<i>too long; didn't read</i>) escribe, para cada comando, cinco o seis ejemplos de los usos más comunes. Se instala con un gestor de paquetes (el capítulo de <a href="10-entorno-y-programas.html">entorno y programas</a> explica cómo) y se usa así: <code>tldr tar</code>. También funciona en el navegador, en <code>tldr.inbrowser.app</code>. Si el manual te abruma, empieza por ahí.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Pide ayuda sobre el comando que lista una carpeta</h3></div><p>Vas a abrir la ayuda de un comando que ya conoces de nombre y a ubicar su sinopsis. No cambia nada en tu equipo.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac">macOS</button><button type="button" role="tab" data-so="linux">Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Command Get-ChildItem -Syntax</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac"><div class="cmd-l"><code>man ls</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="linux"><div class="cmd-l"><code>man ls</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>ls --help</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>En macOS y Linux, busca la línea que empieza con <code>SYNOPSIS</code> y lee cuáles partes van entre corchetes. En Windows, la salida de <code>Get-Command</code> ya es la sintaxis: lee cuáles parámetros van entre corchetes.</span></li><li><span>En <code>man</code>, pulsa <code>/</code> y escribe <code>all</code>, Enter, para saltar a la opción que muestra todo. Sal con <code>q</code>.</span></li></ol><p><b>Qué observar:</b> que la sinopsis dice qué es <b>obligatorio</b> y qué es <b>opcional</b>, y que aparece la opción que enseñarás en el capítulo 2: <code>-a</code> en la lista de opciones de <code>ls</code> y <code>-Force</code> en la sintaxis de <code>Get-ChildItem</code> (con Windows PowerShell 5.1 y con PowerShell 7). Si pruebas <code>Get-Help Get-ChildItem</code> y avisa que muestra ayuda parcial, es lo normal en un equipo sin <code>Update-Help</code>.</p></div></section>
+<section><h2>Cuándo conviene la terminal y cuándo el ratón</h2><div class="prose"><p>La terminal no es mejor que el ratón: es mejor <b>para otras cosas</b>.</p><div class="tbl"><table><thead><tr><th>Conviene la terminal cuando…</th><th>Conviene el ratón cuando…</th></tr></thead><tbody><tr><td>haces lo mismo muchas veces (renombrar 200 archivos, revisar 40 reportes)</td><td>haces algo una sola vez y no sabes bien dónde está</td></tr><tr><td>necesitas dejar <b>constancia</b> exacta de lo que hiciste, para repetirlo o compartirlo</td><td>quieres <b>ver</b> el contenido: fotos, documentos con formato, gráficos</td></tr><tr><td>trabajas en un servidor remoto, que no tiene pantalla ni ratón</td><td>exploras una carpeta desconocida con vista previa</td></tr><tr><td>quieres combinar varios pasos (buscar, filtrar, contar)</td><td>arrastras, recortas o ajustas visualmente</td></tr><tr><td>quieres que corra solo, de madrugada</td><td>tienes que leer con cuidado antes de decidir</td></tr></tbody></table></div></div><figure class="fig fig-comparacion" id="01-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 415" style="min-width:760px" role="img" aria-label="Árbol de decisión de tres preguntas. Primera: ¿lo vas a repetir o compartir? Si sí, usa la terminal. Si no, segunda: ¿la máquina donde trabajas tiene pantalla y ratón? Si no, como en un servidor, usa la terminal. Si sí, tercera: ¿necesitas ver el resultado con formato, como fotos o gráficos? Si sí, usa el ratón. Si no, cualquiera de las dos sirve: encuentra con el ratón y repite con el comando." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a16-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="a16-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="a16-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="a16-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="a16-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+<text x="20" y="18" class="t t-xs t-b t-m" text-anchor="start">UNA REGLA PARA DECIDIR</text>
+<rect x="20" y="36" width="340" height="70" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="50" y="76" class="t t-b" text-anchor="middle" style="font-size:20px;fill:var(--accent)">1</text>
+<text x="205" y="68" class="t t-b" text-anchor="middle">¿Lo vas a repetir</text>
+<text x="205" y="86" class="t t-b" text-anchor="middle">o compartir?</text>
+<path d="M190 108 L190 146" style="fill:none;stroke:var(--muted);stroke-width:1.6;" marker-end="url(#a16-muted)"/>
+<text x="202" y="132" class="t t-b" text-anchor="start">no</text>
+<rect x="20" y="148" width="340" height="70" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="50" y="188" class="t t-b" text-anchor="middle" style="font-size:20px;fill:var(--accent)">2</text>
+<text x="205" y="180" class="t t-b" text-anchor="middle">¿La máquina tiene</text>
+<text x="205" y="198" class="t t-b" text-anchor="middle">pantalla y ratón?</text>
+<path d="M190 220 L190 258" style="fill:none;stroke:var(--muted);stroke-width:1.6;" marker-end="url(#a16-muted)"/>
+<text x="202" y="244" class="t t-b" text-anchor="start">sí</text>
+<rect x="20" y="260" width="340" height="70" rx="8" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.2;"/>
+<text x="50" y="300" class="t t-b" text-anchor="middle" style="font-size:20px;fill:var(--accent)">3</text>
+<text x="205" y="292" class="t t-b" text-anchor="middle">¿Necesitas ver el resultado</text>
+<text x="205" y="310" class="t t-b" text-anchor="middle">con formato (fotos, gráficos)?</text>
+<rect x="520" y="36" width="200" height="70" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="620" y="64" class="t t-b" text-anchor="middle">Terminal</text>
+<text x="620" y="82" class="t" text-anchor="middle">se repite y se comparte</text>
+<path d="M362 71 L518 71" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a16-acc)"/>
+<text x="440" y="63" class="t t-b" text-anchor="middle" style="fill:var(--accent)">sí</text>
+<rect x="520" y="148" width="200" height="70" rx="8" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;"/>
+<text x="620" y="176" class="t t-b" text-anchor="middle" style="font-size:12px">Terminal</text>
+<text x="620" y="194" class="t" text-anchor="middle" style="font-size:12px">un servidor no tiene pantalla</text>
+<path d="M362 183 L518 183" style="fill:none;stroke:var(--accent);stroke-width:1.6;" marker-end="url(#a16-acc)"/>
+<text x="440" y="175" class="t t-b" text-anchor="middle" style="fill:var(--accent)">no</text>
+<rect x="520" y="260" width="200" height="70" rx="8" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5;"/>
+<text x="620" y="288" class="t t-b" text-anchor="middle">Ratón</text>
+<text x="620" y="306" class="t" text-anchor="middle">ver, arrastrar, explorar</text>
+<path d="M362 295 L518 295" style="fill:none;stroke:var(--good);stroke-width:1.6;" marker-end="url(#a16-good)"/>
+<text x="440" y="287" class="t t-b" text-anchor="middle" style="fill:var(--good)">sí</text>
+<rect x="20" y="358" width="700" height="50" rx="8" class="caja" style="fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 4;"/>
+<text x="370" y="379" class="t" text-anchor="middle">Si la respuesta de la tercera es «no», sirve cualquiera:</text>
+<text x="370" y="397" class="t t-s t-m" text-anchor="middle">se encuentra con el ratón y se repite con el comando</text>
+<path d="M190 324 L190 356" style="fill:none;stroke:var(--muted);stroke-width:1.6;" marker-end="url(#a16-muted)"/>
+<text x="202" y="345" class="t t-b" text-anchor="start">no</text>
+</svg></div><figcaption><b>Una regla para decidir.</b> Un árbol de tres preguntas: «¿lo voy a repetir?» (si sí, terminal), «¿hay una pantalla donde trabajar?» (si no hay, como en un servidor, terminal) y «¿necesito ver el resultado con formato?» (si sí, ratón). Si las respuestas se mezclan, las dos herramientas conviven: se encuentra con el ratón, se repite con el comando.</figcaption></figure><div class="prose"><p>Un ejemplo cotidiano: el equipo de ventas a empresas de Tienda Ejemplo recibe cada mes un archivo de ventas y un registro del servidor web. Abrir el registro de 1.200 líneas en una hoja de cálculo para contar las que dicen <code>404</code> toma varios clics y no deja rastro; escribir un comando que cuente esas líneas toma una línea, se puede repetir el mes siguiente y es <b>idéntico</b> para cualquier persona del equipo. Ese es el hilo del curso, y el capítulo <a href="04-ver-y-buscar.html">Ver y buscar</a> lo hace realidad.</p></div><div class="ml"><b>En la práctica</b><p>Casi todos los servidores del mundo (los que alojan sitios web, las bases de datos de los bancos y las máquinas de las nubes públicas) no tienen pantalla, ni teclado, ni ratón ni escritorio: se administran <b>conectándose por la red a una terminal</b>, con SSH (<i>Secure Shell</i>, «shell seguro»: una conexión cifrada a la terminal de otra máquina, que verás en el capítulo de <a href="11-la-red-desde-la-terminal.html">red</a>). Por eso, quien sabe moverse en una terminal puede trabajar en cualquier máquina del mundo con solo un teclado, y por eso las instrucciones de instalación de casi todas las herramientas de programación se escriben como comandos y no como capturas de pantalla.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Un comando es un <b>verbo con opciones y argumentos</b>: el nombre dice qué hacer, las opciones cómo y los argumentos sobre qué. La <b>terminal</b> es la ventana, el <b>shell</b> es el programa que entiende tu línea, y hay un shell por cada familia de sistema: PowerShell en Windows y Bash o zsh en macOS y Linux. Y la ayuda siempre está a un <code>--help</code>, un <code>man</code> o un <code>Get-Help</code> de distancia.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál es la diferencia entre terminal y shell?</summary><p>La terminal es la ventana donde tecleas y lees; el shell es el programa que corre dentro de ella, interpreta tu línea y pide al sistema que la ejecute. Cambiar de ventana no cambia de shell.</p></details><details><summary>En <code>ls -l oficina</code>, ¿cuál es el nombre, cuál la opción y cuál el argumento?</summary><p><code>ls</code> es el nombre del comando, <code>-l</code> la opción (lista con detalles) y <code>oficina</code> el argumento (la carpeta sobre la que actúa).</p></details><details><summary>¿Qué shell trae un Mac moderno y cuál un Linux típico?</summary><p>macOS trae zsh desde Catalina (2019), con un Bash 3.2 incluido; un Linux típico trae Bash.</p></details><details><summary>Escribes <code>lsx</code> y el shell responde <code>command not found</code>. ¿Qué significa?</summary><p>Que no existe ningún programa ni comando con ese nombre, casi siempre por un error de escritura. No se rompió nada: el shell solo te lo avisa.</p></details><details><summary>¿Por qué en Windows se escribe <code>curl.exe</code> y no <code>curl</code> en Windows PowerShell 5.1?</summary><p>Porque ahí <code>curl</code> es un alias del cmdlet <code>Invoke-WebRequest</code>, con opciones distintas; <code>curl.exe</code> llama al programa <code>curl</code> de verdad.</p></details><details><summary>¿Para qué sirve <code>man</code> dentro de PowerShell?</summary><p>Es un alias de <code>help</code>, que a su vez muestra la ayuda de <code>Get-Help</code>; no abre las páginas de manual de Unix.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es un pseudoterminal (<i>pty</i>) y cómo hace una ventana gráfica para hablar con un shell como si fuera un teletipo?<small>Pista: busca «pseudoterminal pty explicado».</small></li><li>¿Qué es POSIX y por qué <code>sh</code> se considera el «mínimo común» de los shells de Unix?<small>Pista: busca «POSIX shell sh standard».</small></li><li>¿Qué son las secuencias de escape ANSI y cómo hace una terminal para mostrar colores y mover el cursor?<small>Pista: busca «ANSI escape codes».</small></li><li>¿Qué archivos de configuración lee Bash al abrirse (<code>.bash_profile</code>, <code>.bashrc</code>) y por qué cambian según el shell sea de sesión o no?<small>Pista: busca «bash startup files login non-login».</small></li><li>¿Qué es el «Monad Manifesto» y qué problema quería resolver el diseño de PowerShell?<small>Pista: busca «Jeffrey Snover Monad Manifesto».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://linuxcommand.org/tlcl.php" target="_blank" rel="noopener">The Linux Command Line, de William Shotts <small>el mejor libro gratuito de la terminal; sus primeros capítulos cubren lo de estas páginas, en inglés</small></a><a class="vid" href="https://missing.csail.mit.edu/2020/course-shell/" target="_blank" rel="noopener">The Missing Semester of Your CS Education, del MIT <small>la primera clase explica el shell, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/scripting/overview" target="_blank" rel="noopener">Introducción a PowerShell, en Microsoft Learn <small>qué es PowerShell y cómo se instala, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/windows/wsl/install" target="_blank" rel="noopener">Instalar WSL, en Microsoft Learn <small>requisitos y el comando <code>wsl --install</code>, en inglés</small></a><a class="vid" href="https://support.apple.com/en-us/102360" target="_blank" rel="noopener">Cambiar el shell de macOS a zsh, en Apple <small>por qué macOS trae zsh y cómo cambiar de shell</small></a><a class="vid" href="https://tldr.sh" target="_blank" rel="noopener">tldr pages <small>ejemplos cortos y prácticos de cada comando, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="01-lab-2"]');
+const $=s=>raiz.querySelector(s);
+/* ---- Cargador común del curso «Línea de comandos» (copiar tal cual) ----
+   Carga assets/oficina.js y después assets/terminal.js una sola vez por página; define window.cliTerminal. */
+function cliListo(){
+  if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+  if(!window.cliTerminalCarga){
+    const cargar=src=>new Promise((ok,mal)=>{
+      const s=document.createElement('script');s.src=src;
+      s.onload=()=>ok();
+      s.onerror=()=>mal(new Error('No se pudo cargar '+src));
+      document.head.appendChild(s);});
+    window.cliTerminalCarga=cargar('assets/oficina.js').then(()=>cargar('assets/terminal.js')).then(()=>window.cliTerminal)
+      .catch(e=>{window.cliTerminalCarga=null;throw e;});
+  }
+  return window.cliTerminalCarga;
+}
+/* ---- fin del cargador ---- */
+const DIR_CMD=" El volumen de la unidad C no tiene etiqueta.\n El número de serie del volumen es: 1A2B-3C4D\n\n Directorio de C:\\Users\\usuario\\oficina\n\n01/12/2026  08:58 a. m.    <DIR>          .\n01/12/2026  09:00 a. m.    <DIR>          ..\n20/11/2026  10:01 a. m.                 82 .preferencias\n10/11/2026  11:45 a. m.                141 acta reunion 10-nov.TXT\n03/11/2026  11:30 a. m.                138 Acta reunión 3-nov.txt\n14/11/2026  10:20 a. m.                616 cotizacion.pdf\n20/11/2026  10:00 a. m.    <DIR>          documentos\n12/11/2026  06:03 p. m.                 83 foto vitrina.jpg\n20/11/2026  10:00 a. m.                589 LEEME.txt\n01/06/2026  12:00 p. m.                 79 logo.png\n27/11/2026  04:20 p. m.                174 notas.txt\n28/11/2026  05:40 p. m.                968 pedidos.json\n18/11/2026  03:00 p. m.                 60 Presupuesto 2027 FINAL (2).txt\n19/11/2026  09:30 a. m.                 71 presupuesto 2027 final final.txt\n20/11/2026  10:00 a. m.    <DIR>          respaldo\n30/11/2026  11:59 p. m.            164.446 servidor.log\n01/10/2026  09:12 a. m.              3.223 ventas-2026-09.csv\n02/11/2026  09:05 a. m.              3.513 ventas-2026-10.csv\n01/12/2026  08:58 a. m.              3.901 ventas-2026-11.csv\n              15 archivos        178.084 bytes\n               4 dirs  180.000.000.000 bytes libres";
+const NOTAS='Pendientes del equipo de ventas\n- Enviar el reporte de noviembre el lunes\n- Revisar las páginas que dan error 404 en la web\n- Ordenar esta carpeta (está hecha un desorden)\n';
+const PEDIDOS=[
+  {n:'Quién soy',b:'whoami',p:'whoami',c:'whoami',co:'oficina-pc\\usuario\n',
+   l:'Los tres shells responden, y hasta con el mismo nombre. La diferencia está en la respuesta: en Windows lleva el nombre del equipo antes de la barra invertida (equipo\\usuario); en Bash, solo el usuario.'},
+  {n:'Dónde estoy',b:'pwd',p:'Get-Location',c:'cd',co:'C:\\Users\\usuario\\oficina\n',
+   l:'Tres nombres para lo mismo. En PowerShell, pwd también funciona porque es un alias de Get-Location. En cmd, cd sin nada después dice dónde estás: el mismo comando que cambia de carpeta cuando recibe un argumento. Mira también las barras: / en Bash, \\ en Windows.'},
+  {n:'Qué hay aquí',b:'ls',p:'Get-ChildItem',c:'dir',co:DIR_CMD+'\n',
+   l:'Bash imprime solo los nombres, en columnas; PowerShell, una tabla con modo, fecha, tamaño y nombre; cmd, la tabla clásica con <DIR>. Fíjate en .preferencias: aparece en PowerShell y en cmd (en Windows un punto inicial no oculta nada) y no aparece en Bash.'},
+  {n:'Con detalles y ocultos',b:'ls -la',p:'Get-ChildItem -Force',c:'dir /a',co:DIR_CMD+'\n',
+   l:'En Bash, -l pide detalles y -a pide los ocultos (los que empiezan con punto). En PowerShell, -Force muestra los que tienen el atributo «oculto», y en esta carpeta no cambia nada: .preferencias ya se veía. En cmd, /a hace lo mismo que -Force. Y ls -la en PowerShell fallaría: -la no es un parámetro.'},
+  {n:'Leer un archivo',b:'cat notas.txt',p:'Get-Content notas.txt',c:'type notas.txt',co:NOTAS,
+   l:'cat, Get-Content y type son tres nombres para «muestra el contenido». En PowerShell, cat y type son alias de Get-Content, y por eso los tres dan el mismo resultado.'},
+  {n:'Las primeras 2 líneas',b:'head -n 2 notas.txt',p:'Get-Content notas.txt -TotalCount 2',c:null,co:'',
+   l:'Bash tiene un comando para esto (head, con la opción -n); PowerShell lo pide con el parámetro -TotalCount; cmd no trae ninguno que lo haga de forma simple. Es un buen ejemplo de que un mismo pedido puede ser un comando, un parámetro o una pequeña receta.'},
+  {n:'Contar las líneas del registro',b:'wc -l servidor.log',p:'(Get-Content servidor.log).Count',c:'find /c /v "" servidor.log',co:'\n---------- SERVIDOR.LOG: 1200\n',
+   l:'Tres caminos distintos al mismo número, 1200. Bash cuenta líneas con wc -l; PowerShell lee el archivo como una colección de líneas y le pide su .Count; cmd usa find /c /v "", que cuenta las líneas que no contienen «nada» (o sea, todas).'},
+  {n:'Buscar un texto',b:'grep 404 notas.txt',p:'Select-String 404 notas.txt',c:'findstr 404 notas.txt',co:'- Revisar las páginas que dan error 404 en la web\n',
+   l:'La misma línea encontrada, con tres presentaciones: grep y findstr solo imprimen la línea; Select-String antepone el nombre del archivo y el número de línea.'},
+  {n:'Escribir un texto',b:'echo hola',p:'echo hola',c:'echo hola',co:'hola\n',
+   l:'Aquí los tres coinciden: echo existe en los tres (en PowerShell es un alias de Write-Output). No todo cambia entre shells.'},
+  {n:'Crear una carpeta',b:'mkdir prueba',p:'mkdir prueba',c:'mkdir prueba',co:'',
+   l:'mkdir existe en los tres. Bash y cmd no dicen nada cuando todo sale bien (en la terminal, el silencio es éxito); PowerShell, en cambio, imprime lo que acaba de crear.'},
+  {n:'Pedir ayuda',b:'ls --help',p:'Get-Help Get-ChildItem',c:'dir /?',co:'Muestra la lista de subdirectorios y archivos de un directorio.\n\nDIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N]\n  [/O[[:]sortorder]] [/P] [/Q] [/R] [/S] [/T[[:]timefield]] [/W] [/X] [/4]\n  ...\n',
+   l:'Cada shell tiene su forma de pedir ayuda: --help en Bash, Get-Help en PowerShell y /? en cmd. (La ayuda que ves aquí es un resumen; la de tu equipo es mucho más completa.)'}
+];
+let actual=0,cli=null,faltan=0;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function decir(t){const o=$('#c1l2-out');o.textContent='';o.appendChild(el('span','',t));}
+function corre(shell,linea){
+  const s=cli.crear({shell:shell});
+  const prompt=s.prompt();
+  const r=s.ejecutar(linea);
+  return {prompt:prompt,salida:r.salida||'',error:r.error||''};
+}
+function panel(id,prompt,cmd,salida,error,sinCmd,fin){
+  const cont=$('#c1l2-s-'+id);cont.textContent='';
+  const cc=$('#c1l2-c-'+id);cc.textContent='';cc.classList.toggle('nada',sinCmd);
+  if(sinCmd){cc.textContent='cmd no trae un comando para esto';cont.appendChild(el('div','c1l2-fin','Sin equivalente simple.'));return;}
+  cc.textContent=cmd;
+  const adivina=$('#c1l2-adivina').getAttribute('aria-pressed')==='true';
+  const pre=el('div','c1l2-sal');
+  pre.setAttribute('role','region');pre.setAttribute('aria-label','Respuesta de '+id);pre.tabIndex=0;
+  pre.appendChild(el('span','p',prompt+cmd+'\n'));
+  if(salida)pre.appendChild(document.createTextNode(salida));
+  if(error)pre.appendChild(el('span','e',error));
+  if(!salida&&!error)pre.appendChild(el('span','p','(sin salida)\n'));
+  if(adivina){
+    const v=el('div','c1l2-vel');const b=el('button','','Mostrar la respuesta');b.type='button';
+    b.addEventListener('click',()=>{cont.textContent='';cont.appendChild(pre);faltan--;if(faltan<=0)decir(PEDIDOS[actual].l);});
+    v.appendChild(b);cont.appendChild(v);faltan++;
+  }else cont.appendChild(pre);
+}
+function muestra(i){
+  actual=i;faltan=0;const p=PEDIDOS[i];
+  raiz.querySelectorAll('#c1l2-pedidos button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));
+  const b=corre('bash',p.b),w=corre('powershell',p.p);
+  panel('bash',b.prompt,p.b,b.salida,b.error,false);
+  panel('ps',w.prompt,p.p,w.salida,w.error,false);
+  panel('cmd','C:\\Users\\usuario\\oficina> ',p.c,p.co,'',p.c===null);
+  decir(faltan>0?'Piensa qué responderá cada shell y pulsa «Mostrar la respuesta» en cada columna para comprobarlo.':p.l);
+}
+function arma(){
+  const cont=$('#c1l2-pedidos');cont.textContent='';
+  PEDIDOS.forEach((p,i)=>{const b=el('button','',p.n);b.type='button';b.addEventListener('click',()=>muestra(i));cont.appendChild(b);});
+  $('#c1l2-adivina').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Adivina primero: las respuestas están ocultas':'Adivina primero: las respuestas están a la vista';muestra(actual);});
+  muestra(0);
+}
+cliListo().then(t=>{cli=t;arma();}).catch(e=>decir('No se pudo cargar la terminal simulada: '+e.message));
+})();
+</script>
+<script>
+(function(){
+const raiz=document.querySelector('[id="01-lab-1"]');
+const $=s=>raiz.querySelector(s);
+/* ---- Cargador común del curso «Línea de comandos» (copiar tal cual) ----
+   Carga assets/oficina.js y después assets/terminal.js una sola vez por página; define window.cliTerminal. */
+function cliListo(){
+  if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+  if(!window.cliTerminalCarga){
+    const cargar=src=>new Promise((ok,mal)=>{
+      const s=document.createElement('script');s.src=src;
+      s.onload=()=>ok();
+      s.onerror=()=>mal(new Error('No se pudo cargar '+src));
+      document.head.appendChild(s);});
+    window.cliTerminalCarga=cargar('assets/oficina.js').then(()=>cargar('assets/terminal.js')).then(()=>window.cliTerminal)
+      .catch(e=>{window.cliTerminalCarga=null;throw e;});
+  }
+  return window.cliTerminalCarga;
+}
+/* ---- fin del cargador ---- */
+const AYUDA={
+  bash:{
+    ls:'lista lo que hay en una carpeta',pwd:'dice en qué carpeta estás',whoami:'dice quién eres',cat:'muestra un archivo',
+    head:'muestra las primeras líneas',tail:'muestra las últimas líneas',cd:'cambia de carpeta',echo:'escribe un texto',wc:'cuenta líneas',
+    grep:'busca texto',man:'abre el manual',date:'dice la fecha y la hora',hostname:'dice el nombre del equipo',id:'dice tu usuario y tus grupos',
+    '-l':'con detalles','-a':'incluye los ocultos','-la':'detalles y ocultos','-n':'cuántas líneas (recibe un número)','-h':'tamaños legibles',
+    '--help':'pide la ayuda breve','--all':'incluye los ocultos','-i':'sin distinguir mayúsculas','-c':'solo cuenta','-r':'invierte el orden'
+  },
+  powershell:{
+    'get-childitem':'lista lo que hay en una carpeta','get-location':'dice en qué carpeta estás',whoami:'dice quién eres','get-content':'muestra un archivo',
+    'set-location':'cambia de carpeta','write-output':'escribe un texto','get-help':'abre la ayuda','get-date':'dice la fecha y la hora','select-string':'busca texto',
+    ls:'alias de Get-ChildItem',dir:'alias de Get-ChildItem',pwd:'alias de Get-Location',cat:'alias de Get-Content',cd:'alias de Set-Location',echo:'alias de Write-Output',
+    '-force':'incluye los ocultos','-path':'la ruta (recibe un valor)','-totalcount':'cuántas líneas (recibe un número)','-examples':'muestra ejemplos','-name':'solo los nombres','-recurse':'entra en las subcarpetas'
+  }
+};
+const MISIONES={
+  bash:[
+    ['Pregunta quién eres:','<code>whoami</code>',(t,r)=>t.nombre==='whoami'&&r.codigo===0],
+    ['Pregunta en qué carpeta estás:','<code>pwd</code>',(t,r)=>t.nombre==='pwd'&&r.codigo===0],
+    ['Lista la carpeta:','<code>ls</code>',(t,r)=>t.nombre==='ls'&&r.codigo===0],
+    ['Agrega una opción al listado:','<code>ls -l</code> o <code>ls -a</code>',(t,r)=>t.nombre==='ls'&&t.opciones.length>0&&r.codigo===0],
+    ['Usa una opción con valor y un argumento:','<code>head -n 3 notas.txt</code>',(t,r)=>['head','tail','cat','grep','wc'].includes(t.nombre)&&t.opciones.length>0&&t.argumentos.length>0&&r.codigo===0],
+    ['Pide ayuda:','<code>ls --help</code> o <code>man ls</code>',(t,r)=>(t.nombre==='man'||t.opciones.includes('--help'))&&r.codigo===0]
+  ],
+  powershell:[
+    ['Pregunta quién eres:','<code>whoami</code>',(t,r)=>t.nombre==='whoami'&&r.codigo===0],
+    ['Pregunta en qué carpeta estás:','<code>Get-Location</code>',(t,r)=>['get-location','pwd'].includes(t.nombre)&&r.codigo===0],
+    ['Lista la carpeta:','<code>Get-ChildItem</code>',(t,r)=>['get-childitem','ls','dir','gci'].includes(t.nombre)&&r.codigo===0],
+    ['Agrega un parámetro al listado:','<code>Get-ChildItem -Name</code> o <code>-Force</code>',(t,r)=>['get-childitem','ls','dir','gci'].includes(t.nombre)&&t.opciones.length>0&&r.codigo===0],
+    ['Usa un parámetro con valor y un argumento:','<code>Get-Content notas.txt -TotalCount 3</code>',(t,r)=>['get-content','gc','cat','type','select-string'].includes(t.nombre)&&t.opciones.length>0&&t.argumentos.length>0&&r.codigo===0],
+    ['Pide ayuda:','<code>Get-Help Get-ChildItem</code>',(t,r)=>['get-help','help','man'].includes(t.nombre)&&r.codigo===0]
+  ]
+};
+let shell='bash',term=null,hechas=[];
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function decir(t,mal){const o=$('#c1l1-out');o.textContent='';o.appendChild(el('span',mal?'warn':'',t));}
+function pintaMisiones(){
+  const ul=$('#c1l1-mis');ul.textContent='';
+  MISIONES[shell].forEach((m,i)=>{
+    const li=el('li',hechas[i]?'ok':'');
+    li.appendChild(el('span','m',hechas[i]?'✓':String(i+1)));
+    const s=el('span');s.appendChild(document.createTextNode(m[0]+' '));
+    m[1].split(/(<code>.*?<\/code>)/).forEach(x=>{if(!x)return;const k=/^<code>(.*)<\/code>$/.exec(x);if(k)s.appendChild(el('code','',k[1]));else s.appendChild(document.createTextNode(x));});
+    li.appendChild(s);ul.appendChild(li);
+  });
+}
+function resumen(t){
+  const lista=[];
+  if(t.nombre)lista.push('el nombre es «'+t.nombre+'»');
+  if(t.opciones.length)lista.push((t.opciones.length>1?'las opciones son ':'la opción es ')+t.opciones.map(x=>'«'+x+'»').join(', '));
+  if(t.argumentos.length)lista.push((t.argumentos.length>1?'los argumentos son ':'el argumento es ')+t.argumentos.map(x=>'«'+x+'»').join(', '));
+  return lista.join('; ');
+}
+function pintaPiezas(linea){
+  const cont=$('#c1l1-piezas');cont.textContent='';
+  const piezas=cliTerminal.analizar(linea,shell);
+  if(!piezas.length){cont.appendChild(el('span','c1l1-vacio','Escribe un comando en la terminal y pulsa Enter.'));return null;}
+  const ay=AYUDA[shell],t={nombre:'',opciones:[],argumentos:[]};
+  piezas.forEach(p=>{
+    const pz=el('div','c1l1-pz '+p.tipo);
+    pz.appendChild(el('span','c1l1-tok',p.texto));
+    pz.appendChild(el('span','c1l1-tip',{opcion:'opción',redireccion:'redirección'}[p.tipo]||p.tipo));
+    const clave=shell==='powershell'?p.texto.toLowerCase():p.texto;
+    if(ay[clave])pz.appendChild(el('span','c1l1-ayu',ay[clave]));
+    cont.appendChild(pz);
+  });
+  /* solo el primer comando de la línea cuenta para las misiones */
+  const fin=piezas.findIndex((p,i)=>i>0&&(p.tipo==='operador'));
+  piezas.slice(0,fin<0?piezas.length:fin).forEach(p=>{
+    const clave=shell==='powershell'?p.texto.toLowerCase():p.texto;
+    if(p.tipo==='nombre'&&!t.nombre)t.nombre=clave;
+    else if(p.tipo==='opcion')t.opciones.push(p.texto);
+    else if(p.tipo==='argumento')t.argumentos.push(p.texto);
+  });
+  return t;
+}
+function alEjecutar(linea,r){
+  if(!/\S/.test(linea))return;
+  const t=pintaPiezas(linea);
+  if(!t)return;
+  const dice=resumen(t);
+  if(r.codigo!==0&&/not found|not recognized|no se reconoce/i.test((r.error||'')+(r.salida||''))){
+    decir('No pasó nada grave: el shell dice que no existe ningún comando llamado «'+t.nombre+'». Casi siempre es una letra de más o de menos. En tu línea, '+dice+'.',true);
+  }else if(r.codigo!==0){
+    decir('El comando terminó con error (código '+r.codigo+'): el nombre existe, pero algo de lo que le diste no sirvió. En tu línea, '+dice+'.',true);
+  }else{
+    decir('Funcionó (código de salida 0). En tu línea, '+dice+'.');
+  }
+  MISIONES[shell].forEach((m,i)=>{if(!hechas[i]&&m[2](t,r))hechas[i]=true;});
+  pintaMisiones();
+  if(hechas.length&&MISIONES[shell].every((m,i)=>hechas[i])){
+    const s=$('#c1l1-out').querySelector('span');if(s)s.textContent+='  ¡Las seis misiones están hechas! Cambia de shell y repite: las ideas son las mismas, los nombres cambian.';
+  }
+}
+function montar(){
+  hechas=[];pintaMisiones();
+  $('#c1l1-piezas').textContent='';$('#c1l1-piezas').appendChild(el('span','c1l1-vacio','Escribe un comando en la terminal y pulsa Enter.'));
+  term=cliTerminal.montar($('#c1l1-term'),{shell:shell,alEjecutar:alEjecutar,
+    alReiniciar:()=>{hechas=[];pintaMisiones();$('#c1l1-piezas').textContent='';$('#c1l1-piezas').appendChild(el('span','c1l1-vacio','Escribe un comando en la terminal y pulsa Enter.'));},
+    bienvenida:shell==='bash'?'Bash simulado. Prueba: whoami, pwd, ls':'PowerShell simulado. Prueba: whoami, Get-Location, Get-ChildItem'});
+  decir(shell==='bash'?'Empieza con la misión 1: escribe whoami y pulsa Enter.':'Empieza con la misión 1: escribe whoami y pulsa Enter.');
+}
+$('#c1l1-sh').addEventListener('change',e=>{shell=e.target.value;montar();});
+cliListo().then(montar).catch(e=>decir('No se pudo cargar la terminal simulada: '+e.message,true));
+})();
+</script>
+</body>
+</html>

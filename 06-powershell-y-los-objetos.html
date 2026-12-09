@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PowerShell y los objetos · Línea de comandos y PowerShell · Línea de comandos y PowerShell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="powershell-y-los-objetos">
+<header class="topbar"><a class="brand" href="index.html">Línea de <b>comandos</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 14</span><h1>PowerShell piensa en objetos</h1><p class="lede">En el capítulo anterior, por la tubería viajaba texto y cada comando tenía que adivinar dónde terminaba una columna y empezaba otra. PowerShell hace otra apuesta: entre un comando y el siguiente pasan objetos, cosas con propiedades que tienen nombre. Eso cambia la forma de escribir: en vez de cortar por posiciones, pides el dato por su nombre. Con el CSV de ventas de noviembre de `oficina/` vas a filtrar, ordenar, agrupar y sumar sin contar una sola columna, y a ver por qué `Format-Table` va siempre al final.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Verbo-sustantivo: cómo adivinar el nombre de un cmdlet con <code>Get-Command</code></h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en una biblioteca donde todos los libros se titulan «Verbo + cosa»: <i>Obtener Archivo</i>, <i>Borrar Archivo</i>, <i>Obtener Proceso</i>, <i>Detener Proceso</i>. Si sabes qué quieres hacer y sobre qué, el título casi se adivina; no hace falta memorizar un catálogo de nombres sueltos como <code>ls</code>, <code>rm</code> o <code>ps</code>. PowerShell nombra así a todas sus herramientas.</p></div><div class="prose"><p>Un <b>cmdlet</b> (<i>cmdlet</i>, pronunciado «comandlet», de <i>command</i> y el sufijo <i>-let</i>, «pequeño») es el comando propio de PowerShell. Su nombre tiene siempre la forma <b>Verbo-Sustantivo</b>, con un guion en medio y el sustantivo <b>en singular</b>: <code>Get-ChildItem</code> (obtener los hijos de una carpeta), <code>Set-Location</code> (cambiar de lugar), <code>Remove-Item</code> (borrar un elemento), <code>Import-Csv</code> (traer un archivo <b>CSV</b>, <i>comma-separated values</i>, valores separados por comas). Microsoft mantiene una lista corta de <b>verbos aprobados</b> (<i>approved verbs</i>; en PowerShell 7 son unos cien; <code>Get-Verb</code> los muestra) para que <code>Get</code>, <code>Set</code>, <code>New</code>, <code>Remove</code>, <code>Start</code> o <code>Stop</code> signifiquen lo mismo en todos los módulos. Eso es lo que hace adivinable el nombre.</p></div><figure class="fig fig-esquema" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="La anatomía del nombre de un cmdlet de PowerShell: un verbo, un guion y un sustantivo en singular, como en Get-ChildItem. Abajo, una cuadrícula de verbos (Get, Set, New, Remove, Start, Stop, Import, Export) por sustantivos (Item, Content, Process, Csv) con los cmdlets que existen: Get-Item, Get-Content, Get-Process, Set-Item, Set-Content, New-Item, Remove-Item, Start-Process, Stop-Process, Import-Csv y Export-Csv. Los casilleros vacíos no existen. Para adivinar un nombre basta combinar el verbo de lo que quieres hacer con el sustantivo de lo que tocas." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f61-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f61-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f61-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f61-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">VERBO-SUSTANTIVO: UN NOMBRE SE ADIVINA</text>
+<rect x="20" y="40" width="120" height="54" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="63" class="t t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Get</text>
+<text x="80" y="79" class="t t-s" text-anchor="middle">verbo: qué hago</text>
+<text x="152" y="72" class="t t-b" text-anchor="middle">-</text>
+<rect x="164" y="40" width="190" height="54" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="259" y="63" class="t t-b t-mono" text-anchor="middle" style="fill:var(--good)">ChildItem</text>
+<text x="259" y="79" class="t t-s" text-anchor="middle">sustantivo: sobre qué</text>
+<text x="380" y="64" class="t t-s" text-anchor="start">=  Get-ChildItem: «obtener los hijos de una carpeta»</text>
+<text x="380" y="84" class="t t-s t-m" text-anchor="start">Alias que conoces: ls, dir, gci. El nombre largo se lee; el corto se escribe.</text>
+<text x="20" y="136" class="t t-xs t-b t-m" text-anchor="start">Verbos aprobados (Get-Verb los lista)</text>
+<text x="600" y="136" class="t t-xs t-b t-m" text-anchor="middle">Sustantivos: lo que se toca, en singular</text>
+<rect x="150" y="144" width="172" height="28" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="236" y="162" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Item</text>
+<rect x="330" y="144" width="172" height="28" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="416" y="162" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Content</text>
+<rect x="510" y="144" width="172" height="28" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="596" y="162" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Process</text>
+<rect x="690" y="144" width="172" height="28" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="776" y="162" class="t t-s t-b" text-anchor="middle" style="fill:var(--good)">Csv</text>
+<rect x="20" y="180" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="199" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Get</text>
+<rect x="150" y="180" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="236" y="199" class="t t-s t-b t-mono" text-anchor="middle">Get-Item</text>
+<rect x="330" y="180" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="416" y="199" class="t t-s t-b t-mono" text-anchor="middle">Get-Content</text>
+<rect x="510" y="180" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="596" y="199" class="t t-s t-b t-mono" text-anchor="middle">Get-Process</text>
+<rect x="690" y="180" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="776" y="199" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="20" y="216" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="235" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Set</text>
+<rect x="150" y="216" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="236" y="235" class="t t-s t-b t-mono" text-anchor="middle">Set-Item</text>
+<rect x="330" y="216" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="416" y="235" class="t t-s t-b t-mono" text-anchor="middle">Set-Content</text>
+<rect x="510" y="216" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="596" y="235" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="690" y="216" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="776" y="235" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="20" y="252" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="271" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">New</text>
+<rect x="150" y="252" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="236" y="271" class="t t-s t-b t-mono" text-anchor="middle">New-Item</text>
+<rect x="330" y="252" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="416" y="271" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="510" y="252" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="596" y="271" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="690" y="252" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="776" y="271" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="20" y="288" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="307" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Remove</text>
+<rect x="150" y="288" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="236" y="307" class="t t-s t-b t-mono" text-anchor="middle">Remove-Item</text>
+<rect x="330" y="288" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="416" y="307" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="510" y="288" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="596" y="307" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="690" y="288" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="776" y="307" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="20" y="324" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="343" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Start</text>
+<rect x="150" y="324" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="236" y="343" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="330" y="324" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="416" y="343" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="510" y="324" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="596" y="343" class="t t-s t-b t-mono" text-anchor="middle">Start-Process</text>
+<rect x="690" y="324" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="776" y="343" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="20" y="360" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="379" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Stop</text>
+<rect x="150" y="360" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="236" y="379" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="330" y="360" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="416" y="379" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="510" y="360" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="596" y="379" class="t t-s t-b t-mono" text-anchor="middle">Stop-Process</text>
+<rect x="690" y="360" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="776" y="379" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="20" y="396" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="415" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Import</text>
+<rect x="150" y="396" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="236" y="415" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="330" y="396" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="416" y="415" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="510" y="396" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="596" y="415" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="690" y="396" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="776" y="415" class="t t-s t-b t-mono" text-anchor="middle">Import-Csv</text>
+<rect x="20" y="432" width="120" height="30" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="80" y="451" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Export</text>
+<rect x="150" y="432" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="236" y="451" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="330" y="432" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="416" y="451" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="510" y="432" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="596" y="451" class="t t-s t-m" text-anchor="middle">—</text>
+<rect x="690" y="432" width="172" height="30" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="776" y="451" class="t t-s t-b t-mono" text-anchor="middle">Export-Csv</text>
+<text x="20" y="482" class="t t-s t-m" text-anchor="start">Ver los procesos: Get + Process = Get-Process. Borrar un archivo: Remove-Item. Si no sabes el nombre, Get-Command *-Csv.</text>
+</svg></div><figcaption><b>Un nombre que se adivina.</b> Arriba, la anatomía de <code>Get-ChildItem</code>: el verbo dice qué haces y el sustantivo sobre qué. Abajo, una cuadrícula de verbos por sustantivos con los cmdlets que existen: el mismo verbo se repite con distintos sustantivos, y el mismo sustantivo con distintos verbos. Los casilleros vacíos no existen.</figcaption></figure><div class="prose"><p>Si quieres «ver los procesos», el verbo es <code>Get</code> y el sustantivo <code>Process</code>: <code>Get-Process</code>. Si quieres «detener» uno, <code>Stop-Process</code>. Cuando no sabes el nombre, <b><code>Get-Command</code></b> lo busca por el nombre, por el verbo o por el sustantivo y admite el comodín <code>*</code>:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Get-Command *-Csv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Command -Noun Process</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Command -Verb Stop</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La primera pregunta, «¿qué cmdlets terminan en <code>-Csv</code>?», responde <code>ConvertFrom-Csv</code>, <code>ConvertTo-Csv</code>, <code>Export-Csv</code> e <code>Import-Csv</code>: la familia completa de leer y escribir CSV, con solo un sustantivo. La segunda lista los cmdlets que tocan procesos (<code>Debug-Process</code>, <code>Get-Process</code>, <code>Start-Process</code>, <code>Stop-Process</code> y <code>Wait-Process</code>). <code>Get-Command</code> también encuentra <b>programas externos</b>: <code>Get-Command git</code> muestra un <code>Application</code> en vez de un <code>Cmdlet</code>.</p><p>Para entender cómo se usa uno, <b><code>Get-Help</code></b> muestra su manual: <code>Get-Help Get-ChildItem -Examples</code> imprime solo los ejemplos. Dos hábitos ayudan mucho: pulsar <b>Tab</b> después de escribir un nombre parcial (<code>Get-Chi</code> y Tab completa <code>Get-ChildItem</code>) y pulsar Tab después de un guion para ver los parámetros que acepta.</p><p>Escribir <code>Get-ChildItem</code> entero cansa, así que PowerShell trae <b>alias</b> (<i>aliases</i>, apodos): <code>ls</code>, <code>dir</code> y <code>gci</code> son <code>Get-ChildItem</code>; <code>cat</code> es <code>Get-Content</code>; <code>cd</code> es <code>Set-Location</code>; <code>rm</code> es <code>Remove-Item</code>; <code>?</code> es <code>Where-Object</code> y <code>%</code> es <code>ForEach-Object</code>; <code>sort</code>, <code>select</code>, <code>group</code> y <code>measure</code> son <code>Sort-Object</code>, <code>Select-Object</code>, <code>Group-Object</code> y <code>Measure-Object</code>. Son cómodos para escribir en la terminal; en un script conviene el nombre completo, que se lee solo. Un detalle según el sistema: en Windows, <code>ls</code> y <code>cat</code> son alias; <b>en macOS y Linux, PowerShell quita varios alias</b> (<code>ls</code>, <code>cp</code>, <code>mv</code>, <code>rm</code>, <code>cat</code>, <code>man</code>, <code>mount</code>, <code>ps</code>, <code>sort</code>, <code>tee</code>, <code>diff</code>, <code>sleep</code>, <code>rmdir</code>, <code>kill</code> y <code>clear</code>, entre otros) para que corra el programa nativo del sistema. Allí <code>ls</code> es el <code>ls</code> de siempre, que entrega texto, no objetos, y <code>sort</code> es el <code>sort</code> de Unix, no <code>Sort-Object</code>. Por eso, en este capítulo, escribimos los nombres completos de los cmdlets.</p></div></section>
+<section><h2>Por la tubería pasan objetos, no texto: <code>Get-Member</code> para ver qué traen</h2><div class="analogia"><b>Imagínalo así</b><p>Compara dos formas de pasarle a un colega los datos de un empleado. Una es <b>fotografiar una hoja impresa</b> y mandarla: el colega tiene que mirar la foto y leer «el cuarto renglón es el sueldo»; si la hoja cambia de formato, se equivoca. La otra es entregarle <b>la ficha del empleado</b>: una carpeta con etiquetas (<i>Nombre</i>, <i>Sueldo</i>, <i>Fecha de ingreso</i>) donde cada dato se pide por su etiqueta. El texto de Bash es la fotografía; el objeto de PowerShell es la ficha.</p></div><div class="prose"><p>Un <b>objeto</b> (<i>object</i>) es un dato con <b>propiedades</b> (<i>properties</i>), que son cosas que <b>tiene</b> (un archivo tiene <code>Name</code>, <code>Length</code> y <code>LastWriteTime</code>) y <b>métodos</b> (<i>methods</i>), que son cosas que <b>sabe hacer</b> (copiarse, borrarse, convertirse a mayúsculas). Casi todo lo que PowerShell devuelve es un objeto de .NET, la plataforma de programación de Microsoft sobre la que está construido. Cada objeto tiene un <b>tipo</b>, un nombre que dice qué clase de cosa es: un archivo es <code>System.IO.FileInfo</code>.</p></div><figure class="fig fig-comparacion" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Dos formas de pasar un archivo de un comando a otro. A la izquierda, Bash: ls -l entrega una línea de texto como -rw-r--r-- 1 usuario ventas 174 nov 27 16:20 notas.txt y sort -k5 -n tiene que contar columnas para encontrar el tamaño, que es el campo 5; si el formato cambia, se rompe. A la derecha, PowerShell: Get-ChildItem entrega un objeto con propiedades con nombre, como Name notas.txt, Length 174 y LastWriteTime, y Sort-Object Length pide la propiedad por su nombre." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f62-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f62-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f62-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f62-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">BASH: TEXTO</text>
+<text x="470" y="22" class="t t-xs t-b t-m" text-anchor="start">POWERSHELL: OBJETOS</text>
+<rect x="20" y="40" width="410" height="54" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="225" y="63" class="t t-s t-b t-mono" text-anchor="middle">ls -l</text>
+<text x="225" y="79" class="t t-s" text-anchor="middle">escribe una línea de texto por archivo</text>
+<line x1="225" y1="96" x2="225" y2="130" style="stroke:var(--muted);stroke-width:3" marker-end="url(#f62-n)"/>
+<text x="240" y="118" class="t t-xs t-m" text-anchor="start">pasa texto</text>
+<rect x="20" y="132" width="410" height="96" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="225" y="184" class="t t-xs t-mono" text-anchor="middle">-rw-r--r-- 1 usuario ventas 174 nov 27 16:20 notas.txt</text>
+<text x="225" y="188" class="t t-s" text-anchor="middle">campos separados por espacios:</text>
+<text x="225" y="208" class="t t-xs t-m" text-anchor="middle">1 permisos 2 enlaces 3 dueño 4 grupo 5 tamaño 6-8 fecha 9 nombre</text>
+<line x1="225" y1="230" x2="225" y2="262" style="stroke:var(--muted);stroke-width:3" marker-end="url(#f62-n)"/>
+<rect x="20" y="264" width="410" height="54" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="225" y="287" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">sort -k5 -n</text>
+<text x="225" y="303" class="t t-s" text-anchor="middle">«ordena por el campo 5»: cuenta posiciones</text>
+<text x="20" y="346" class="t t-s" text-anchor="start">Si ls cambia el orden de las columnas, o un nombre</text>
+<text x="20" y="364" class="t t-s" text-anchor="start">lleva espacios, la cuenta se desplaza y el orden sale mal,</text>
+<text x="20" y="382" class="t t-s" text-anchor="start">sin avisar.</text>
+<line x1="450" y1="30" x2="450" y2="450" style="stroke:var(--muted);stroke-width:1" stroke-dasharray="5 4"/>
+<rect x="470" y="40" width="410" height="54" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="675" y="63" class="t t-s t-b t-mono" text-anchor="middle">Get-ChildItem</text>
+<text x="675" y="79" class="t t-s" text-anchor="middle">entrega un objeto por archivo</text>
+<line x1="675" y1="96" x2="675" y2="130" style="stroke:var(--accent);stroke-width:3" marker-end="url(#f62-a)"/>
+<text x="690" y="118" class="t t-xs t-b" text-anchor="start" style="fill:var(--accent)">pasan objetos</text>
+<rect x="470" y="132" width="410" height="96" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="675" y="152" class="t t-s t-b" text-anchor="middle" style="fill:var(--accent)">FileInfo (un archivo)</text>
+<text x="675" y="168" class="t t-s t-mono" text-anchor="middle">Name           =  notas.txt</text>
+<text x="675" y="184" class="t t-s t-mono" text-anchor="middle">Length         =  174</text>
+<text x="675" y="200" class="t t-s t-mono" text-anchor="middle">LastWriteTime  =  27-11-2026 16:20</text>
+<text x="675" y="216" class="t t-xs t-m" text-anchor="middle">… y más propiedades</text>
+<line x1="675" y1="230" x2="675" y2="262" style="stroke:var(--accent);stroke-width:3" marker-end="url(#f62-a)"/>
+<rect x="470" y="264" width="410" height="54" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="675" y="287" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--good)">Sort-Object Length</text>
+<text x="675" y="303" class="t t-s" text-anchor="middle">«ordena por Length»: pide la propiedad por su nombre</text>
+<text x="470" y="346" class="t t-s" text-anchor="start">Las columnas pueden cambiar de lugar, o el nombre llevar</text>
+<text x="470" y="364" class="t t-s" text-anchor="start">espacios: Length sigue siendo Length.</text>
+<rect x="20" y="400" width="860" height="50" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450" y="421" class="t t-s t-b" text-anchor="middle">Texto: cortas por posición.  Objetos: pides por nombre.</text>
+<text x="450" y="437" class="t t-s" text-anchor="middle">(los objetos de PowerShell son los de .NET; con Get-Member ves qué traen)</text>
+</svg></div><figcaption><b>Texto frente a objetos.</b> A la izquierda (Bash), <code>ls -l</code> entrega una línea de texto y <code>sort -k5 -n</code> tiene que contar columnas para hallar el tamaño, que está en el campo 5. A la derecha (PowerShell), <code>Get-ChildItem</code> entrega un objeto y <code>Sort-Object Length</code> pide la propiedad por su nombre. Si cambia el formato, la cuenta de columnas se rompe; el nombre no.</figcaption></figure><div class="prose"><p><b><code>Get-Member</code></b> (alias <code>gm</code>) responde a la pregunta «¿qué trae este objeto?». Se le pasa el objeto por la tubería:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Get-Item notas.txt | Get-Member</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Item notas.txt | Get-Member -MemberType Property</code><button type="button" class="copiar">Copiar</button></div></div></div><p>El primer comando imprime el tipo (<code>TypeName: System.IO.FileInfo</code>) y una tabla con todos los <b>miembros</b> (<i>members</i>, el nombre general de propiedades y métodos): unos diecisiete de tipo propiedad (<code>Attributes</code>, <code>CreationTime</code>, <code>Extension</code>, <code>FullName</code>, <code>IsReadOnly</code>, <code>LastWriteTime</code>, <code>Length</code>, <code>Name</code>...) y varios métodos (<code>CopyTo</code>, <code>Delete</code>, <code>MoveTo</code>, <code>OpenText</code>...). La columna <code>Definition</code> dice el tipo de cada propiedad y si se puede <b>leer y escribir</b> (<code>{get;set;}</code>, como <code>IsReadOnly</code>) o solo <b>leer</b> (<code>{get;}</code>, como <code>Length</code>: el tamaño no se cambia por decreto, cambia cuando cambias el contenido). Lo que enseña la tabla de <code>Get-Item</code> cuando lo escribes solo (<code>Mode</code>, <code>LastWriteTime</code>, <code>Length</code> y <code>Name</code>) es <b>una selección</b>: PowerShell muestra cuatro columnas, pero el objeto trae muchas más. El laboratorio de esta sección te deja abrir un objeto y mirarlo entero.</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Inspector de objetos: pasa un archivo por la tubería y despliega sus propiedades y métodos</h3></div><p class="hint">Elige un archivo de <code>oficina/</code>, mira cuántas propiedades y métodos tiene, marca las que quieras y fíjate en el comando que las pide y en su resultado real, calculado por la terminal simulada.</p><style>
+[id="06-lab-1"] .c6l1-caja{display:flex;align-items:center;gap:8px;min-width:0;background:#0e1422;border-radius:8px;padding:8px 12px;font:12px/1.5 var(--f-mono);color:#8aa4ff;overflow-x:auto;white-space:pre}
+[id="06-lab-1"] .c6l1-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+[id="06-lab-1"] .c6l1-bloque{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;min-width:0}
+[id="06-lab-1"] .c6l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+[id="06-lab-1"] .c6l1-rot.p{color:var(--accent)}
+[id="06-lab-1"] .c6l1-rot.m{color:var(--good)}
+[id="06-lab-1"] .c6l1-tab{width:100%;border-collapse:collapse;font:12px/1.4 var(--f-mono)}
+[id="06-lab-1"] .c6l1-tab th{font:700 .66rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:3px 6px;border-bottom:2px solid var(--line)}
+[id="06-lab-1"] .c6l1-tab td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+[id="06-lab-1"] .c6l1-tab tr.on td{background:var(--accent-soft)}
+[id="06-lab-1"] .c6l1-tab td:first-child{width:1.6em}
+[id="06-lab-1"] .c6l1-tab input{accent-color:var(--accent);width:16px;height:16px}
+[id="06-lab-1"] .c6l1-tab .ro{color:var(--muted)}
+[id="06-lab-1"] .c6l1-tab .rw{color:var(--good);font-weight:700}
+[id="06-lab-1"] .c6l1-lista{max-height:17em;overflow:auto}
+[id="06-lab-1"] .c6l1-pre{margin:0;padding:8px 10px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.5 var(--f-mono);white-space:pre;overflow:auto;max-height:12em;min-height:3.4em}
+[id="06-lab-1"] .c6l1-pre .e{color:#ff8166}
+[id="06-lab-1"] .c6l1-pre .d{color:#7d89a8}
+[id="06-lab-1"] .c6l1-vis{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+[id="06-lab-1"] .c6l1-vis span{font:600 .74rem var(--f-mono);border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px;color:var(--ink)}
+</style>
+<div class="opciones">
+  <label>Archivo o carpeta de <code>oficina</code>
+    <select id="c6l1-f"></select>
+  </label>
+</div>
+<div class="c6l1-caja" id="c6l1-c1" aria-label="Primer comando"></div>
+<div class="c6l1-pan">
+  <div class="c6l1-bloque">
+    <span class="c6l1-rot p" id="c6l1-rp">Propiedades: lo que el objeto ES</span>
+    <div class="c6l1-lista"><table class="c6l1-tab" id="c6l1-tp"><thead><tr><th aria-label="Elegir">✓</th><th>Nombre</th><th>Tipo</th><th>Valor</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="c6l1-bloque">
+    <span class="c6l1-rot m" id="c6l1-rm">Métodos: lo que el objeto HACE</span>
+    <div class="c6l1-lista"><table class="c6l1-tab" id="c6l1-tm"><thead><tr><th>Nombre</th><th>Cómo se llama</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+<div class="c6l1-bloque">
+  <span class="c6l1-rot">Elige propiedades y mira cómo se escribe pedirlas</span>
+  <div class="c6l1-vis" id="c6l1-vis" aria-label="Propiedades elegidas"></div>
+  <div class="c6l1-caja" id="c6l1-c2" aria-label="Segundo comando"></div>
+  <pre class="c6l1-pre" id="c6l1-r2" tabindex="0" aria-label="Resultado del segundo comando"></pre>
+  <div class="c6l1-caja" id="c6l1-c3" style="margin-top:8px" aria-label="Tercer comando"></div>
+  <pre class="c6l1-pre" id="c6l1-r3" tabindex="0" aria-label="Resultado del tercer comando"></pre>
+</div>
+<div class="readout texto" id="c6l1-out" aria-live="polite"><span>Cargando la terminal simulada…</span></div>
+<p class="hint">Un archivo es un objeto con muchas propiedades; la tabla de <code>Get-ChildItem</code> solo enseña unas pocas. Marca las que quieras y mira el comando que las pide y su resultado real en la terminal simulada. Las propiedades con <b>{get;set;}</b> se pueden cambiar; las que solo tienen <b>{get;}</b> solo se leen.</p></div><div class="prose"><p>Para <b>leer una propiedad</b> se usa el punto: <code>(Get-Item notas.txt).Length</code> da <code>174</code>. Para <b>llamar a un método</b> se usa el punto y paréntesis, aunque no lleve argumentos: <code>'servidor.log'.ToUpper()</code> da <code>SERVIDOR.LOG</code> (un texto también es un objeto, de tipo <code>System.String</code>, con sus métodos), y <code>(Get-Item notas.txt).LastWriteTime.AddDays(7)</code> da la fecha de modificación más siete días (la fecha, a su vez, es otro objeto: <code>System.DateTime</code>). Cuidado con los métodos que <b>cambian cosas</b>: <code>(Get-Item notas.txt).Delete()</code> borra el archivo, sin papelera. Para ese tipo de acción se prefiere el cmdlet (<code>Remove-Item</code>), que tiene <code>-WhatIf</code>.</p><p>Dentro de una tubería, la variable <b><code>$_</code></b> (también <code>$PSItem</code>) es <b>el objeto que está pasando en ese momento</b>; la usarás enseguida. Y los programas externos siguen devolviendo texto: <code>ipconfig</code> o <code>git log</code> entregan líneas, y PowerShell las trata como cadenas (<i>strings</i>). Por eso conviene preferir los cmdlets: cuando existe uno, entrega objetos; cuando no, se vuelve a cortar texto como en el capítulo anterior.</p></div></section>
+<section><h2>Filtrar, elegir, ordenar y agrupar: <code>Where-Object</code>, <code>Select-Object</code>, <code>Sort-Object</code> y <code>Group-Object</code></h2><div class="prose"><p>Cuatro cmdlets resuelven la mayoría de las preguntas sobre una lista de objetos, y los cuatro reciben objetos y entregan objetos. Para ver las columnas con sentido, esta sección usa el CSV de ventas de noviembre; en tu carpeta está en <code>ventas/</code> desde el capítulo de <a href="03-archivos-y-carpetas.html">crear, copiar, mover y borrar</a>. <b><code>Import-Csv</code></b> lo convierte en objetos: <b>una fila es un objeto</b>, y <b>cada columna del encabezado es una propiedad</b> (<code>fecha</code>, <code>vendedor</code>, <code>monto</code>, <code>cliente</code>, <code>sku</code>, <code>cantidad</code>).</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Get-Member -MemberType NoteProperty</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Dos avisos de partida. El primero: <b>todo llega como texto</b>, también <code>monto</code> (la tabla de <code>Get-Member</code> dice <code>NoteProperty string monto=7.90</code>). Hay que convertirlo para comparar o ordenar como número, y el cambio de tipo se escribe con el tipo entre corchetes: <code>[decimal]$_.monto</code>. El segundo: los nombres de propiedad no distinguen mayúsculas, y los de las columnas son los del encabezado del archivo, tal cual.</p><p><b><code>Where-Object</code></b> (alias <code>?</code>) <b>filtra</b>: se queda con los objetos que cumplen una condición. Tiene dos formas. La corta sirve para una comparación sencilla: <code>Where-Object vendedor -eq 'Ximena Prado'</code>. La larga, con llaves y <code>$_</code>, admite lo que sea, como convertir el monto a número o combinar condiciones con <code>-and</code>:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Where-Object vendedor -eq 'Ximena Prado'</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Where-Object { [decimal]$_.monto -gt 400 -and [int]$_.cantidad -ge 5 }</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Los operadores de comparación son palabras con guion (<code>-eq</code>, <code>-ne</code>, <code>-gt</code>, <code>-lt</code>, <code>-ge</code>, <code>-le</code>, <code>-like</code>, <code>-match</code>...), porque <code>&gt;</code> y <code>=</code> ya significan redirección y asignación; el capítulo de <a href="12-scripts-de-powershell.html">scripts de PowerShell</a> los repasa. Hay 11 ventas de noviembre de más de 400 dólares.</p><p><b><code>Select-Object</code></b> (alias <code>select</code>) <b>elige</b>: se queda con unas propiedades, o con los primeros o los últimos objetos. <code>-First 3</code> y <code>-Last 3</code> recortan; <code>-Property fecha, vendedor, monto</code> (o, simplemente, <code>fecha, vendedor, monto</code>) deja solo esas columnas; <code>-Unique</code> elimina repetidos; y <b><code>-ExpandProperty cliente</code></b> hace algo distinto y muy útil: en lugar de objetos con una propiedad, devuelve <b>el valor mismo</b>, una lista de textos. Con ella, <code>Import-Csv ... | Select-Object -ExpandProperty cliente</code> entrega los nombres de los clientes como una lista simple, que se puede pasar a otro comando o contar.</p><p><b><code>Sort-Object</code></b> (alias <code>sort</code>) <b>ordena</b> por una o varias propiedades; <code>-Descending</code> invierte. Aquí aparece la trampa del primer aviso. Ordenar por <code>monto</code> sin convertirlo ordena <b>como texto</b>, carácter por carácter: <code>958.80</code> sale primero y enseguida <code>94.80</code> (dos veces), porque, como caracteres, <code>9</code> es mayor que <code>8</code> y el orden es descendente (el <code>8</code> de <code>814.80</code>). La corrección es ordenar por una <b>expresión</b>: <code>Sort-Object { [decimal]$_.monto } -Descending</code>, que convierte antes de comparar.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Sort-Object monto -Descending | Select-Object -First 3 vendedor, monto</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Sort-Object { [decimal]$_.monto } -Descending | Select-Object -First 3 vendedor, monto</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La primera línea, ordenando como texto, da <code>958.80</code>, <code>94.80</code>, <code>94.80</code>: dos ventas de 94,80 por delante de una de 814,80. La segunda da <code>958.80</code>, <code>814.80</code>, <code>799.00</code>, las tres ventas más grandes del mes. Es un error silencioso, y por eso conviene comprobar con un ojo humano el primer resultado de cualquier orden.</p><p><b><code>Group-Object</code></b> (alias <code>group</code>) <b>agrupa</b>: reúne los objetos que comparten el valor de una propiedad y devuelve <b>un objeto por grupo</b>, con tres propiedades: <code>Count</code> (cuántos), <code>Name</code> (el valor común) y <code>Group</code> (los objetos del grupo). Con <code>-NoElement</code> omite <code>Group</code> y deja solo la cuenta:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Group-Object vendedor</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Group-Object cliente -NoElement | Sort-Object Count -Descending</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La primera reparte las 60 ventas: Camilo Leiva 13, Gabriela Núñez 15, Mateo Ortega 14 y Ximena Prado 18 (suman 60). La segunda cuenta las ventas por cliente: «Hotel Mirador, S.A.» y Oficinas San Rafael con 13 cada una, Colegio Los Cedros con 10, Librería Centro y Restaurante El Puerto con 9 y Constructora Bellavista con 6. Es el <code>sort | uniq -c | sort -nr</code> del capítulo anterior, pero sin cortar ninguna columna, y sin que la coma de «Hotel Mirador, S.A.» le haga daño.</p></div><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La misma pregunta en Bash y en PowerShell, lado a lado: qué hay que cortar con texto y qué se pide por nombre con objetos</h3></div><p class="hint">Elige una pregunta sobre el CSV de ventas. A la izquierda, la respuesta en Bash con texto; a la derecha, en PowerShell con objetos; las dos se ejecutan en la terminal simulada. En la última pregunta eliges una columna y ves en cuántas filas Bash se equivoca.</p><style>
+[id="06-lab-2"] .c6l2-pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+[id="06-lab-2"] .c6l2-col{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-width:0;display:grid;gap:8px}
+[id="06-lab-2"] .c6l2-col.b{border-top:4px solid var(--warm)}
+[id="06-lab-2"] .c6l2-col.p{border-top:4px solid var(--accent)}
+[id="06-lab-2"] .c6l2-rot{font:700 .72rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;display:block}
+[id="06-lab-2"] .c6l2-col.b .c6l2-rot{color:var(--warm)}
+[id="06-lab-2"] .c6l2-col.p .c6l2-rot{color:var(--accent)}
+[id="06-lab-2"] .c6l2-cmd{margin:0;padding:8px 10px;background:#0e1422;color:#8aa4ff;border-radius:8px;font:12px/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+[id="06-lab-2"] .c6l2-pre{margin:0;padding:8px 10px;background:#10141f;color:#e5eaf6;border-radius:8px;font:12px/1.5 var(--f-mono);white-space:pre;overflow:auto;max-height:13em;min-height:4em}
+[id="06-lab-2"] .c6l2-pre .e{color:#ff8166}
+[id="06-lab-2"] .c6l2-pre .d{color:#7d89a8}
+[id="06-lab-2"] .c6l2-pre .x{background:#5a2a2e;box-shadow:inset 3px 0 0 #ff8166;display:inline-block;min-width:100%}
+[id="06-lab-2"] .c6l2-usa{font:500 .85rem/1.4 var(--f-body);color:var(--ink);border-left:3px solid var(--line);padding-left:8px}
+[id="06-lab-2"] .c6l2-usa b{font-family:var(--f-display);color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;display:block}
+[id="06-lab-2"] .c6l2-extra[hidden]{display:none}
+</style>
+<div class="opciones">
+  <label>La pregunta
+    <select id="c6l2-q"></select>
+  </label>
+  <label class="c6l2-extra" id="c6l2-xl" hidden>Columna que quieres contar
+    <select id="c6l2-col">
+      <option value="fecha">fecha</option><option value="vendedor">vendedor</option><option value="monto" selected>monto</option>
+      <option value="cliente">cliente</option><option value="sku">sku</option><option value="cantidad">cantidad</option>
+    </select>
+  </label>
+</div>
+<div class="c6l2-pan">
+  <div class="c6l2-col b">
+    <span class="c6l2-rot">Bash · texto</span>
+    <pre class="c6l2-cmd" id="c6l2-bc"></pre>
+    <pre class="c6l2-pre" id="c6l2-bo" tabindex="0" aria-label="Salida de Bash"></pre>
+    <div class="c6l2-usa" id="c6l2-bu"></div>
+  </div>
+  <div class="c6l2-col p">
+    <span class="c6l2-rot">PowerShell · objetos</span>
+    <pre class="c6l2-cmd" id="c6l2-pc"></pre>
+    <pre class="c6l2-pre" id="c6l2-po" tabindex="0" aria-label="Salida de PowerShell"></pre>
+    <div class="c6l2-usa" id="c6l2-pu"></div>
+  </div>
+</div>
+<div class="readout texto" id="c6l2-out" aria-live="polite"><span>Cargando la terminal simulada…</span></div>
+<p class="hint">Los dos lados trabajan sobre el mismo archivo, <code>ventas/ventas-2026-11.csv</code> (60 ventas), dentro de la terminal simulada. Elige una pregunta y compara qué hay que decirle a cada shell: a Bash, dónde cortar; a PowerShell, cómo se llama el dato. En la última pregunta, elige una columna y mira dónde Bash se equivoca.</p></div><div class="prose"><p>Por último, <b><code>ForEach-Object</code></b> (alias <code>%</code>) ejecuta un bloque <b>una vez por objeto</b>, con <code>$_</code> como el objeto actual. Es la pieza que permite hacer lo que ningún cmdlet hace solo, como el cálculo de la siguiente sección.</p></div></section>
+<section><h2>Calcular: <code>Measure-Object</code> y las propiedades calculadas</h2><div class="prose"><p><b><code>Measure-Object</code></b> (alias <code>measure</code>) <b>calcula</b> sobre una propiedad numérica: <code>-Sum</code> (suma), <code>-Average</code> (promedio), <code>-Minimum</code>, <code>-Maximum</code>, y sin propiedad cuenta objetos. Con el CSV de noviembre:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Measure-Object monto -Sum -Average -Maximum -Minimum</code><button type="button" class="copiar">Copiar</button></div></div></div><p>El resultado es un objeto con <code>Count : 60</code>, <code>Sum : 12212.3</code> (dólares: el total del mes), <code>Average</code> cerca de <code>203.54</code>, <code>Maximum : 958.8</code> y <code>Minimum : 7.9</code>. Aunque <code>monto</code> sea texto, <code>Measure-Object</code> lo convierte a número por ti. Ojo con la <b>configuración regional</b> (<i>locale</i> o <i>culture</i>, las preferencias de idioma y de formato de números y fechas de tu sistema): en un sistema en español, PowerShell muestra el resultado con coma decimal (<code>12212,3</code>), y el valor es el mismo. Para contar líneas o palabras de un texto, <code>Measure-Object -Line -Word -Character</code> hace de <code>wc</code>.</p><p>Falta <b>sumar por vendedor</b>, que combina tres piezas: agrupar, sumar dentro de cada grupo y presentar el resultado. Cada grupo tiene en su propiedad <code>Group</code> los objetos de ese vendedor, y se le puede preguntar a ese subconjunto con otro <code>Measure-Object</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Import-Csv ventas/ventas-2026-11.csv |</span>
+<span class="ln">    Group-Object vendedor |</span>
+<span class="ln">    ForEach-Object {</span>
+<span class="ln">        [pscustomobject]@{</span>
+<span class="ln">            Vendedor = $_.Name</span>
+<span class="ln">            Ventas   = $_.Count</span>
+<span class="ln">            Total    = ($_.Group | Measure-Object monto -Sum).Sum</span>
+<span class="ln">        }</span>
+<span class="ln">    } |</span>
+<span class="ln">    Sort-Object Total -Descending</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>(Una barra vertical al final de una línea permite seguir en la siguiente; en la terminal se puede pegar tal cual o escribir todo en una línea.) Se lee: «toma las ventas; agrúpalas por vendedor; <b>para cada grupo</b>, crea un objeto nuevo con tres propiedades (el nombre del grupo, cuántas ventas y la suma del monto de sus objetos); ordénalos de mayor a menor total». El resultado es la tabla del mes:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">Vendedor       Ventas    Total</span>
+<span class="ln">--------       ------    -----</span>
+<span class="ln">Ximena Prado       18 4133.200</span>
+<span class="ln">Gabriela Núñez     15 3587.200</span>
+<span class="ln">Mateo Ortega       14 2319.400</span>
+<span class="ln">Camilo Leiva       13 2172.500</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Los ceros de más son de la presentación en tabla, que alinea los decimales (según tu configuración regional puede verse <code>4133,20</code> o <code>4133.200</code>): el valor es 4.133,20 dólares. <b><code>[pscustomobject]@{ ... }</code></b> crea un objeto nuevo a partir de una <b>tabla hash</b> (<i>hashtable</i>, la lista de pares <code>nombre = valor</code>), y esas propiedades pasan a ser las columnas de la tabla. Es la receta para fabricar un objeto con las propiedades que quieras.</p></div><figure class="fig fig-flujo" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 570" style="min-width:760px" role="img" aria-label="La tubería de objetos que suma las ventas de noviembre por vendedor. Import-Csv ventas/ventas-2026-11.csv entrega 60 objetos con seis propiedades cada uno. Group-Object vendedor los reparte en 4 grupos: Ximena Prado 18, Gabriela Núñez 15, Mateo Ortega 14 y Camilo Leiva 13. ForEach-Object con un pscustomobject entrega 4 objetos con las propiedades Vendedor y Total. Sort-Object Total -Descending los ordena: Ximena Prado 4133.2, Gabriela Núñez 3587.2, Mateo Ortega 2319.4 y Camilo Leiva 2172.5. Nunca se dice en qué columna está cada dato, solo su nombre." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f63-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f63-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f63-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f63-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">LOS OBJETOS QUE PASAN POR CADA TUBO</text>
+<rect x="20" y="40" width="360" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="200" y="66" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Import-Csv ventas/ventas-2026-11.csv</text>
+<line x1="382" y1="62" x2="418" y2="62" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f63-a)"/>
+<rect x="420" y="34" width="460" height="62" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="650" y="53" class="t t-s" text-anchor="middle">cada fila es un objeto con seis propiedades:</text>
+<text x="650" y="69" class="t t-s t-mono" text-anchor="middle">fecha  vendedor  monto  cliente  sku  cantidad</text>
+<text x="650" y="85" class="t t-s t-mono" text-anchor="middle">todo llega como texto (monto = "7.90")</text>
+<line x1="200" y1="86" x2="200" y2="130" style="stroke:var(--accent);stroke-width:3.5" marker-end="url(#f63-a)"/>
+<text x="216" y="112" class="t t-s t-m" text-anchor="start">60 objetos pasan por el tubo</text>
+<rect x="20" y="156" width="360" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="200" y="182" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Group-Object vendedor</text>
+<line x1="382" y1="178" x2="418" y2="178" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f63-a)"/>
+<rect x="420" y="150" width="460" height="62" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="650" y="169" class="t t-s" text-anchor="middle">un grupo por vendedor, con Count, Name y Group:</text>
+<text x="650" y="185" class="t t-s t-mono" text-anchor="middle">Ximena Prado 18 · Gabriela Núñez 15</text>
+<text x="650" y="201" class="t t-s t-mono" text-anchor="middle">Mateo Ortega 14 · Camilo Leiva 13</text>
+<line x1="200" y1="202" x2="200" y2="246" style="stroke:var(--accent);stroke-width:3.5" marker-end="url(#f63-a)"/>
+<text x="216" y="228" class="t t-s t-m" text-anchor="start">4 objetos pasan por el tubo</text>
+<rect x="20" y="272" width="360" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="200" y="298" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">ForEach-Object { [pscustomobject]@{…} }</text>
+<line x1="382" y1="294" x2="418" y2="294" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f63-a)"/>
+<rect x="420" y="266" width="460" height="62" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="650" y="285" class="t t-s" text-anchor="middle">objetos nuevos con dos propiedades:</text>
+<text x="650" y="301" class="t t-s t-mono" text-anchor="middle">Vendedor = Ximena Prado   Total = 4133.2</text>
+<text x="650" y="317" class="t t-s t-mono" text-anchor="middle">(Total sale de Measure-Object monto -Sum)</text>
+<line x1="200" y1="318" x2="200" y2="362" style="stroke:var(--accent);stroke-width:3.5" marker-end="url(#f63-a)"/>
+<text x="216" y="344" class="t t-s t-m" text-anchor="start">4 objetos pasan por el tubo</text>
+<rect x="20" y="388" width="360" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="200" y="414" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Sort-Object Total -Descending</text>
+<line x1="382" y1="410" x2="418" y2="410" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f63-a)"/>
+<rect x="420" y="382" width="460" height="62" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="650" y="401" class="t t-s" text-anchor="middle">Ximena Prado     4133.2   Mateo Ortega  2319.4</text>
+<text x="650" y="417" class="t t-s t-mono" text-anchor="middle">Gabriela Núñez   3587.2   Camilo Leiva   2172.5</text>
+<text x="650" y="433" class="t t-s t-mono" text-anchor="middle">el orden lo decide la propiedad Total</text>
+<text x="20" y="530" class="t t-s t-m" text-anchor="start">Ni una sola vez se dijo «la tercera columna»: cada comando pide el dato por su nombre (vendedor, monto, Total).</text>
+<text x="20" y="548" class="t t-s t-m" text-anchor="start">En un archivo con las columnas en otro orden, la misma tubería daría el mismo resultado.</text>
+</svg></div><figcaption><b>Los objetos que pasan por cada tubo.</b> <code>Import-Csv</code> entrega 60 objetos (uno por venta); <code>Group-Object vendedor</code> los reparte en 4 grupos; <code>ForEach-Object</code> fabrica un objeto nuevo por grupo con el total; <code>Sort-Object Total -Descending</code> los ordena. Ni una sola vez se dijo en qué columna estaba cada dato: solo su nombre.</figcaption></figure><div class="prose"><p>Cuando lo que se necesita es <b>mostrar una propiedad nueva</b> sin fabricar un objeto aparte, <code>Select-Object</code> acepta una <b>propiedad calculada</b> (<i>calculated property</i>): una tabla hash con un <code>Name</code> (cómo se llamará la columna) y una <code>Expression</code> (un bloque que la calcula, con <code>$_</code> como el objeto actual):</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Get-ChildItem ventas | Select-Object Name, @{ Name = 'KB'; Expression = { [math]::Round($_.Length / 1KB, 1) } }</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La columna <code>KB</code> aparece junto a <code>Name</code> con el tamaño en kilobytes, redondeado a un decimal: 3,1 y 3,4 y 3,8 para los tres CSV. (<code>1KB</code> es una constante de PowerShell que vale 1024; <code>[math]::Round</code> es un método estático de .NET.) Las abreviaturas <code>n</code> y <code>e</code> valen por <code>Name</code> y <code>Expression</code>.</p></div></section>
+<section><h2>Datos que entran y salen: <code>Import-Csv</code>, <code>Export-Csv</code>, <code>ConvertTo-Json</code> y <code>ConvertFrom-Json</code></h2><div class="prose"><p>Dos formatos de texto son los más comunes para intercambiar datos, y PowerShell sabe leer y escribir los dos.</p><p>El <b>CSV</b> tiene una fila por registro y una columna por dato; ya lo usaste con <code>Import-Csv</code>. Su par es <b><code>Export-Csv</code></b>, que escribe los objetos que le lleguen como filas, con el nombre de las propiedades como encabezado:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Get-ChildItem ventas | Select-Object Name, Length | Export-Csv -Path lista.csv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Content lista.csv</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La primera línea crea <code>lista.csv</code> (un archivo nuevo en <code>oficina</code>: bórralo al terminar). El contenido real, en PowerShell 7, empieza con <code>"Name","Length"</code> y sigue con una fila por archivo; <b>todos los campos van entre comillas</b> por omisión, y con <code>-UseQuotes AsNeeded</code> solo los que lo necesitan. En Windows PowerShell 5.1 hay dos diferencias: añade al principio una línea <code>#TYPE System.Management.Automation.PSCustomObject</code> (se evita con <code>-NoTypeInformation</code>) y escribe en <b>ASCII</b> (<i>American Standard Code for Information Interchange</i>, un juego de 128 caracteres sin tildes ni eñes) por omisión: «Núñez» queda como <code>N??ez</code>. Con <code>-Encoding UTF8</code> (<b>UTF-8</b>, la codificación que representa bien tildes y eñes) se arregla. En un CSV de Excel en español, el separador suele ser el punto y coma y no la coma: <code>Import-Csv -Delimiter ';'</code> lo lee, o <code>-UseCulture</code>, que usa el separador de tu configuración regional.</p><p>El <b>JSON</b> (<i>JavaScript Object Notation</i>) guarda datos <b>anidados</b>: objetos dentro de objetos y listas. Es el formato de los pedidos de la tienda, <code>pedidos.json</code>, donde cada pedido trae una lista de líneas. <b><code>ConvertFrom-Json</code></b> convierte el texto en objetos; las listas anidadas quedan como propiedades que contienen más objetos:</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>(Get-Content pedidos.json -Raw -Encoding UTF8 | ConvertFrom-Json) | Select-Object id, cliente, estado, total</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>(Get-Content pedidos.json -Raw -Encoding UTF8 | ConvertFrom-Json) | Where-Object estado -eq 'pagado' | Select-Object -ExpandProperty id</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>((Get-Content pedidos.json -Raw -Encoding UTF8 | ConvertFrom-Json) | Measure-Object total -Sum).Sum</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La primera tabla lista los tres pedidos: 59521 (entregado, 173,7), 59530 (pagado, 48,9) y 60234 (pagado, 90,8). La segunda deja los dos <b>pagados</b>, <code>59530</code> y <code>60234</code>; y la tercera suma los totales: <code>313.4</code>. El <code>-Raw</code> hace que <code>Get-Content</code> entregue el archivo como <b>un solo texto</b> y no como una lista de líneas, que es lo que <code>ConvertFrom-Json</code> espera. Hay dos detalles que sirven para las dos versiones de PowerShell (la sección de más abajo los explica): <code>-Encoding UTF8</code>, para que las tildes («Martina García») se lean bien, y los <b>paréntesis</b> alrededor de la lectura, para que la lista llegue pedido por pedido a lo que sigue. La operación inversa, <b><code>ConvertTo-Json</code></b>, convierte objetos en texto JSON, por ejemplo para mandarlos a otro programa. Su límite es la <b>profundidad</b> (<code>-Depth</code>): por omisión baja dos niveles, y si hay más anidamiento corta y avisa con una advertencia; se sube con <code>-Depth 5</code>.</p></div><figure class="fig fig-esquema" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 460" style="min-width:760px" role="img" aria-label="Datos que entran y salen de la tubería de objetos. A la izquierda, un archivo CSV (ventas-2026-11.csv) entra con Import-Csv y se convierte en objetos con una propiedad por columna; un archivo JSON (pedidos.json) entra con ConvertFrom-Json y se convierte en objetos con propiedades anidadas. A la derecha, los objetos salen a un archivo CSV con Export-Csv o a texto JSON con ConvertTo-Json. En el centro, los objetos en la tubería, que se filtran, ordenan y agrupan sin saber de qué formato vinieron." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f64-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f64-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f64-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f64-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">ENTRADA</text>
+<text x="385" y="22" class="t t-xs t-b t-m" text-anchor="start">EN LA TUBERÍA</text>
+<text x="710" y="22" class="t t-xs t-b t-m" text-anchor="start">SALIDA</text>
+<rect x="20" y="40" width="210" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="125" y="63" class="t t-s t-b t-mono" text-anchor="middle">ventas-2026-11.csv</text>
+<text x="125" y="79" class="t t-s" text-anchor="middle">texto: una línea por venta</text>
+<text x="125" y="95" class="t t-s" text-anchor="middle">con comas</text>
+<rect x="20" y="190" width="210" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="125" y="213" class="t t-s t-b t-mono" text-anchor="middle">pedidos.json</text>
+<text x="125" y="229" class="t t-s" text-anchor="middle">texto: llaves, corchetes</text>
+<text x="125" y="245" class="t t-s" text-anchor="middle">y listas anidadas</text>
+<rect x="340" y="80" width="220" height="140" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="450" y="122" class="t t-b" text-anchor="middle" style="fill:var(--accent)">Objetos</text>
+<text x="450" y="138" class="t t-s" text-anchor="middle">con propiedades con nombre</text>
+<text x="450" y="154" class="t t-s t-mono" text-anchor="middle">Where-Object</text>
+<text x="450" y="170" class="t t-s t-mono" text-anchor="middle">Sort-Object · Group-Object</text>
+<text x="450" y="186" class="t t-s t-mono" text-anchor="middle">Select-Object · Measure-Object</text>
+<rect x="670" y="40" width="210" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="775" y="63" class="t t-s t-b t-mono" text-anchor="middle">resultado.csv</text>
+<text x="775" y="79" class="t t-s" text-anchor="middle">una fila por objeto,</text>
+<text x="775" y="95" class="t t-s" text-anchor="middle">encabezado con las propiedades</text>
+<rect x="670" y="190" width="210" height="70" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="775" y="213" class="t t-s t-b t-mono" text-anchor="middle">texto JSON</text>
+<text x="775" y="229" class="t t-s" text-anchor="middle">para otra aplicación</text>
+<text x="775" y="245" class="t t-s" text-anchor="middle">o para guardar</text>
+<line x1="232" y1="75" x2="338" y2="125" style="stroke:var(--accent);stroke-width:2.4" marker-end="url(#f64-a)"/>
+<text x="262" y="82" class="t t-s t-b t-mono" text-anchor="start" style="fill:var(--accent)">Import-Csv</text>
+<line x1="232" y1="225" x2="338" y2="178" style="stroke:var(--accent);stroke-width:2.4" marker-end="url(#f64-a)"/>
+<text x="250" y="224" class="t t-s t-b t-mono" text-anchor="start" style="fill:var(--accent)">ConvertFrom-Json</text>
+<line x1="562" y1="125" x2="668" y2="75" style="stroke:var(--good);stroke-width:2.4" marker-end="url(#f64-g)"/>
+<text x="600" y="82" class="t t-s t-b t-mono" text-anchor="start" style="fill:var(--good)">Export-Csv</text>
+<line x1="562" y1="178" x2="668" y2="225" style="stroke:var(--good);stroke-width:2.4" marker-end="url(#f64-g)"/>
+<text x="560" y="238" class="t t-s t-b t-mono" text-anchor="start" style="fill:var(--good)">ConvertTo-Json</text>
+<rect x="20" y="300" width="860" height="138" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450" y="341" class="t t-s t-b" text-anchor="middle">Tres cuidados</text>
+<text x="450" y="357" class="t t-s" text-anchor="middle">Import-Csv trae todo como texto: para ordenar o comparar montos, conviértelos ([decimal]$_.monto).</text>
+<text x="450" y="373" class="t t-s" text-anchor="middle">Un CSV de Excel en español suele separar con punto y coma: Import-Csv -Delimiter ';' (o -UseCulture).</text>
+<text x="450" y="389" class="t t-s" text-anchor="middle">ConvertTo-Json corta lo muy anidado: sube -Depth si ves una advertencia.</text>
+<text x="450" y="405" class="t t-s" text-anchor="middle">Los verbos Import y Export leen y escriben archivos; ConvertTo y ConvertFrom trabajan con texto en memoria.</text>
+</svg></div><figcaption><b>Datos que entran y salen.</b> El CSV y el JSON entran por <code>Import-Csv</code> y <code>ConvertFrom-Json</code> y se vuelven objetos; salen por <code>Export-Csv</code> y <code>ConvertTo-Json</code>. En el centro, los objetos se filtran, ordenan y agrupan sin saber de qué formato vinieron. Abajo, tres cuidados.</figcaption></figure><div class="prose"><p>Hay una regla de nombres que ayuda a recordar cuál es cuál: <b><code>Import</code> y <code>Export</code></b> leen y escriben <b>archivos</b>; <b><code>ConvertTo</code> y <code>ConvertFrom</code></b> convierten <b>texto en memoria</b> (de ahí <code>ConvertFrom-Csv</code>, que recibe un texto con coma y entrega objetos).</p></div></section>
+<section><h2>Mostrar no es guardar: por qué <code>Format-Table</code> va siempre al final</h2><div class="prose"><p>PowerShell tiene tres cmdlets para <b>dar formato</b> a lo que se ve en la pantalla: <code>Format-Table</code> (en tabla, alias <code>ft</code>), <code>Format-List</code> (una propiedad por línea, alias <code>fl</code>) y <code>Format-Wide</code>. Sirven para elegir qué columnas mostrar o para ver todas las propiedades de un objeto (<code>Get-Item notas.txt | Format-List *</code>). Pero tienen una trampa que sorprende: <b>lo que devuelven no son tus datos</b>. Son «instrucciones de formato», objetos de otro tipo (de la familia <code>Microsoft.PowerShell.Commands.Internal.Format</code>) que solo saben dibujarse en la pantalla. Cuando un <code>Format-Table</code> queda en medio de la tubería, lo que viene después recibe esas instrucciones y no los archivos.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>Get-ChildItem ventas | Format-Table Name, Length | Where-Object Length -gt 3600</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem ventas | Where-Object Length -gt 3600 | Format-Table Name, Length</code><button type="button" class="copiar">Copiar</button></div></div></div><p>La primera línea <b>no muestra nada</b>: <code>Where-Object</code> busca una propiedad <code>Length</code> en objetos que ya no son archivos y no la encuentra. La segunda, con el orden correcto (filtrar primero, dar formato <b>al final</b>), muestra el archivo de noviembre, que pesa 3.901 bytes. Con <code>Export-Csv</code> o <code>ConvertTo-Json</code> pasa lo mismo, y peor, porque no avisa: se guarda un archivo con las columnas del formato, no con las tuyas. La documentación de <code>Export-Csv</code> lo dice sin rodeos: no des formato a los objetos antes de mandarlos a <code>Export-Csv</code>.</p></div><figure class="fig fig-comparacion" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="Por qué Format-Table va siempre al final. Arriba, el orden correcto: Get-ChildItem entrega archivos, Where-Object los filtra, Sort-Object los ordena y Format-Table los dibuja en la pantalla. Abajo, el orden equivocado: Format-Table convierte los archivos en instrucciones de formato (FormatStartData y otros objetos de formato) que ya no tienen las propiedades Name ni Length; Where-Object Length -gt 3600 no encuentra nada y la salida queda vacía. Para guardar datos se usa Export-Csv o ConvertTo-Json, nunca Format-Table." xmlns="http://www.w3.org/2000/svg"><defs><marker id="f65-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="f65-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker><marker id="f65-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="f65-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b t-m" text-anchor="start">MOSTRAR NO ES GUARDAR</text>
+<text x="20" y="48" class="t t-s t-b" text-anchor="start" style="fill:var(--good)">Bien: dar formato al final</text>
+<rect x="20" y="60" width="190" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="115" y="86" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Get-ChildItem</text>
+<rect x="240" y="60" width="190" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="335" y="86" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Where-Object</text>
+<rect x="460" y="60" width="160" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="540" y="86" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Sort-Object</text>
+<rect x="650" y="60" width="230" height="44" rx="6" class="caja" style="fill:var(--good-soft);stroke:var(--good);stroke-width:1.5"/>
+<text x="765" y="86" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--good)">Format-Table</text>
+<line x1="212" y1="82" x2="238" y2="82" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f65-a)"/>
+<line x1="432" y1="82" x2="458" y2="82" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f65-a)"/>
+<line x1="622" y1="82" x2="648" y2="82" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f65-a)"/>
+<text x="20" y="126" class="t t-xs t-m" text-anchor="start">objetos FileInfo</text>
+<text x="240" y="126" class="t t-xs t-m" text-anchor="start">siguen siendo objetos</text>
+<text x="460" y="126" class="t t-xs t-m" text-anchor="start">siguen siendo objetos</text>
+<text x="650" y="126" class="t t-xs t-m" text-anchor="start">texto en la pantalla</text>
+<line x1="20" y1="150" x2="880" y2="150" style="stroke:var(--muted);stroke-width:1" stroke-dasharray="5 4"/>
+<text x="20" y="180" class="t t-s t-b" text-anchor="start" style="fill:var(--warm)">Mal: dar formato en medio</text>
+<rect x="20" y="192" width="190" height="44" rx="6" class="caja" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+<text x="115" y="218" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--accent)">Get-ChildItem</text>
+<rect x="240" y="192" width="190" height="44" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="335" y="218" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">Format-Table</text>
+<rect x="460" y="192" width="290" height="44" rx="6" class="caja" style="fill:var(--warm-soft);stroke:var(--warm);stroke-width:1.5"/>
+<text x="605" y="218" class="t t-s t-b t-mono" text-anchor="middle" style="fill:var(--warm)">Where-Object Length -gt 3600</text>
+<line x1="212" y1="214" x2="238" y2="214" style="stroke:var(--accent);stroke-width:2" marker-end="url(#f65-a)"/>
+<line x1="432" y1="214" x2="458" y2="214" style="stroke:var(--warm);stroke-width:2" marker-end="url(#f65-w)"/>
+<line x1="752" y1="214" x2="788" y2="214" style="stroke:var(--warm);stroke-width:2" marker-end="url(#f65-w)"/>
+<rect x="790" y="192" width="90" height="44" rx="6" class="caja" style="fill:var(--card);stroke:var(--muted);stroke-width:1.5" stroke-dasharray="5 4"/>
+<text x="835" y="218" class="t t-s t-b t-m" text-anchor="middle">nada</text>
+<text x="20" y="258" class="t t-xs t-m" text-anchor="start">objetos FileInfo</text>
+<text x="240" y="258" class="t t-xs t-m" text-anchor="start" style="fill:var(--warm)">objetos de formato</text>
+<text x="460" y="258" class="t t-xs t-m" text-anchor="start" style="fill:var(--warm)">ya sin Name ni Length</text>
+<rect x="20" y="290" width="860" height="118" rx="6" class="caja" style="fill:var(--card);stroke:var(--line);stroke-width:1.5"/>
+<text x="450" y="329" class="t t-s t-b" text-anchor="middle">Format-Table, Format-List y Format-Wide no devuelven tus datos: devuelven instrucciones para dibujarlos</text>
+<text x="450" y="345" class="t t-s" text-anchor="middle">(el tipo es Microsoft.PowerShell.Commands.Internal.Format.FormatStartData, y siguen otros).</text>
+<text x="450" y="361" class="t t-s" text-anchor="middle">Para guardar o seguir procesando: Select-Object, Export-Csv, ConvertTo-Json.</text>
+<text x="450" y="377" class="t t-s" text-anchor="middle">Para texto con el aspecto de la pantalla: Out-String o Out-File (al final también).</text>
+<text x="20" y="430" class="t t-s t-m" text-anchor="start">Regla: Format-* es lo último que escribes en la línea, porque lo que sale de él ya no es un dato.</text>
+</svg></div><figcaption><b>Mostrar no es guardar.</b> Arriba, el orden correcto: filtrar, ordenar y, al final, <code>Format-Table</code>, que dibuja. Abajo, el orden equivocado: <code>Format-Table</code> convierte los archivos en instrucciones de formato y el <code>Where-Object</code> que sigue no encuentra <code>Length</code>. Para guardar se usa <code>Export-Csv</code> o <code>ConvertTo-Json</code>, nunca <code>Format-Table</code>.</figcaption></figure><div class="prose"><p>La regla es corta: <b><code>Format-*</code> es lo último que escribes en la línea</b>, porque lo que sale de él ya no es un dato. Si necesitas el texto con el aspecto de la tabla (para guardarlo en un archivo de texto o mandarlo por correo), el cmdlet es <code>Out-String</code> (o <code>Out-File</code>, que escribe el texto de la pantalla en un archivo, también al final). Y los cmdlets que <b>muestran</b> y los que <b>guardan</b> se reparten el trabajo: <code>Format-*</code> y <code>Out-Host</code> para mirar; <code>Export-*</code>, <code>ConvertTo-*</code> y <code>Set-Content</code> para conservar.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Comprueba que dar formato en medio de la tubería rompe lo que sigue</h3></div><p>Son dos comandos de solo lectura sobre los CSV de <code>ventas/</code>. Estás en la carpeta <code>oficina</code>. En macOS y Linux, entra primero a PowerShell con <code>pwsh</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-ChildItem ventas | Format-Table Name, Length | Where-Object Length -gt 3600</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem ventas | Where-Object Length -gt 3600 | Format-Table Name, Length</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>pwsh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem ventas | Format-Table Name, Length | Where-Object Length -gt 3600</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-ChildItem ventas | Where-Object Length -gt 3600 | Format-Table Name, Length</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>exit</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre la primera línea y fíjate en que no escribe nada.</span></li><li><span>Corre la segunda con el orden correcto.</span></li><li><span>En macOS y Linux, <code>exit</code> te saca de PowerShell y te devuelve a tu shell.</span></li></ol><p><b>Qué observar:</b> la primera línea no muestra ninguna fila y no da error; la segunda muestra <code>ventas-2026-11.csv</code> con su tamaño. Los dos comandos tienen las mismas piezas: solo cambia el orden. <code>Format-Table</code> convierte los objetos en texto de formato, y por eso lo que viene después ya no sabe qué es <code>Length</code>.</p></div></section>
+<section><h2>PowerShell 7 en Windows, macOS y Linux</h2><div class="prose"><p>Hay <b>dos PowerShell</b> y conviene distinguirlos. <b>Windows PowerShell 5.1</b> (<code>powershell.exe</code>) viene instalado con Windows (es un componente del sistema y sigue su ciclo de soporte), está construido sobre .NET Framework 4.5 y solo corre en Windows; las novedades del lenguaje llegan a PowerShell 7. <b>PowerShell 7</b> (el programa se llama <b><code>pwsh</code></b>) es el actual: de código abierto, construido sobre .NET moderno, y corre en <b>Windows, macOS y Linux</b>. Se instalan lado a lado, no se pisan, y en este curso, cuando decimos «PowerShell», nos referimos al 7. Se ve cuál es el tuyo con <code>$PSVersionTable.PSVersion</code>: un número 5.1 es el de Windows; 7 o más, el nuevo.</p><p>Si tienes Windows no hace falta instalar nada: los cmdlets de este capítulo funcionan en 5.1 y en 7, con dos diferencias que ya viste en los comandos de JSON. Primera: al leer JSON, Windows PowerShell 5.1 entrega la lista completa como <b>un solo objeto</b>, y PowerShell 7 la desenrolla en un objeto por pedido; por eso se escribe <code>(Get-Content … | ConvertFrom-Json) | Where-Object …</code>, con paréntesis, que desenrollan la lista en las dos versiones (sin ellos, en 5.1 <code>Where-Object</code> no devuelve nada y <code>Measure-Object total -Sum</code> falla). Segunda: sin <code>-Encoding</code>, <code>Get-Content</code> lee en 5.1 con la codificación <b>ANSI</b> (<i>American National Standards Institute</i>; aquí, el nombre popular de la codificación antigua de Windows, de un byte por carácter), y un archivo UTF-8 como <code>pedidos.json</code> muestra «Martina GarcÃ­a»; en 7 el valor por omisión es UTF-8. Con <code>-Encoding UTF8</code> las dos versiones dan lo mismo. Pero en macOS y Linux sí se necesita PowerShell 7, y se instala así, según Microsoft (se muestran, no se piden en las prácticas, porque instalar cambia tu sistema):</p><ul><li><b>Windows:</b> <code>winget install --id Microsoft.PowerShell --source winget</code> (instala la versión 7 al lado de la 5.1).</li><li><b>macOS:</b> con Homebrew, <code>brew install powershell</code>, o con el instalador <code>.pkg</code> que ofrece Microsoft.</li><li><b>Linux:</b> con el paquete de Microsoft para tu distribución (por ejemplo <code>sudo apt-get install -y powershell</code> en Debian y Ubuntu, después de registrar el repositorio de Microsoft), o <code>sudo snap install powershell --classic</code>.</li></ul><p>Si prefieres no instalar, puedes seguir el capítulo con la terminal simulada de los laboratorios, y el <a href="07-procesar-texto.html">capítulo siguiente</a> da la misma suma con las herramientas de Bash. Entre las dos versiones hay pocas diferencias de lenguaje y varias de comportamiento. En 7: los operadores <code>&amp;&amp;</code> y <code>||</code> del capítulo anterior, el operador ternario (<code>condición ? si : no</code>), <code>ForEach-Object -Parallel</code>, y <code>&gt;</code> y <code>Out-File</code> escriben <b>UTF-8 sin BOM</b> (<i>byte order mark</i>, una marca invisible al inicio del archivo) por omisión; en 5.1 escribían en UTF-16 (dos bytes por carácter). En macOS y Linux faltan los cmdlets que dependen de Windows (servicios, registro, WMI (<i>Windows Management Instrumentation</i>)), las rutas distinguen mayúsculas (<code>Notas.txt</code> y <code>notas.txt</code> son archivos distintos) y se usa <code>/</code> como separador. Los scripts se pueden declarar con <code>#Requires -Version 7</code> para que fallen claro si alguien los corre con 5.1.</p></div><div class="ml"><b>En la práctica</b><p>Cada primero de mes, alguien del equipo de ventas a empresas de Tienda Ejemplo pregunta «¿cuánto vendió cada uno?». Con una hoja de cálculo son diez minutos de fórmulas y filtros; con PowerShell, la línea de esta práctica tarda un segundo y se repite con otro mes cambiando solo el nombre del archivo. Más adelante en el curso esa línea se vuelve el corazón de un script que corre solo. Y como pide los datos por nombre (<code>vendedor</code>, <code>monto</code>), no se descompone si mañana el sistema exporta el CSV con las columnas en otro orden.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Suma las ventas de noviembre por vendedor, sin decir en qué columna está cada dato</h3></div><p>Es de solo lectura. Estás en la carpeta <code>oficina</code>, y los CSV ya están en <code>ventas/</code> (los moviste en el capítulo de <a href="03-archivos-y-carpetas.html">crear, copiar, mover y borrar</a>). En macOS y Linux necesitas PowerShell 7 (<code>pwsh</code>); si no lo tienes, haz esta suma con Bash en el <a href="07-procesar-texto.html">capítulo siguiente</a>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Group-Object vendedor | ForEach-Object { [pscustomobject]@{ Vendedor = $_.Name; Total = ($_.Group | Measure-Object monto -Sum).Sum } }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Group-Object vendedor | ForEach-Object { [pscustomobject]@{ Vendedor = $_.Name; Total = ($_.Group | Measure-Object monto -Sum).Sum } } | Sort-Object Total -Descending</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>pwsh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Group-Object vendedor | ForEach-Object { [pscustomobject]@{ Vendedor = $_.Name; Total = ($_.Group | Measure-Object monto -Sum).Sum } }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Import-Csv ventas/ventas-2026-11.csv | Group-Object vendedor | ForEach-Object { [pscustomobject]@{ Vendedor = $_.Name; Total = ($_.Group | Measure-Object monto -Sum).Sum } } | Sort-Object Total -Descending</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>exit</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre la primera línea de tu sistema: suma por vendedor, en el orden en que PowerShell agrupa.</span></li><li><span>Corre la segunda: lo mismo, ordenado de mayor a menor total.</span></li><li><span>Cambia <code>monto</code> por <code>cantidad</code> en la primera línea y mira qué pasa.</span></li></ol><p><b>Qué observar:</b> los cuatro totales del mes: Ximena Prado 4133,2, Gabriela Núñez 3587,2, Mateo Ortega 2319,4 y Camilo Leiva 2172,5 (con coma o con punto, y con ceros de más, según tu configuración regional), que suman los 12.212,30 del mes. Y que <b>nunca dijiste en qué columna estaba cada dato, solo su nombre</b>: <code>vendedor</code>, <code>monto</code>. Con <code>cantidad</code> el mismo molde suma unidades en lugar de dólares: no se cambió la tubería, solo un nombre.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Lista los cinco procesos que más memoria usan</h3></div><p>Solo lectura: mira lo que corre en tu equipo y no cambia nada. Los nombres y las cifras que veas dependen de tu equipo. En macOS y Linux, entra primero a PowerShell con <code>pwsh</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name, WorkingSet</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name, @{ Name = 'MB'; Expression = { [math]::Round($_.WorkingSet / 1MB) } }</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>pwsh</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name, WorkingSet</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name, @{ Name = 'MB'; Expression = { [math]::Round($_.WorkingSet / 1MB) } }</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>exit</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Corre la primera línea: los cinco procesos con más memoria, en bytes.</span></li><li><span>Corre la segunda: lo mismo, con una columna calculada en megabytes.</span></li></ol><p><b>Qué observar:</b> que ordenaste por una propiedad (<code>WorkingSet</code>, la memoria física que usa el proceso) <b>sin saber cómo se imprime</b> la tabla ni en qué columna está. En la segunda línea, además, fabricaste una columna nueva con una propiedad calculada. Lo mismo, con texto, habría pedido <code>ps aux | sort -k6 -nr | head -5</code> y contar columnas.</p></div></section>
+<section><h2>Lo que te llevas</h2><div class="prose"><p>Cuando los datos viajan como objetos, se piden por nombre y no se cortan por posición. Un cmdlet se llama Verbo-Sustantivo y <code>Get-Command</code> lo encuentra. Por la tubería de PowerShell pasan objetos con propiedades y métodos, y <code>Get-Member</code> dice cuáles. <code>Where-Object</code> filtra, <code>Select-Object</code> elige, <code>Sort-Object</code> ordena, <code>Group-Object</code> agrupa, <code>Measure-Object</code> calcula y <code>ForEach-Object</code> hace algo con cada uno; recuerda que los datos de un CSV llegan como texto. <code>Import-Csv</code>, <code>Export-Csv</code>, <code>ConvertFrom-Json</code> y <code>ConvertTo-Json</code> traen y llevan datos de la tubería. Y <code>Format-Table</code> va siempre al final, porque mostrar no es guardar. El siguiente capítulo hace lo mismo con las herramientas de texto de Unix en <a href="07-procesar-texto.html">procesar texto</a>.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cómo se adivina el nombre de un cmdlet que borra un elemento y cómo se busca si no lo recuerdas?</summary><p>Por su forma Verbo-Sustantivo: <code>Remove-Item</code> (verbo <code>Remove</code>, sustantivo <code>Item</code>). Se busca con <code>Get-Command *-Item</code> o <code>Get-Command -Verb Remove</code>.</p></details><details><summary>¿Qué muestra <code>Get-Item notas.txt | Get-Member</code> y por qué la tabla que imprime <code>Get-Item</code> tiene menos columnas?</summary><p>Muestra todos los miembros (propiedades y métodos) del objeto de tipo <code>System.IO.FileInfo</code>. La tabla normal enseña solo una selección (cuatro columnas); el objeto trae muchas más propiedades.</p></details><details><summary>Ordenas <code>Import-Csv ventas.csv | Sort-Object monto -Descending</code> y <code>94.80</code> sale antes que <code>814.80</code>. ¿Por qué y cómo se arregla?</summary><p>Porque <code>Import-Csv</code> trae todo como texto y se ordenó carácter por carácter. Se arregla convirtiendo: <code>Sort-Object { [decimal]$_.monto } -Descending</code>.</p></details><details><summary>¿Qué devuelve <code>Group-Object vendedor</code> y qué tres propiedades tiene cada resultado?</summary><p>Un objeto por vendedor, con <code>Count</code> (cuántos), <code>Name</code> (el vendedor) y <code>Group</code> (los objetos de ese grupo).</p></details><details><summary>¿Por qué <code>Get-ChildItem | Format-Table | Where-Object Length -gt 3600</code> no muestra nada?</summary><p>Porque <code>Format-Table</code> convierte los archivos en instrucciones de formato que ya no tienen la propiedad <code>Length</code>. El formato va siempre al final.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cómo se comparan dos listas de objetos con <code>Compare-Object</code> y qué significan los indicadores <code>&lt;=</code> y <code>=&gt;</code>?<small>Pista: busca «Compare-Object SideIndicator».</small></li><li>¿Qué es un módulo de PowerShell y cómo se instala uno de la PowerShell Gallery con <code>Install-Module</code>?<small>Pista: busca «Install-Module PowerShell Gallery».</small></li><li>¿Qué hace <code>ForEach-Object</code> con los bloques <code>-Begin</code>, <code>-Process</code> y <code>-End</code>?<small>Pista: busca «ForEach-Object Begin Process End».</small></li><li>¿Por qué <code>[pscustomobject]@{…}</code> conserva el orden de las propiedades y una tabla hash común no, y qué ventaja da al mostrar o exportar los resultados?<small>Pista: busca «PSCustomObject vs hashtable ordered».</small></li><li>¿Cómo se leen los parámetros de un cmdlet que aceptan objetos por la tubería (<code>ValueFromPipeline</code>)?<small>Pista: busca «about_Pipelines ValueFromPipelineByPropertyName».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines" target="_blank" rel="noopener">about_Pipelines (Microsoft Learn) <small>cómo pasan los objetos de un cmdlet a otro, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-member" target="_blank" rel="noopener">Get-Member (Microsoft Learn) <small>ver las propiedades y los métodos de un objeto, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_calculated_properties" target="_blank" rel="noopener">about_Calculated_Properties (Microsoft Learn) <small><code>Name</code> y <code>Expression</code> en <code>Select-Object</code>, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/scripting/developer/cmdlet/approved-verbs-for-windows-powershell-commands" target="_blank" rel="noopener">Approved Verbs for PowerShell Commands (Microsoft Learn) <small>la lista de verbos aprobados, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell" target="_blank" rel="noopener">Differences between Windows PowerShell 5.1 and PowerShell 7.x (Microsoft Learn) <small>qué cambió entre las dos versiones, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell" target="_blank" rel="noopener">Installing PowerShell (Microsoft Learn) <small>instalarlo en Windows, macOS y Linux, en inglés</small></a><a class="vid" href="https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction" target="_blank" rel="noopener">PowerShell 101 (Microsoft Learn) <small>el curso introductorio de Microsoft sobre cmdlets, la tubería y los objetos, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-1"]');
+  const $=s=>raiz.querySelector(s);
+  /* ---- Cargador común del curso «Línea de comandos»: assets/oficina.js y después assets/terminal.js ---- */
+  function cliListo(){
+    if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+    if(!window.cliTerminalCarga){
+      const cargar=src=>new Promise((ok,mal)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>mal(new Error('No se pudo cargar '+src));document.head.appendChild(s);});
+      window.cliTerminalCarga=cargar('assets/oficina.js').then(()=>cargar('assets/terminal.js')).then(()=>window.cliTerminal).catch(e=>{window.cliTerminalCarga=null;throw e;});
+    }
+    return window.cliTerminalCarga;
+  }
+  /* ---- fin del cargador ---- */
+  const ARCH=['notas.txt','servidor.log','Acta reunión 3-nov.txt','logo.png','ventas/ventas-2026-11.csv','pedidos.json','documentos'];
+  const PROP=['Property','NoteProperty','AliasProperty','CodeProperty','ScriptProperty'];
+  let T=null,ses=null,filas=[],metodos=[],obj=null,nombre='notas.txt',marcadas=new Set(['Name','Length']);
+  function msg(t){const o=$('#c6l1-out');o.textContent='';const s=document.createElement('span');s.textContent=t;o.appendChild(s);}
+  function cita(n){return "'"+n.replace(/'/g,"''")+"'";}
+  function valor(v){
+    if(v===undefined)return '—';
+    if(v===null)return '(vacío)';
+    if(typeof v==='object')return '…';
+    return String(v);
+  }
+  function td(t,cls){const c=document.createElement('td');c.textContent=t;if(cls)c.className=cls;return c;}
+  function parte(def){
+    const m=/^(.*?)\s+(\w+)\s*\{(.*)\}\s*$/.exec(def);
+    if(m)return {tipo:m[1],acceso:m[3].indexOf('set')>=0?'rw':'ro',accTxt:m[3]};
+    return {tipo:def,acceso:'ro',accTxt:''};
+  }
+  function carga(){
+    nombre=$('#c6l1-f').value;
+    const r1=ses.ejecutar('Get-Item '+cita(nombre)+' | Get-Member');
+    obj=ses.ejecutar('Get-Item '+cita(nombre)).etapas[0].objetos[0];
+    const rows=(r1.etapas[1]&&r1.etapas[1].objetos)||[];
+    filas=rows.filter(x=>PROP.indexOf(x.MemberType)>=0).sort((a,b)=>a.Name<b.Name?-1:1);
+    metodos=rows.filter(x=>x.MemberType==='Method');
+    if(![...marcadas].every(n=>filas.some(f=>f.Name===n)))marcadas=new Set(['Name']);
+    if(!marcadas.size)marcadas=new Set(['Name']);
+    if(filas.some(f=>f.Name==='Length')&&obj.PSIsContainer!==true)marcadas.add('Length');else marcadas.delete('Length');
+    $('#c6l1-c1').textContent='Get-Item '+cita(nombre)+' | Get-Member';
+    pintaTablas();pinta2();
+  }
+  function pintaTablas(){
+    const tb=$('#c6l1-tp tbody');tb.textContent='';
+    filas.forEach(f=>{
+      const tr=document.createElement('tr');if(marcadas.has(f.Name))tr.className='on';
+      const c0=document.createElement('td');const ck=document.createElement('input');ck.type='checkbox';ck.checked=marcadas.has(f.Name);ck.setAttribute('aria-label','Elegir la propiedad '+f.Name);
+      ck.addEventListener('change',()=>{if(ck.checked)marcadas.add(f.Name);else marcadas.delete(f.Name);pintaTablas();pinta2();});
+      c0.appendChild(ck);tr.appendChild(c0);
+      const p=parte(f.Definition);
+      tr.appendChild(td(f.Name));
+      const t=td(p.tipo);tr.appendChild(t);
+      tr.appendChild(td(valor(obj[f.Name])));
+      tb.appendChild(tr);
+    });
+    const tm=$('#c6l1-tm tbody');tm.textContent='';
+    metodos.forEach(m=>{const tr=document.createElement('tr');tr.appendChild(td(m.Name));tr.appendChild(td(m.Definition));tm.appendChild(tr);});
+    $('#c6l1-rp').textContent='Propiedades ('+filas.length+'): lo que el objeto ES';
+    $('#c6l1-rm').textContent='Métodos ('+metodos.length+'): lo que el objeto HACE';
+  }
+  function salida(el,r){
+    el.textContent='';
+    if(r.salida)el.appendChild(document.createTextNode(r.salida.replace(/^\n+/,'').replace(/\n+$/,'')+'\n'));
+    if(r.error){const s=document.createElement('span');s.className='e';s.textContent=r.error;el.appendChild(s);}
+    if(!r.salida&&!r.error){const s=document.createElement('span');s.className='d';s.textContent='(sin salida)';el.appendChild(s);}
+  }
+  function pinta2(){
+    const sel=filas.filter(f=>marcadas.has(f.Name)).map(f=>f.Name);
+    const vis=$('#c6l1-vis');vis.textContent='';
+    sel.forEach(n=>{const s=document.createElement('span');s.textContent=n;vis.appendChild(s);});
+    if(!sel.length){const s=document.createElement('span');s.textContent='ninguna: marca al menos una';vis.appendChild(s);}
+    const c2=sel.length?'Get-Item '+cita(nombre)+' | Select-Object '+sel.join(', '):'Get-Item '+cita(nombre)+' | Select-Object Name';
+    $('#c6l1-c2').textContent=c2;
+    const r2=ses.ejecutar(c2);salida($('#c6l1-r2'),r2);
+    const una=sel.length?sel[0]:'Name';
+    const c3='(Get-Item '+cita(nombre)+').'+una;
+    $('#c6l1-c3').textContent=c3;
+    const r3=ses.ejecutar(c3);salida($('#c6l1-r3'),r3);
+    const tipo=(obj&&obj.tipo)||'objeto';
+    const mostradas=4;
+    const rw=filas.filter(f=>parte(f.Definition).acceso==='rw').length;
+    let t=cita(nombre)+' es un objeto de tipo '+tipo+': tiene '+filas.length+' propiedades y '+metodos.length+' métodos. La tabla que imprime Get-Item muestra solo '+mostradas+' columnas (Mode, LastWriteTime, Length y Name); las otras '+Math.max(0,filas.length-mostradas)+' existen aunque no se vean. ';
+    t+='Pediste '+sel.length+(sel.length===1?' propiedad':' propiedades')+' con Select-Object y la tercera línea muestra la forma corta, con punto, para leer una sola. De las '+filas.length+', '+rw+' se pueden cambiar (get;set).';
+    msg(t);
+  }
+  const s=$('#c6l1-f');ARCH.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;s.appendChild(o);});
+  s.addEventListener('change',()=>{if(T)carga();});
+  cliListo().then(t=>{T=t;ses=T.crear({shell:'powershell'});ses.ejecutar('mkdir ventas');ses.ejecutar('Move-Item *.csv ventas');carga();}).catch(x=>msg('No se pudo cargar la terminal simulada: '+x.message));
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="06-lab-2"]');
+  const $=s=>raiz.querySelector(s);
+  /* ---- Cargador común del curso «Línea de comandos»: assets/oficina.js y después assets/terminal.js ---- */
+  function cliListo(){
+    if(window.cliTerminal)return Promise.resolve(window.cliTerminal);
+    if(!window.cliTerminalCarga){
+      const cargar=src=>new Promise((ok,mal)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>mal(new Error('No se pudo cargar '+src));document.head.appendChild(s);});
+      window.cliTerminalCarga=cargar('assets/oficina.js').then(()=>cargar('assets/terminal.js')).then(()=>window.cliTerminal).catch(e=>{window.cliTerminalCarga=null;throw e;});
+    }
+    return window.cliTerminalCarga;
+  }
+  /* ---- fin del cargador ---- */
+  const F='ventas/ventas-2026-11.csv';
+  const COLS=['fecha','vendedor','monto','cliente','sku','cantidad'];
+  const Q=[
+    {t:'¿Cuántas ventas tiene noviembre?',
+     b:()=>'wc -l < '+F, p:()=>'(Import-Csv '+F+').Count',
+     ub:'Cuenta saltos de línea. No sabe qué es un encabezado: lo cuenta como una línea más.',
+     up:'Import-Csv ya separó el encabezado (son los nombres de las propiedades). Cada objeto es una venta.',
+     lee:(b,p)=>'Bash dice '+b.trim()+' y PowerShell dice '+p.trim()+'. Bash contó 61 líneas porque el encabezado también es una línea: hay que acordarse de restar uno. PowerShell contó 60 ventas porque el encabezado no es un dato.'},
+    {t:'¿Cuántas ventas hizo Ximena Prado?',
+     b:()=>"grep -c 'Ximena Prado' "+F, p:()=>"(Import-Csv "+F+" | Where-Object vendedor -eq 'Ximena Prado').Count",
+     ub:'Busca el texto «Ximena Prado» en cualquier parte de la línea. Si una empresa cliente se llamara así, también la contaría.',
+     up:'Compara solo la propiedad vendedor. No importa en qué columna esté ni qué otras cosas diga la fila.',
+     lee:(b,p)=>'Los dos dan '+b.trim()+' y '+p.trim()+': aquí coinciden. La diferencia es qué compara cada uno: Bash busca texto en toda la línea; PowerShell mira una propiedad con nombre.'},
+    {t:'Las tres ventas más grandes (fecha, vendedor y monto)',
+     b:()=>'sort -t, -k3 -nr '+F+' | head -3 | cut -d, -f1-3', p:()=>'Import-Csv '+F+' | Sort-Object { [decimal]$_.monto } -Descending | Select-Object -First 3 fecha, vendedor, monto',
+     ub:'Hay que decirle el separador (-t,), la posición (-k3), que ordene como número (-n) y al revés (-r), y después recortar los campos 1 a 3.',
+     up:'Se pide la propiedad monto por su nombre y se convierte a número con [decimal], porque Import-Csv trae todo como texto. Las propiedades a mostrar también van por nombre.',
+     lee:(b,p)=>'Las dos tuberías devuelven las mismas tres ventas. Bash necesitó cuatro datos de posición y formato (-t, -k3 -n -r y -f1-3); PowerShell, el nombre de la propiedad y su tipo. Si el CSV pusiera el monto en otra columna, la de Bash se rompería sin avisar.'},
+    {t:'Los clientes de Ximena Prado, sin repetir',
+     b:()=>"grep 'Ximena Prado' "+F+" | cut -d, -f4 | sort -u", p:()=>"Import-Csv "+F+" | Where-Object vendedor -eq 'Ximena Prado' | Select-Object -ExpandProperty cliente | Sort-Object -Unique",
+     ub:'Corta por comas y toma el campo 4. Pero «Hotel Mirador, S.A.» lleva una coma dentro de comillas: para cut son dos campos.',
+     up:'Import-Csv entiende las comillas del CSV: el valor de la propiedad cliente es «Hotel Mirador, S.A.» completo.',
+     lee:(b,p)=>(b.indexOf('"Hotel Mirador')>=0&&p.indexOf('Hotel Mirador, S.A.')>=0)?'Bash entrega «"Hotel Mirador» (con la comilla y sin «S.A.») porque cortó en la coma que estaba dentro del nombre. PowerShell entrega «Hotel Mirador, S.A.» completo. Un CSV es más que «texto separado por comas»: tiene comillas, y los objetos las respetan.':'Revisa las dos listas: la de Bash puede traer el nombre del hotel partido por la coma.'},
+    {t:'Cuántas veces se repite cada valor de una columna (tú eliges la columna)',
+     col:true,
+     b:c=>{const n=COLS.indexOf(c)+1;return 'cut -d, -f'+n+' '+F+' | sort | uniq -c | sort -nr | head -5';},
+     p:c=>'Import-Csv '+F+' | Group-Object '+c+' -NoElement | Sort-Object Count -Descending | Select-Object -First 5',
+     ub:c=>'Para esta columna tuviste que saber que es la número '+(COLS.indexOf(c)+1)+' (y que el primer renglón es el encabezado).',
+     up:c=>'Para esta columna solo hace falta su nombre: '+c+'.',
+     lee:null}
+  ];
+  let T=null,sb=null,sp=null;
+  function lineas(t){if(!t)return [];const a=t.split('\n');if(a[a.length-1]==='')a.pop();return a;}
+  function msg(t){const o=$('#c6l2-out');o.textContent='';const s=document.createElement('span');s.textContent=t;o.appendChild(s);}
+  function salida(el,r,marca){
+    el.textContent='';
+    const l=lineas(r.salida);
+    l.slice(0,60).forEach(x=>{
+      if(marca&&marca(x)){const s=document.createElement('span');s.className='x';s.textContent=x;el.appendChild(s);el.appendChild(document.createTextNode('\n'));}
+      else el.appendChild(document.createTextNode(x+'\n'));
+    });
+    if(l.length>60){const s=document.createElement('span');s.className='d';s.textContent='… y '+(l.length-60)+' más';el.appendChild(s);}
+    if(r.error){const s=document.createElement('span');s.className='e';s.textContent=r.error;el.appendChild(s);}
+    if(!l.length&&!r.error){const s=document.createElement('span');s.className='d';s.textContent='(sin salida)';el.appendChild(s);}
+  }
+  function pinta(){
+    if(!T)return;
+    const i=+$('#c6l2-q').value,q=Q[i];
+    const c=$('#c6l2-col').value;
+    $('#c6l2-xl').hidden=!q.col;
+    const cb=q.b(c),cp=q.p(c);
+    $('#c6l2-bc').textContent=cb;$('#c6l2-pc').textContent=cp;
+    const rb=sb.ejecutar(cb),rp=sp.ejecutar(cp);
+    let marca=null;
+    if(i===3)marca=x=>x.indexOf('"')>=0||x.indexOf('S.A.')>=0;
+    salida($('#c6l2-bo'),rb,marca);salida($('#c6l2-po'),rp,null);
+    $('#c6l2-bu').textContent='';$('#c6l2-pu').textContent='';
+    const ub=typeof q.ub==='function'?q.ub(c):q.ub,up=typeof q.up==='function'?q.up(c):q.up;
+    [['#c6l2-bu','Lo que tuviste que saber',ub],['#c6l2-pu','Lo que tuviste que saber',up]].forEach(a=>{const e=$(a[0]);const b=document.createElement('b');b.textContent=a[1];e.appendChild(b);e.appendChild(document.createTextNode(a[2]));});
+    if(q.col){
+      const n=COLS.indexOf(c)+1;
+      const vb=lineas(sb.ejecutar('cut -d, -f'+n+' '+F).salida).slice(1);
+      const vp=lineas(sp.ejecutar('Import-Csv '+F+' | Select-Object -ExpandProperty '+c).salida);
+      let malas=0;for(let k=0;k<vp.length;k++)if(vb[k]!==vp[k])malas++;
+      msg(malas===0?'Para la columna «'+c+'» los dos coinciden en las '+vp.length+' filas: es una de las que están antes de la columna con la coma dentro de comillas (la 4, cliente). Prueba cliente, sku o cantidad.':'En '+malas+' de '+vp.length+' filas, Bash entregó algo que no es de la columna «'+c+'»: las filas del cliente «Hotel Mirador, S.A.» tienen una coma de más y desplazan todo lo que va después. PowerShell, que pide «'+c+'» por su nombre, acertó en las '+vp.length+'.');
+    }else msg(q.lee(rb.salida||'',rp.salida||''));
+  }
+  const s=$('#c6l2-q');Q.forEach((q,i)=>{const o=document.createElement('option');o.value=i;o.textContent=q.t;s.appendChild(o);});
+  s.addEventListener('change',pinta);$('#c6l2-col').addEventListener('change',pinta);
+  cliListo().then(t=>{
+    T=t;sb=T.crear({shell:'bash'});sp=T.crear({shell:'powershell'});
+    sb.ejecutar('mkdir ventas');sb.ejecutar('mv *.csv ventas');
+    sp.ejecutar('mkdir ventas');sp.ejecutar('Move-Item *.csv ventas');
+    pinta();
+  }).catch(x=>msg('No se pudo cargar la terminal simulada: '+x.message));
+})();
+</script>
+</body>
+</html>
