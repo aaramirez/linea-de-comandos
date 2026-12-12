@@ -1,0 +1,37 @@
+# Línea de comandos y PowerShell
+
+> La terminal en Windows, macOS y Linux, de los primeros comandos a los scripts que automatizan el trabajo: rutas, archivos, búsquedas, tuberías, los objetos de PowerShell, permisos, procesos, la red y scripts de PowerShell y de Bash.
+
+Curso visual e interactivo de Alexander A. Ramírez M., con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Sitio: https://aaramirez.github.io/linea-de-comandos/
+
+Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso entero en un solo archivo: https://aaramirez.github.io/linea-de-comandos/curso-completo.md
+
+## Tabla de contenido
+
+- [Tabla de contenido](https://aaramirez.github.io/linea-de-comandos/temario.md)
+
+## Parte 1 · Primeros pasos
+
+- [01. Qué es la terminal](https://aaramirez.github.io/linea-de-comandos/01-que-es-la-terminal.md)
+- [02. Moverse por las carpetas](https://aaramirez.github.io/linea-de-comandos/02-moverse-por-las-carpetas.md)
+- [03. Archivos y carpetas](https://aaramirez.github.io/linea-de-comandos/03-archivos-y-carpetas.md)
+- [04. Ver y buscar](https://aaramirez.github.io/linea-de-comandos/04-ver-y-buscar.md)
+
+## Parte 2 · Combinar comandos
+
+- [05. Tuberías y redirección](https://aaramirez.github.io/linea-de-comandos/05-tuberias-y-redireccion.md)
+- [06. PowerShell y los objetos](https://aaramirez.github.io/linea-de-comandos/06-powershell-y-los-objetos.md)
+- [07. Procesar texto](https://aaramirez.github.io/linea-de-comandos/07-procesar-texto.md)
+
+## Parte 3 · El sistema desde la terminal
+
+- [08. Usuarios y permisos](https://aaramirez.github.io/linea-de-comandos/08-usuarios-y-permisos.md)
+- [09. Procesos y servicios](https://aaramirez.github.io/linea-de-comandos/09-procesos-y-servicios.md)
+- [10. Entorno y programas](https://aaramirez.github.io/linea-de-comandos/10-entorno-y-programas.md)
+- [11. La red desde la terminal](https://aaramirez.github.io/linea-de-comandos/11-la-red-desde-la-terminal.md)
+
+## Parte 4 · Automatizar
+
+- [12. Scripts de PowerShell](https://aaramirez.github.io/linea-de-comandos/12-scripts-de-powershell.md)
+- [13. Scripts de Bash](https://aaramirez.github.io/linea-de-comandos/13-scripts-de-bash.md)
+- [14. Scripts robustos y programados](https://aaramirez.github.io/linea-de-comandos/14-scripts-robustos.md)
